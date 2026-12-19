@@ -1,8 +1,8 @@
 {
   "name": "rust-foundation",
   "displayName": "Rust Foundation",
-  "version": "2.6.1",
-  "description": "Shared Rust foundation skills for the SDLC marketplace: rust-conventions (ownership and borrowing, error handling with Result / thiserror, no unwrap on input, traits and generics, async with tokio, unsafe discipline, naming), cargo-tooling (Cargo.toml and dependencies, features, workspaces, Cargo.lock policy, cargo build/check/test/run, rustfmt, clippy) and rust-testing (unit and integration tests, #[tokio::test], test doubles behind traits, fixtures, coverage). Referenced by laravel-rust-plugin. No agent, no stack profile \u2014 pure shared library.",
+  "version": "2.0.2",
+  "description": "Shared Rust foundation skills for the SDLC marketplace: rust-conventions (ownership and borrowing, error handling with Result / thiserror, no unwrap on input, traits and generics, async with tokio, unsafe discipline, naming), cargo-tooling (Cargo.toml and dependencies, features, workspaces, Cargo.lock policy, cargo build/check/test/run, rustfmt, clippy) and rust-testing (unit and integration tests, #[tokio::test], test doubles behind traits, fixtures, coverage). Referenced by laravel-rust-plugin. No agent, no stack profile — pure shared library.",
   "logo": "assets/logo.svg",
   "author": {
     "name": "Oleksii Kruhlyk",

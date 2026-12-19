@@ -1,8 +1,8 @@
 {
   "name": "js-foundation",
   "displayName": "JS/TS Foundation",
-  "version": "2.1.2",
-  "description": "Shared JavaScript/TypeScript foundation skills for the SDLC marketplace. Contains stack-agnostic conventions: typescript-patterns (strict TS, branded types, validation at boundary, no-any) and npm-patterns (package manager detection, semver, scripts, lockfile hygiene). Referenced cross-plugin by every JS/TS framework provider (nodejs, nestjs, nextjs, react, react-native, vue, angular). No agent, no stack profile \u2014 pure shared library.",
+  "version": "2.0.2",
+  "description": "Shared JavaScript/TypeScript foundation skills for the SDLC marketplace. Contains stack-agnostic conventions: typescript-patterns (strict TS, branded types, validation at boundary, no-any) and npm-patterns (package manager detection, semver, scripts, lockfile hygiene). Referenced cross-plugin by every JS/TS framework provider (nodejs, nestjs, nextjs, react, react-native, vue, angular). No agent, no stack profile — pure shared library.",
   "logo": "assets/logo.svg",
   "author": {
     "name": "Oleksii Kruhlyk",

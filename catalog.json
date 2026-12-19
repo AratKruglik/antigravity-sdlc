@@ -1,6 +1,6 @@
 {
   "name": "antigravity-sdlc",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Multi-stack AI-assisted SDLC pipelines for Google Antigravity. Stack Provider Pattern: core owns the pipeline, framework plugins register themselves via stack.md profiles.",
   "repository": "https://github.com/AratKruglik/antigravity-sdlc",
   "owner": {
@@ -12,7 +12,7 @@
       "name": "angular-plugin",
       "displayName": "Angular SDLC",
       "type": "stack",
-      "version": "2.1.2",
+      "version": "2.0.2",
       "path": "./plugins/angular-plugin",
       "dependencies": [
         "sdlc",
@@ -23,13 +23,13 @@
       "aspects": [
         "frontend"
       ],
-      "description": "Angular 18-22 SPA frontend stack provider for SDLC marketplace. Standalone components + NgModule equally, signals + services + NgRx (Store/Component Store/Signals), Reactive Forms (typed), Angular Router with functional guards, TestBed + component harnesses + Angular Testing Library. Modern era (signal-first, control flow @if/@for/@switch) with legacy NgModule fallback. Angular Universal (SSR) pointer-only \u2014 SPA focus."
+      "description": "Angular 18-22 SPA frontend stack provider for SDLC marketplace. Standalone components + NgModule equally, signals + services + NgRx (Store/Component Store/Signals), Reactive Forms (typed), Angular Router with functional guards, TestBed + component harnesses + Angular Testing Library. Modern era (signal-first, control flow @if/@for/@switch) with legacy NgModule fallback. Angular Universal (SSR) pointer-only — SPA focus."
     },
     {
       "name": "apple-plugin",
       "displayName": "Apple Platforms SDLC",
       "type": "stack",
-      "version": "2.4.1",
+      "version": "2.0.2",
       "path": "./plugins/apple-plugin",
       "dependencies": [
         "sdlc",
@@ -47,7 +47,7 @@
       "name": "aspnet-core-plugin",
       "displayName": "ASP.NET Core SDLC",
       "type": "stack",
-      "version": "2.2.1",
+      "version": "2.0.2",
       "path": "./plugins/aspnet-core-plugin",
       "dependencies": [
         "sdlc",
@@ -59,13 +59,13 @@
         "backend",
         "database"
       ],
-      "description": "ASP.NET Core backend + database stack provider (priority=100, detects appsettings.json). Provides aspnet-core-architect (flash/medium \u2014 Minimal API / MVC, DTOs, FluentValidation, DI, Options, authorization, HTTPS/HSTS, EF Core stubs) and efcore-specialist (flash/low \u2014 Fluent API config, migrations, indexes). Adds aspnet-conventions and efcore-patterns skills, dotnet format PostToolUse hook. Reuses csharp-foundation skills. Designs the API contract for SPA frontend plugins."
+      "description": "ASP.NET Core backend + database stack provider (priority=100, detects appsettings.json). Provides aspnet-core-architect (flash/medium — Minimal API / MVC, DTOs, FluentValidation, DI, Options, authorization, HTTPS/HSTS, EF Core stubs) and efcore-specialist (flash/low — Fluent API config, migrations, indexes). Adds aspnet-conventions and efcore-patterns skills, dotnet format PostToolUse hook. Reuses csharp-foundation skills. Designs the API contract for SPA frontend plugins."
     },
     {
       "name": "csharp-foundation",
       "displayName": "C#/.NET Foundation",
       "type": "foundation",
-      "version": "2.1.2",
+      "version": "2.0.2",
       "path": "./plugins/csharp-foundation",
       "dependencies": [
         "sdlc"
@@ -73,13 +73,13 @@
       "stack": null,
       "priority": null,
       "aspects": [],
-      "description": "Shared C#/.NET foundation skills for the SDLC marketplace. Contains stack-agnostic conventions: csharp-conventions (modern C# idioms \u2014 nullable reference types, records, pattern matching, async/await, IDisposable, naming), dotnet-tooling (dotnet CLI, NuGet, csproj/sln, central package management, dotnet format) and dotnet-testing (xUnit, Moq/NSubstitute, FluentAssertions, coverlet). Referenced cross-plugin by every .NET framework provider in the marketplace. No agent, no stack profile \u2014 pure shared library."
+      "description": "Shared C#/.NET foundation skills for the SDLC marketplace. Contains stack-agnostic conventions: csharp-conventions (modern C# idioms — nullable reference types, records, pattern matching, async/await, IDisposable, naming), dotnet-tooling (dotnet CLI, NuGet, csproj/sln, central package management, dotnet format) and dotnet-testing (xUnit, Moq/NSubstitute, FluentAssertions, coverlet). Referenced cross-plugin by every .NET framework provider in the marketplace. No agent, no stack profile — pure shared library."
     },
     {
       "name": "dart-foundation",
       "displayName": "Dart Foundation",
       "type": "foundation",
-      "version": "2.3.1",
+      "version": "2.0.2",
       "path": "./plugins/dart-foundation",
       "dependencies": [
         "sdlc"
@@ -87,13 +87,13 @@
       "stack": null,
       "priority": null,
       "aspects": [],
-      "description": "Shared Dart foundation skills for the SDLC marketplace: dart-conventions (Dart 3 null safety, records, patterns, sealed and class modifiers, async discipline, Effective Dart), dart-tooling (pubspec constraints, pub workspaces, analysis_options + lints, format/analyze/fix, build_runner) and dart-testing (package:test, mocktail, async and stream matchers, coverage). Referenced by dart-plugin and flutter-plugin. No agent, no stack profile \u2014 pure shared library."
+      "description": "Shared Dart foundation skills for the SDLC marketplace: dart-conventions (Dart 3 null safety, records, patterns, sealed and class modifiers, async discipline, Effective Dart), dart-tooling (pubspec constraints, pub workspaces, analysis_options + lints, format/analyze/fix, build_runner) and dart-testing (package:test, mocktail, async and stream matchers, coverage). Referenced by dart-plugin and flutter-plugin. No agent, no stack profile — pure shared library."
     },
     {
       "name": "dart-plugin",
       "displayName": "Dart SDLC",
       "type": "stack",
-      "version": "2.3.1",
+      "version": "2.0.2",
       "path": "./plugins/dart-plugin",
       "dependencies": [
         "sdlc",
@@ -110,7 +110,7 @@
       "name": "django-plugin",
       "displayName": "Django SDLC",
       "type": "stack",
-      "version": "2.2.1",
+      "version": "2.0.2",
       "path": "./plugins/django-plugin",
       "dependencies": [
         "sdlc",
@@ -122,13 +122,13 @@
         "backend",
         "database"
       ],
-      "description": "Django backend + database stack provider (priority=150). Detects manage.py or Django in pyproject.toml/requirements.txt. Provides django-architect (flash/medium \u2014 views, DRF ViewSets, serializers, forms, URLconf, middleware, signals, model definitions, Django templates, DRF API contract for SPA) and django-migrations-specialist (flash/low \u2014 model field finalization, indexes/constraints, makemigrations, sqlmigrate review, migrate, verify) agents plus django-conventions and django-orm-patterns skills. Reuses python-foundation skills. Extra database phase after development."
+      "description": "Django backend + database stack provider (priority=150). Detects manage.py or Django in pyproject.toml/requirements.txt. Provides django-architect (flash/medium — views, DRF ViewSets, serializers, forms, URLconf, middleware, signals, model definitions, Django templates, DRF API contract for SPA) and django-migrations-specialist (flash/low — model field finalization, indexes/constraints, makemigrations, sqlmigrate review, migrate, verify) agents plus django-conventions and django-orm-patterns skills. Reuses python-foundation skills. Extra database phase after development."
     },
     {
       "name": "fastapi-plugin",
       "displayName": "FastAPI SDLC",
       "type": "stack",
-      "version": "2.2.1",
+      "version": "2.0.2",
       "path": "./plugins/fastapi-plugin",
       "dependencies": [
         "sdlc",
@@ -140,13 +140,13 @@
         "backend",
         "database"
       ],
-      "description": "FastAPI backend + database stack provider (priority=150). Detects fastapi in pyproject.toml/requirements.txt. Provides fastapi-architect (flash/medium \u2014 APIRouter, Pydantic v2 schemas, Depends injection, async endpoints, OAuth2/JWT, OpenAPI, SQLAlchemy model stubs, API contract for SPA frontends) and alembic-specialist (flash/low \u2014 SQLAlchemy 2.0 mapped classes, alembic revision --autogenerate, migration review, alembic upgrade head, verification) agents plus fastapi-conventions and sqlalchemy-patterns skills. Reuses python-foundation skills. Extra database phase after development."
+      "description": "FastAPI backend + database stack provider (priority=150). Detects fastapi in pyproject.toml/requirements.txt. Provides fastapi-architect (flash/medium — APIRouter, Pydantic v2 schemas, Depends injection, async endpoints, OAuth2/JWT, OpenAPI, SQLAlchemy model stubs, API contract for SPA frontends) and alembic-specialist (flash/low — SQLAlchemy 2.0 mapped classes, alembic revision --autogenerate, migration review, alembic upgrade head, verification) agents plus fastapi-conventions and sqlalchemy-patterns skills. Reuses python-foundation skills. Extra database phase after development."
     },
     {
       "name": "flask-plugin",
       "displayName": "Flask SDLC",
       "type": "stack",
-      "version": "2.2.1",
+      "version": "2.0.2",
       "path": "./plugins/flask-plugin",
       "dependencies": [
         "sdlc",
@@ -158,13 +158,13 @@
         "backend",
         "database"
       ],
-      "description": "Flask backend + database stack provider (priority=150). Detects Flask in pyproject.toml/requirements.txt. Provides flask-architect (flash/medium \u2014 app factory, Blueprints, views, Flask-Login/JWT auth, Jinja2 templates or JSON API, Marshmallow/WTForms validation, SQLAlchemy model definitions) and flask-migrate-specialist (flash/low \u2014 Flask-Migrate: flask db migrate, sqlmigrate review, flask db upgrade, flask db check) agents plus flask-conventions and sqlalchemy-patterns skills. Reuses python-foundation skills. Extra database phase after development."
+      "description": "Flask backend + database stack provider (priority=150). Detects Flask in pyproject.toml/requirements.txt. Provides flask-architect (flash/medium — app factory, Blueprints, views, Flask-Login/JWT auth, Jinja2 templates or JSON API, Marshmallow/WTForms validation, SQLAlchemy model definitions) and flask-migrate-specialist (flash/low — Flask-Migrate: flask db migrate, sqlmigrate review, flask db upgrade, flask db check) agents plus flask-conventions and sqlalchemy-patterns skills. Reuses python-foundation skills. Extra database phase after development."
     },
     {
       "name": "flutter-plugin",
       "displayName": "Flutter SDLC",
       "type": "stack",
-      "version": "2.3.1",
+      "version": "2.0.2",
       "path": "./plugins/flutter-plugin",
       "dependencies": [
         "sdlc",
@@ -176,13 +176,13 @@
         "backend",
         "frontend"
       ],
-      "description": "Flutter stack provider for the SDLC marketplace (priority=300). Detects pubspec.yaml depending on sdk: flutter and claims both backend and frontend aspects, so it wins over dart-plugin on every Flutter project. Covers mobile, web and desktop targets: widget composition, theming, state management (Riverpod / Bloc / Provider \u2014 matches what is installed), go_router / Navigator navigation with deep links, platform channels and secure storage, widget / golden / integration_test testing. Adds flutter-architect agent (flash/medium). Reuses Dart skills from dart-foundation."
+      "description": "Flutter stack provider for the SDLC marketplace (priority=300). Detects pubspec.yaml depending on sdk: flutter and claims both backend and frontend aspects, so it wins over dart-plugin on every Flutter project. Covers mobile, web and desktop targets: widget composition, theming, state management (Riverpod / Bloc / Provider — matches what is installed), go_router / Navigator navigation with deep links, platform channels and secure storage, widget / golden / integration_test testing. Adds flutter-architect agent (flash/medium). Reuses Dart skills from dart-foundation."
     },
     {
       "name": "go-foundation",
       "displayName": "Go Foundation",
       "type": "foundation",
-      "version": "2.6.1",
+      "version": "2.0.2",
       "path": "./plugins/go-foundation",
       "dependencies": [
         "sdlc"
@@ -190,13 +190,13 @@
       "stack": null,
       "priority": null,
       "aspects": [],
-      "description": "Shared Go foundation skills for the SDLC marketplace: go-conventions (errors as values with wrapping and errors.Is/As, context propagation, interfaces defined by the consumer, goroutines and channels without leaks, package layout, naming), go-tooling (go.mod and go.sum, go get / go mod tidy, workspaces, gofmt / goimports, go vet, golangci-lint, build tags) and go-testing (table-driven tests, t.Run subtests, t.Helper, httptest, fakes behind interfaces, -race, coverage). Referenced by laravel-go-plugin. No agent, no stack profile \u2014 pure shared library."
+      "description": "Shared Go foundation skills for the SDLC marketplace: go-conventions (errors as values with wrapping and errors.Is/As, context propagation, interfaces defined by the consumer, goroutines and channels without leaks, package layout, naming), go-tooling (go.mod and go.sum, go get / go mod tidy, workspaces, gofmt / goimports, go vet, golangci-lint, build tags) and go-testing (table-driven tests, t.Run subtests, t.Helper, httptest, fakes behind interfaces, -race, coverage). Referenced by laravel-go-plugin. No agent, no stack profile — pure shared library."
     },
     {
       "name": "inertia-react-plugin",
       "displayName": "Inertia React SDLC",
       "type": "stack",
-      "version": "2.1.3",
+      "version": "2.0.2",
       "path": "./plugins/inertia-react-plugin",
       "dependencies": [
         "sdlc",
@@ -208,13 +208,13 @@
       "aspects": [
         "frontend"
       ],
-      "description": "Inertia.js + React frontend stack provider for Laravel SDLC marketplace. Detects @inertiajs/react adapter (priority=175, beats generic react-plugin at 150). Server-driven Inertia pages, useForm, usePage, shared props \u2014 no client-side React Router."
+      "description": "Inertia.js + React frontend stack provider for Laravel SDLC marketplace. Detects @inertiajs/react adapter (priority=175, beats generic react-plugin at 150). Server-driven Inertia pages, useForm, usePage, shared props — no client-side React Router."
     },
     {
       "name": "inertia-vue-plugin",
       "displayName": "Inertia Vue SDLC",
       "type": "stack",
-      "version": "2.1.3",
+      "version": "2.0.2",
       "path": "./plugins/inertia-vue-plugin",
       "dependencies": [
         "sdlc",
@@ -226,13 +226,13 @@
       "aspects": [
         "frontend"
       ],
-      "description": "Inertia.js + Vue 3 frontend stack provider for Laravel SDLC marketplace. Detects @inertiajs/vue3 adapter (priority=175, beats generic vue-plugin at 150). Server-driven Inertia pages, useForm, usePage, shared props \u2014 no client-side router."
+      "description": "Inertia.js + Vue 3 frontend stack provider for Laravel SDLC marketplace. Detects @inertiajs/vue3 adapter (priority=175, beats generic vue-plugin at 150). Server-driven Inertia pages, useForm, usePage, shared props — no client-side router."
     },
     {
       "name": "java-foundation",
       "displayName": "Java Foundation",
       "type": "foundation",
-      "version": "2.1.2",
+      "version": "2.0.2",
       "path": "./plugins/java-foundation",
       "dependencies": [
         "sdlc"
@@ -240,13 +240,13 @@
       "stack": null,
       "priority": null,
       "aspects": [],
-      "description": "Shared Java foundation skills for the SDLC marketplace. Contains stack-agnostic conventions: java-conventions (modern Java idioms \u2014 records, sealed types, Optional, streams, immutability, null discipline), build-tooling (Maven vs Gradle detection, wrappers, dependency/BOM management, semver) and jvm-testing (JUnit 5, Mockito, AssertJ, Testcontainers). Referenced cross-plugin by every Java framework provider (java-plugin, spring-boot-plugin). No agent, no stack profile \u2014 pure shared library."
+      "description": "Shared Java foundation skills for the SDLC marketplace. Contains stack-agnostic conventions: java-conventions (modern Java idioms — records, sealed types, Optional, streams, immutability, null discipline), build-tooling (Maven vs Gradle detection, wrappers, dependency/BOM management, semver) and jvm-testing (JUnit 5, Mockito, AssertJ, Testcontainers). Referenced cross-plugin by every Java framework provider (java-plugin, spring-boot-plugin). No agent, no stack profile — pure shared library."
     },
     {
       "name": "java-plugin",
       "displayName": "Java SDLC",
       "type": "stack",
-      "version": "2.2.1",
+      "version": "2.0.2",
       "path": "./plugins/java-plugin",
       "dependencies": [
         "sdlc",
@@ -263,7 +263,7 @@
       "name": "js-foundation",
       "displayName": "JS/TS Foundation",
       "type": "foundation",
-      "version": "2.1.2",
+      "version": "2.0.2",
       "path": "./plugins/js-foundation",
       "dependencies": [
         "sdlc"
@@ -271,13 +271,13 @@
       "stack": null,
       "priority": null,
       "aspects": [],
-      "description": "Shared JavaScript/TypeScript foundation skills for the SDLC marketplace. Contains stack-agnostic conventions: typescript-patterns (strict TS, branded types, validation at boundary, no-any) and npm-patterns (package manager detection, semver, scripts, lockfile hygiene). Referenced cross-plugin by every JS/TS framework provider (nodejs, nestjs, nextjs, react, react-native, vue, angular). No agent, no stack profile \u2014 pure shared library."
+      "description": "Shared JavaScript/TypeScript foundation skills for the SDLC marketplace. Contains stack-agnostic conventions: typescript-patterns (strict TS, branded types, validation at boundary, no-any) and npm-patterns (package manager detection, semver, scripts, lockfile hygiene). Referenced cross-plugin by every JS/TS framework provider (nodejs, nestjs, nextjs, react, react-native, vue, angular). No agent, no stack profile — pure shared library."
     },
     {
       "name": "kotlin-plugin",
       "displayName": "Kotlin SDLC",
       "type": "stack",
-      "version": "2.3.1",
+      "version": "2.0.2",
       "path": "./plugins/kotlin-plugin",
       "dependencies": [
         "sdlc",
@@ -294,7 +294,7 @@
       "name": "laravel-go-plugin",
       "displayName": "Laravel for Go SDLC",
       "type": "stack",
-      "version": "2.6.1",
+      "version": "2.0.2",
       "path": "./plugins/laravel-go-plugin",
       "dependencies": [
         "sdlc",
@@ -305,13 +305,13 @@
       "aspects": [
         "backend"
       ],
-      "description": "Laravel for Go backend stack provider for the SDLC marketplace (priority=100). Detects a go.mod that requires go.laravel.com and registers a laravel-go-architect agent (flash/medium) for handlers, routes, models, forward-only migrations, validation, authorization, jobs and workflows. Bundles the eight agent skills of the official laravel/go starter (MIT) as a fallback \u2014 the project's own .agents/skills/ and .agents/skills/ take precedence. Inertia pages are implemented by inertia-react-plugin (or inertia-vue-plugin). Reuses go-foundation skills."
+      "description": "Laravel for Go backend stack provider for the SDLC marketplace (priority=100). Detects a go.mod that requires go.laravel.com and registers a laravel-go-architect agent (flash/medium) for handlers, routes, models, forward-only migrations, validation, authorization, jobs and workflows. Bundles the eight agent skills of the official laravel/go starter (MIT) as a fallback — the project's own .agents/skills/ and .agents/skills/ take precedence. Inertia pages are implemented by inertia-react-plugin (or inertia-vue-plugin). Reuses go-foundation skills."
     },
     {
       "name": "laravel-plugin",
       "displayName": "Laravel SDLC",
       "type": "stack",
-      "version": "2.1.3",
+      "version": "2.0.2",
       "path": "./plugins/laravel-plugin",
       "dependencies": [
         "sdlc",
@@ -329,7 +329,7 @@
       "name": "laravel-rust-plugin",
       "displayName": "Laravel for Rust SDLC",
       "type": "stack",
-      "version": "2.6.1",
+      "version": "2.0.2",
       "path": "./plugins/laravel-rust-plugin",
       "dependencies": [
         "sdlc",
@@ -340,13 +340,13 @@
       "aspects": [
         "backend"
       ],
-      "description": "Laravel for Rust backend stack provider for the SDLC marketplace (priority=100). Detects a Cargo.toml that depends on the laravel-rust crate and registers a laravel-rust-architect agent (flash/medium) for handlers, routes, models, forward-only migrations, validation, authorization, jobs and workflows. Bundles the eight agent skills of the official laravel/rust starter (MIT) as a fallback \u2014 the project's own .agents/skills/ and .agents/skills/ take precedence. Inertia + React pages are implemented by inertia-react-plugin. Reuses rust-foundation skills."
+      "description": "Laravel for Rust backend stack provider for the SDLC marketplace (priority=100). Detects a Cargo.toml that depends on the laravel-rust crate and registers a laravel-rust-architect agent (flash/medium) for handlers, routes, models, forward-only migrations, validation, authorization, jobs and workflows. Bundles the eight agent skills of the official laravel/rust starter (MIT) as a fallback — the project's own .agents/skills/ and .agents/skills/ take precedence. Inertia + React pages are implemented by inertia-react-plugin. Reuses rust-foundation skills."
     },
     {
       "name": "nestjs-plugin",
       "displayName": "NestJS SDLC",
       "type": "stack",
-      "version": "2.1.2",
+      "version": "2.0.2",
       "path": "./plugins/nestjs-plugin",
       "dependencies": [
         "sdlc",
@@ -364,7 +364,7 @@
       "name": "nextjs-plugin",
       "displayName": "Next.js SDLC",
       "type": "stack",
-      "version": "2.1.2",
+      "version": "2.0.2",
       "path": "./plugins/nextjs-plugin",
       "dependencies": [
         "sdlc",
@@ -382,7 +382,7 @@
       "name": "nodejs-plugin",
       "displayName": "Node.js SDLC",
       "type": "stack",
-      "version": "2.2.1",
+      "version": "2.0.2",
       "path": "./plugins/nodejs-plugin",
       "dependencies": [
         "sdlc",
@@ -399,7 +399,7 @@
       "name": "php-foundation",
       "displayName": "PHP Foundation",
       "type": "foundation",
-      "version": "2.1.3",
+      "version": "2.0.2",
       "path": "./plugins/php-foundation",
       "dependencies": [
         "sdlc"
@@ -407,13 +407,13 @@
       "stack": null,
       "priority": null,
       "aspects": [],
-      "description": "Shared PHP foundation skills for the SDLC marketplace. Contains stack-agnostic conventions: php-conventions (modern PHP 8.x idioms \u2014 readonly properties, enums, match, constructor promotion, strict_types, PSR-12), composer-tooling (PSR-4 autoloading, version constraints, scripts, platform requirements) and php-testing (PHPUnit + Pest, data providers, test doubles, fixtures, coverage). Referenced by laravel-plugin and symfony-plugin. No agent, no stack profile \u2014 pure shared library."
+      "description": "Shared PHP foundation skills for the SDLC marketplace. Contains stack-agnostic conventions: php-conventions (modern PHP 8.x idioms — readonly properties, enums, match, constructor promotion, strict_types, PSR-12), composer-tooling (PSR-4 autoloading, version constraints, scripts, platform requirements) and php-testing (PHPUnit + Pest, data providers, test doubles, fixtures, coverage). Referenced by laravel-plugin and symfony-plugin. No agent, no stack profile — pure shared library."
     },
     {
       "name": "python-foundation",
       "displayName": "Python Foundation",
       "type": "foundation",
-      "version": "2.1.2",
+      "version": "2.0.2",
       "path": "./plugins/python-foundation",
       "dependencies": [
         "sdlc"
@@ -421,13 +421,13 @@
       "stack": null,
       "priority": null,
       "aspects": [],
-      "description": "Shared Python foundation skills for the SDLC marketplace. Contains stack-agnostic Python conventions (python-conventions \u2014 type hints, dataclasses, match, pathlib, enums, context managers, PEP 8, strict typing), python-tooling (pyproject.toml as source of truth, pip/Poetry/uv/pipenv, venv, lockfiles, ruff lint+format, mypy, console scripts), and pytest-testing (fixtures, parametrize, conftest, monkeypatch, unittest.mock, pytest-cov). No agent, no stack profile \u2014 pure shared library. Referenced by django-plugin, fastapi-plugin, flask-plugin, and python-plugin."
+      "description": "Shared Python foundation skills for the SDLC marketplace. Contains stack-agnostic Python conventions (python-conventions — type hints, dataclasses, match, pathlib, enums, context managers, PEP 8, strict typing), python-tooling (pyproject.toml as source of truth, pip/Poetry/uv/pipenv, venv, lockfiles, ruff lint+format, mypy, console scripts), and pytest-testing (fixtures, parametrize, conftest, monkeypatch, unittest.mock, pytest-cov). No agent, no stack profile — pure shared library. Referenced by django-plugin, fastapi-plugin, flask-plugin, and python-plugin."
     },
     {
       "name": "python-plugin",
       "displayName": "Python SDLC",
       "type": "stack",
-      "version": "2.1.2",
+      "version": "2.0.2",
       "path": "./plugins/python-plugin",
       "dependencies": [
         "sdlc",
@@ -444,7 +444,7 @@
       "name": "react-native-plugin",
       "displayName": "React Native SDLC",
       "type": "stack",
-      "version": "2.1.2",
+      "version": "2.0.2",
       "path": "./plugins/react-native-plugin",
       "dependencies": [
         "sdlc",
@@ -455,13 +455,13 @@
       "aspects": [
         "frontend"
       ],
-      "description": "React Native mobile stack provider for SDLC marketplace. Covers both Expo (managed/dev-client) and bare workflows. Navigation (React Navigation v7 + Expo Router), platform-specific code, native storage (AsyncStorage/MMKV/SecureStore/Keychain), Jest + RTL Native testing with optional Detox/Maestro e2e. Highest frontend priority (300) \u2014 wins over react-plugin on RN projects."
+      "description": "React Native mobile stack provider for SDLC marketplace. Covers both Expo (managed/dev-client) and bare workflows. Navigation (React Navigation v7 + Expo Router), platform-specific code, native storage (AsyncStorage/MMKV/SecureStore/Keychain), Jest + RTL Native testing with optional Detox/Maestro e2e. Highest frontend priority (300) — wins over react-plugin on RN projects."
     },
     {
       "name": "react-plugin",
       "displayName": "React SDLC",
       "type": "stack",
-      "version": "2.1.2",
+      "version": "2.0.2",
       "path": "./plugins/react-plugin",
       "dependencies": [
         "sdlc",
@@ -478,7 +478,7 @@
       "name": "rust-foundation",
       "displayName": "Rust Foundation",
       "type": "foundation",
-      "version": "2.6.1",
+      "version": "2.0.2",
       "path": "./plugins/rust-foundation",
       "dependencies": [
         "sdlc"
@@ -486,13 +486,13 @@
       "stack": null,
       "priority": null,
       "aspects": [],
-      "description": "Shared Rust foundation skills for the SDLC marketplace: rust-conventions (ownership and borrowing, error handling with Result / thiserror, no unwrap on input, traits and generics, async with tokio, unsafe discipline, naming), cargo-tooling (Cargo.toml and dependencies, features, workspaces, Cargo.lock policy, cargo build/check/test/run, rustfmt, clippy) and rust-testing (unit and integration tests, #[tokio::test], test doubles behind traits, fixtures, coverage). Referenced by laravel-rust-plugin. No agent, no stack profile \u2014 pure shared library."
+      "description": "Shared Rust foundation skills for the SDLC marketplace: rust-conventions (ownership and borrowing, error handling with Result / thiserror, no unwrap on input, traits and generics, async with tokio, unsafe discipline, naming), cargo-tooling (Cargo.toml and dependencies, features, workspaces, Cargo.lock policy, cargo build/check/test/run, rustfmt, clippy) and rust-testing (unit and integration tests, #[tokio::test], test doubles behind traits, fixtures, coverage). Referenced by laravel-rust-plugin. No agent, no stack profile — pure shared library."
     },
     {
       "name": "sdlc",
       "displayName": "Antigravity SDLC",
       "type": "core",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "path": "./plugins/sdlc",
       "dependencies": [],
       "stack": "vanilla",
@@ -504,7 +504,7 @@
       "name": "spring-boot-plugin",
       "displayName": "Spring Boot SDLC",
       "type": "stack",
-      "version": "2.2.1",
+      "version": "2.0.2",
       "path": "./plugins/spring-boot-plugin",
       "dependencies": [
         "sdlc",
@@ -521,7 +521,7 @@
       "name": "swift-foundation",
       "displayName": "Swift Foundation",
       "type": "foundation",
-      "version": "2.4.1",
+      "version": "2.0.2",
       "path": "./plugins/swift-foundation",
       "dependencies": [
         "sdlc"
@@ -529,13 +529,13 @@
       "stack": null,
       "priority": null,
       "aspects": [],
-      "description": "Shared Swift foundation skills for the SDLC marketplace: swift-conventions (Swift 6 language mode, value types, optionals, typed errors, protocols and generics, strict concurrency \u2014 actors, Sendable, MainActor default isolation), swift-tooling (SwiftPM manifests and dependencies, swift build/test, xcodebuild basics, swift-format / SwiftFormat / SwiftLint, Tuist / XcodeGen) and swift-testing (Swift Testing @Test/#expect, XCTest, async tests, test doubles, coverage). Referenced by swift-plugin and apple-plugin. No agent, no stack profile \u2014 pure shared library."
+      "description": "Shared Swift foundation skills for the SDLC marketplace: swift-conventions (Swift 6 language mode, value types, optionals, typed errors, protocols and generics, strict concurrency — actors, Sendable, MainActor default isolation), swift-tooling (SwiftPM manifests and dependencies, swift build/test, xcodebuild basics, swift-format / SwiftFormat / SwiftLint, Tuist / XcodeGen) and swift-testing (Swift Testing @Test/#expect, XCTest, async tests, test doubles, coverage). Referenced by swift-plugin and apple-plugin. No agent, no stack profile — pure shared library."
     },
     {
       "name": "swift-plugin",
       "displayName": "Swift SDLC",
       "type": "stack",
-      "version": "2.4.1",
+      "version": "2.0.2",
       "path": "./plugins/swift-plugin",
       "dependencies": [
         "sdlc",
@@ -552,7 +552,7 @@
       "name": "symfony-plugin",
       "displayName": "Symfony SDLC",
       "type": "stack",
-      "version": "2.1.2",
+      "version": "2.0.2",
       "path": "./plugins/symfony-plugin",
       "dependencies": [
         "sdlc",
@@ -570,7 +570,7 @@
       "name": "vue-plugin",
       "displayName": "Vue 3 SDLC",
       "type": "stack",
-      "version": "2.1.2",
+      "version": "2.0.2",
       "path": "./plugins/vue-plugin",
       "dependencies": [
         "sdlc",

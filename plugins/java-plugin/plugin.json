@@ -1,7 +1,7 @@
 {
   "name": "java-plugin",
   "displayName": "Java SDLC",
-  "version": "2.2.1",
+  "version": "2.0.2",
   "description": "Plain Java backend stack provider for the SDLC marketplace (priority=100). Detects any Maven or Gradle project and registers a java-architect agent (flash/medium) as the development-phase backend implementer. Handles CLI tools, libraries, plain services without a web framework. Falls back gracefully to this plugin when no higher-priority Java framework plugin matches (e.g. spring-boot-plugin at 150). Reuses shared skills from java-foundation (java-conventions, build-tooling, jvm-testing).",
   "logo": "assets/logo.svg",
   "author": {

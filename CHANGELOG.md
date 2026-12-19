@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.0.2] - 2026-12-19
+
+### Changed
+- **Lockstep plugin versioning:** aligned `version` across all 35 native Antigravity plugins (`plugins/*/plugin.json`) and `catalog.json` to `2.0.2` so every installed plugin version matches the repository release tag.
+
 ## [2.0.1] - 2026-12-19
 
 ### Fixed

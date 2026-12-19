@@ -1,7 +1,7 @@
 {
   "name": "nestjs-plugin",
   "displayName": "NestJS SDLC",
-  "version": "2.1.2",
+  "version": "2.0.2",
   "description": "NestJS opinionated backend stack provider for SDLC marketplace. Replaces nodejs-plugin for projects with @nestjs/core. Covers REST + ORM (TypeORM/Prisma/Mongoose) + GraphQL + WebSockets + Microservices. Reuses TypeScript and npm skills from js-foundation.",
   "logo": "assets/logo.svg",
   "author": {

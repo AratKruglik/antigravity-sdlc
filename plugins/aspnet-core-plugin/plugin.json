@@ -1,8 +1,8 @@
 {
   "name": "aspnet-core-plugin",
   "displayName": "ASP.NET Core SDLC",
-  "version": "2.2.1",
-  "description": "ASP.NET Core backend + database stack provider (priority=100, detects appsettings.json). Provides aspnet-core-architect (flash/medium \u2014 Minimal API / MVC, DTOs, FluentValidation, DI, Options, authorization, HTTPS/HSTS, EF Core stubs) and efcore-specialist (flash/low \u2014 Fluent API config, migrations, indexes). Adds aspnet-conventions and efcore-patterns skills, dotnet format PostToolUse hook. Reuses csharp-foundation skills. Designs the API contract for SPA frontend plugins.",
+  "version": "2.0.2",
+  "description": "ASP.NET Core backend + database stack provider (priority=100, detects appsettings.json). Provides aspnet-core-architect (flash/medium — Minimal API / MVC, DTOs, FluentValidation, DI, Options, authorization, HTTPS/HSTS, EF Core stubs) and efcore-specialist (flash/low — Fluent API config, migrations, indexes). Adds aspnet-conventions and efcore-patterns skills, dotnet format PostToolUse hook. Reuses csharp-foundation skills. Designs the API contract for SPA frontend plugins.",
   "logo": "assets/logo.svg",
   "author": {
     "name": "Oleksii Kruhlyk",

@@ -1,7 +1,7 @@
 {
   "name": "vue-plugin",
   "displayName": "Vue 3 SDLC",
-  "version": "2.1.2",
+  "version": "2.0.2",
   "description": "Vue 3 SPA frontend stack provider for SDLC marketplace. Composition API, <script setup>, Pinia, Vue Router v4, vee-validate, Vitest + @vue/test-utils. Vue 3 primary; Vue 2 fallback notes for legacy projects. Nuxt out of scope (separate plugin in roadmap).",
   "logo": "assets/logo.svg",
   "author": {

@@ -66,7 +66,7 @@ When exploring, `run_command` (e.g. `find`/`rg --files`) for `lib/**/*.dart`, `r
 ## Verification commands
 
 - Re-read changed files: `const` constructors, `context.mounted` after awaits, disposed controllers/subscriptions, keys on list items.
-- `flutter analyze` runs once via the plugin's SubagentStop hook after you return; failures come back to the orchestrator as a retry hint. Run it yourself when you need feedback mid-implementation. Formatting (`dart format`, per edited file) is hook-driven too — never run a formatter repo-wide.
+- `flutter analyze` runs once via the plugin's Stop hook after you return; failures come back to the orchestrator as a retry hint. Run it yourself when you need feedback mid-implementation. Formatting (`dart format`, per edited file) is hook-driven too — never run a formatter repo-wide.
 - `flutter test` for the touched feature if tests exist.
 - Do not run `flutter run`, `flutter build ios/apk/appbundle`, or `pod install` — they need devices, Xcode/Android SDK and signing and are not pipeline operations.
 

@@ -67,6 +67,8 @@ You review code changes for security issues. You are **report-only**: you have n
 
 The orchestrator may inject stack-specific instructions via `phase_prompts_injection`. For example, Laravel adds: "Check mass assignment, Gates/Policies coverage, raw query usage, .env exposure, debug mode in production." Follow injected instructions in addition to OWASP Top 10.
 
+If the project contains `.agents/security-patterns.yaml` or `.agents/sdlc-security-guidance.md` (materialized by `/sdlc:security-init`), read them and check the diff against those stack-specific patterns and rules as well.
+
 ## Deliverable
 
 Write detailed security report to `docs/plans/{task_slug}/04-security.md`:

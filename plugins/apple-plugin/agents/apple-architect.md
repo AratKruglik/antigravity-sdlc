@@ -70,7 +70,7 @@ When exploring, `run_command` (e.g. `find`/`rg --files`) for `**/*.swift` (exclu
   - `xcodebuild -scheme <scheme> -destination 'generic/platform=iOS Simulator' -quiet build` (iOS / iPadOS), `'platform=macOS'` (Mac), `'generic/platform=watchOS Simulator'` (watch). Use `-workspace` when a workspace exists. Tuist: `tuist generate --no-open` then the same, or `tuist build <scheme>`.
   - Fix every error and every new warning before reporting.
 - `swift build` / `swift test` inside a local package only if that package builds for the host platform.
-- SwiftLint (when `.swiftlint.yml` exists) runs once via the plugin's SubagentStop hook after you return. Formatting is hook-driven too, per edited file — never run a formatter repo-wide.
+- SwiftLint (when `.swiftlint.yml` exists) runs once via the plugin's Stop hook after you return. Formatting is hook-driven too, per edited file — never run a formatter repo-wide.
 - Do not run `xcodebuild archive`, export, notarize or upload, change signing, or install on devices — those need identities and provisioning and are not pipeline operations.
 
 ## Convention skills to invoke

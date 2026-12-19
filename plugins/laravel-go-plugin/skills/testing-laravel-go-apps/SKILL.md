@@ -5,7 +5,7 @@ description: Writes straightforward, high-signal tests for Laravel for Go applic
 
 # Testing Laravel for Go Applications
 
-Consult `<docs>/testing.md` (found via `sh ${CLAUDE_SKILL_DIR}/../writing-laravel-go-apps/scripts/docs-path.sh`) and the `# Testing` section of any subsystem guide (`queues.md`, `mail.md`, `events.md`, `notifications.md`, `http-client.md`, `filesystem.md`) for exact assertion methods.
+Consult `<docs>/testing.md` (found via `sh ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-go-plugin}/skills/writing-laravel-go-apps/scripts/docs-path.sh`) and the `# Testing` section of any subsystem guide (`queues.md`, `mail.md`, `events.md`, `notifications.md`, `http-client.md`, `filesystem.md`) for exact assertion methods.
 
 ## Core Testing Philosophy
 

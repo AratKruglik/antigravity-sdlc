@@ -19,8 +19,8 @@
 #   --dev-root      A marketplace checkout: <dev-root>/plugins/*/runtime-dependencies.json
 #                   is scanned too (and <dev-root>/plugins/*/skills for skill lookup).
 #   --write-cache   Also write the result to {cache-dir}/deps-preflight.json after printing it.
-#   --cache-dir     Override the cache directory. Default ${PLUGIN_DATA} when Claude
-#                   Code provides the plugin data dir, else ~/.gemini/config (file name becomes
+#   --cache-dir     Override the cache directory. Default ${PLUGIN_DATA} when Antigravity
+#                   provides the plugin data dir, else ~/.gemini/config (file name becomes
 #                   .sdlc-deps-preflight.json there, matching Step 0a's fallback path).
 set -uo pipefail
 

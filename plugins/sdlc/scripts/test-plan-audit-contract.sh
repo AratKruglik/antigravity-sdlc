@@ -55,7 +55,7 @@ for needle in "[pass:plan]" "model_plan:" "business_analysis" "development_plan"
 done
 
 audit_text=$(body "$AUDIT")
-for needle in 'subagent_type: "sdlc:security-analyst"' 'model: "opus"' "merge-base" \
+for needle in 'TypeName: "security-analyst"' 'Model: "pro"' "merge-base" \
               "--exclude-standard" "04-security.md" "no implementation report" "Report-only"; do
     assert_contains "audit body" "$needle" "$audit_text$(frontmatter "$AUDIT")"
 done

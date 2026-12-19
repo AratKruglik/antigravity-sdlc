@@ -40,7 +40,7 @@ Matches any project where at least one build file contains a Spring Boot marker:
 ## Installation
 
 ```
-/plugin install spring-boot-plugin@sdlc-marketplace
+./scripts/install.sh spring-boot-plugin
 ```
 
 `sdlc` and `java-foundation` are pulled automatically as dependencies.

@@ -90,7 +90,7 @@ For each Inertia page:
 ## Verification commands
 
 - Re-read changed files: Inertia imports from `@inertiajs/vue3`, no `vue-router` imports, props typed correctly.
-- Type-checking runs once via the plugin's SubagentStop hook (`vue-tsc --noEmit`) after you return; failures come back to the orchestrator as a retry hint. Run it yourself only when you need feedback mid-implementation. Formatting (Prettier / ESLint --fix, per file) is hook-driven too — never run a formatter repo-wide. On a solution-style `tsconfig.json` (`"files": []` + `references`, the create-vue default) the hook's `vue-tsc --noEmit` checks nothing — run the project's `vue-tsc` typecheck script (e.g. `vue-tsc -b --noEmit`) yourself.
+- Type-checking runs once via the plugin's Stop hook (`vue-tsc --noEmit`) after you return; failures come back to the orchestrator as a retry hint. Run it yourself only when you need feedback mid-implementation. Formatting (Prettier / ESLint --fix, per file) is hook-driven too — never run a formatter repo-wide. On a solution-style `tsconfig.json` (`"files": []` + `references`, the create-vue default) the hook's `vue-tsc --noEmit` checks nothing — run the project's `vue-tsc` typecheck script (e.g. `vue-tsc -b --noEmit`) yourself.
 - `npm run lint --if-present` (or pnpm/yarn equivalent).
 - Run `npm run build` (or `pnpm build` / `yarn build` per lockfile) to catch Vite bundling errors early.
 

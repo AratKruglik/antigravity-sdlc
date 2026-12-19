@@ -30,7 +30,7 @@ Matches any project with `pubspec.yaml` in the root.
 
 - **PostToolUse** — `dart format` on every edited `.dart` file (generated `*.g.dart` / `*.freezed.dart` / `*.mocks.dart` skipped).
 - **PreToolUse** — blocks edits to `analysis_options.yaml` and `.editorconfig` while a pipeline run is active.
-- **SubagentStop** — `dart analyze` once after `dart-architect` finishes; failures go back to the orchestrator as a retry hint.
+- **Stop** — `dart analyze` once after `dart-architect` finishes; failures go back to the orchestrator as a retry hint.
 
 All three resolve the `dart` binary locally first, then inside a running Docker Compose service, and stay silent when neither has it.
 **Formatter width.** The hook runs plain `dart format`, which reads `formatter: page_width:` from `analysis_options.yaml` only when the package's language version is 3.7 or newer. A project on an older language version that formats with a custom `--line-length` will see edited files rewrapped to 80 columns — move to 3.7+ with `page_width`, or disable this plugin's PostToolUse hook for that project.
@@ -45,7 +45,7 @@ All three resolve the `dart` binary locally first, then inside a running Docker 
 ## Installation
 
 ```
-/plugin install dart-plugin@sdlc-marketplace
+./scripts/install.sh dart-plugin
 ```
 
 `sdlc` and `dart-foundation` are pulled automatically as dependencies.

@@ -61,7 +61,7 @@ Read `package.json` first, then config files:
 ## Verification commands
 
 - Re-read changed files: imports, props/emits typing, ref usage, slot defaults.
-- Type-checking runs once via the plugin's SubagentStop hook (`vue-tsc --noEmit`) after you return; failures come back to the orchestrator as a retry hint. Run it yourself only when you need feedback mid-implementation. Formatting (Prettier / ESLint --fix, per file) is hook-driven too — never run a formatter repo-wide.
+- Type-checking runs once via the plugin's Stop hook (`vue-tsc --noEmit`) after you return; failures come back to the orchestrator as a retry hint. Run it yourself only when you need feedback mid-implementation. Formatting (Prettier / ESLint --fix, per file) is hook-driven too — never run a formatter repo-wide.
 - Run `npm run build` (or pnpm/yarn). Vite catches many real issues at build.
 - If `tsconfig.json` is solution-style (`"files": []` + `"references"`, the create-vue default), the hook's plain `vue-tsc --noEmit` checks nothing — run the project's own `type-check` / `build` script yourself.
 - Run `npm run lint --if-present`.

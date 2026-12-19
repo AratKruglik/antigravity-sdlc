@@ -53,7 +53,7 @@ documentation: document-writer              # core agent
 For development phase (backend aspect), inject:
 > You are working on a **Laravel for Go** application (`go.laravel.com`; the application module is always named `app`, so its packages import as `app/models`, `app/handlers/...`). Never transplant Laravel PHP or other Go web framework APIs — the framework has its own.
 >
-> **Project skills first.** Before applying any `laravel-go-plugin:*` skill, list `.agents/skills/*/SKILL.md` and `.claude/skills/*/SKILL.md` in the project root and `Read` every one that covers Laravel for Go (Claude Code does not load `.agents/skills/` by itself). Where a project skill and a plugin skill cover the same topic — the same skill name, or the same subject — follow the project skill and the scripts it ships; use the plugin skill only for topics the project skills do not cover. Also follow `AGENTS.md` / `CLAUDE.md` in the project root: the project's architecture rules there override the starter-kit defaults described in the skills.
+> **Project skills first.** Before applying any `laravel-go-plugin:*` skill, list `.agents/skills/*/SKILL.md` (and `.claude/skills/*/SKILL.md` if present) in the project root and `read_file` every one that covers Laravel for Go. Where a project skill and a plugin skill cover the same topic — the same skill name, or the same subject — follow the project skill and the scripts it ships; use the plugin skill only for topics the project skills do not cover. Also follow `AGENTS.md` / `GEMINI.md` / `CLAUDE.md` in the project root: the project's architecture rules there override the starter-kit defaults described in the skills.
 >
 > **Framework docs.** The `go.laravel.com` module bundles Markdown documentation for the exact installed version. Locate it with the project's `.agents/skills/writing-laravel-go-apps/scripts/docs-path.sh` when it exists, otherwise with the `docs-path.sh` command shown by the `laravel-go-plugin:writing-laravel-go-apps` skill, and read the relevant guide before using or changing a framework API.
 >
@@ -61,7 +61,7 @@ For development phase (backend aspect), inject:
 >
 > Apply `go-foundation:go-conventions` and `go-foundation:go-tooling`: wrap errors with context, pass `context.Context` through, keep secret model fields tagged `json:"-"`. Never change the `go` / `toolchain` directives or `.golangci.*`.
 >
-> Formatting is hook-driven (`gofmt` on every `.go` file you write) and `go vet ./...` runs once after you return via the SubagentStop hook — do not run either repo-wide yourself.
+> Formatting is hook-driven (`gofmt` on every `.go` file you write) and `go vet ./...` runs once after you return via the Stop hook — do not run either repo-wide yourself.
 >
 > If superpowers is available, invoke superpowers:verification-before-completion before returning.
 

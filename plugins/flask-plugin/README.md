@@ -53,7 +53,7 @@ Both modes can coexist in a single Flask application. `flask-architect` detects 
 ## Installation
 
 ```bash
-/plugin install flask-plugin@sdlc-marketplace
+./scripts/install.sh flask-plugin
 # sdlc and python-foundation install as dependencies
 ```
 

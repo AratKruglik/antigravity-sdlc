@@ -15,7 +15,7 @@ Adds a NestJS-specific implementation agent (`nest-architect`) and 5 conventions
 | `skills/nest-data-layer/` | TypeORM, Prisma, Mongoose patterns + transactions + migrations. |
 | `skills/nest-advanced/` | GraphQL (code-first), WebSocket gateways, microservice transports. Applied on detect. |
 | `skills/nest-testing/` | `Test.createTestingModule`, supertest, ORM mocking, e2e patterns. |
-| `hooks/hooks.json` | Auto-format TS/JS via Prettier + ESLint after Edit/Write (silent if not installed). |
+| `hooks.json` | Auto-format TS/JS via Prettier + ESLint after edit_file/write_file (silent if not installed). |
 
 ## What it does NOT cover
 
@@ -25,7 +25,7 @@ Adds a NestJS-specific implementation agent (`nest-architect`) and 5 conventions
 
 ## Cross-plugin skill reuse
 
-`nestjs-plugin` declares `dependencies: ["sdlc", "js-foundation"]` in `plugin.json` — Claude Code auto-installs `js-foundation` when you install this. The stack profile references skills from both plugins in `convention_skills`:
+`nestjs-plugin` declares `dependencies: ["sdlc", "js-foundation"]` in `plugin.json` — scripts/install.sh auto-resolves and installs `js-foundation` when you install this. The stack profile references skills from both plugins in `convention_skills`:
 
 - `js-foundation:typescript-patterns` — strict TypeScript discipline (no-`any`, validation at boundary, etc.).
 - `js-foundation:npm-patterns` — package manager detection, semver, lockfile hygiene.
@@ -41,7 +41,7 @@ This is the first cross-plugin skill reuse in the marketplace — DRY without du
 
 ```
 /plugin marketplace add AratKruglik/claude-sdlc
-/plugin install nestjs-plugin@sdlc-marketplace
+./scripts/install.sh nestjs-plugin
 ```
 
 `sdlc` core and `js-foundation` install automatically as dependencies.
@@ -93,7 +93,7 @@ The `nest-architect` agent applies the same detection for any install/script inv
 
 ## Local override
 
-To customize per-project (e.g., monorepo runners like Nx/Turborepo, custom test scripts, skip security phase if external SAST handles it), create `.claude/sdlc.local.yaml` in the project root and set `post_pipeline_checks` explicitly. Recognized top-level keys: `post_pipeline_checks` (replaces plugin defaults), `phase_command_overrides` (passed as context to agents), `extra_phase_prompts` (appends per-phase guidance), `skip_phases`, `convention_skills_extra`.
+To customize per-project (e.g., monorepo runners like Nx/Turborepo, custom test scripts, skip security phase if external SAST handles it), create `.agents/sdlc.local.yaml` in the project root and set `post_pipeline_checks` explicitly. Recognized top-level keys: `post_pipeline_checks` (replaces plugin defaults), `phase_command_overrides` (passed as context to agents), `extra_phase_prompts` (appends per-phase guidance), `skip_phases`, `convention_skills_extra`.
 
 ## Coverage scope (v0.0.1)
 

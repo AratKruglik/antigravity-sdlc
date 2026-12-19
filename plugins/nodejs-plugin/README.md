@@ -12,7 +12,7 @@ Adds a Node.js-specific implementation agent (`node-architect`) and conventions 
 | `agents/node-architect.md` | Sonnet-tier developer for Node.js backend. Replaces vanilla `developer` for the development phase. |
 | `skills/node-conventions/` | Project layout, config, logging, routing, error-handling patterns. |
 | `js-foundation:npm-patterns`, `js-foundation:typescript-patterns` | Not shipped here — referenced from the `js-foundation` dependency (package management; strict TS when the project has `tsconfig.json` + `typescript`). |
-| `hooks/hooks.json` | Auto-format JS/TS files via Prettier + ESLint after Edit/Write (silent if not installed). |
+| `hooks.json` | Auto-format JS/TS files via Prettier + ESLint after edit_file/write_file (silent if not installed). |
 
 ## What it does NOT cover
 
@@ -25,7 +25,7 @@ Adds a Node.js-specific implementation agent (`node-architect`) and conventions 
 
 ```
 /plugin marketplace add AratKruglik/claude-sdlc
-/plugin install nodejs-plugin@sdlc-marketplace
+./scripts/install.sh nodejs-plugin
 ```
 
 The core `sdlc` plugin and `js-foundation` are installed automatically as dependencies.
@@ -71,4 +71,4 @@ The `node-architect` agent applies the same detection for any install/script inv
 
 ## Local override
 
-To customize per-project (e.g., custom monorepo test runner, Yarn Berry workspaces, skip security phase if external SAST handles it), create `.claude/sdlc.local.yaml` in the project root and set `post_pipeline_checks` explicitly. Recognized top-level keys: `post_pipeline_checks` (replaces plugin defaults), `phase_command_overrides` (passed as context to agents), `extra_phase_prompts` (appends per-phase guidance), `skip_phases`, `convention_skills_extra`.
+To customize per-project (e.g., custom monorepo test runner, Yarn Berry workspaces, skip security phase if external SAST handles it), create `.agents/sdlc.local.yaml` in the project root and set `post_pipeline_checks` explicitly. Recognized top-level keys: `post_pipeline_checks` (replaces plugin defaults), `phase_command_overrides` (passed as context to agents), `extra_phase_prompts` (appends per-phase guidance), `skip_phases`, `convention_skills_extra`.

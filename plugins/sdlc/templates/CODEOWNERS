@@ -4,7 +4,7 @@
 # branch protection requires code-owner review.
 
 /.github/                 @your-org/maintainers
-/.claude/                 @your-org/maintainers
+/.agents/                  @your-org/maintainers
 /CODEOWNERS               @your-org/maintainers
 /REVIEW.md                @your-org/maintainers
 /tests/acceptance/        @your-org/maintainers

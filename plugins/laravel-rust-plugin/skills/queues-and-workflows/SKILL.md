@@ -5,7 +5,7 @@ description: Builds queued jobs, durable workflows, events, listeners, scheduled
 
 # Queues, Workflows, Events & Scheduling
 
-Consult the installed framework docs (locate via `bash ${CLAUDE_SKILL_DIR}/../writing-laravel-rust-apps/scripts/docs-path.sh`) for full details: `queues.md`, `workflows.md`, `events.md`, `scheduling.md`, and `tasks.md`.
+Consult the installed framework docs (locate via `bash ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-rust-plugin}/skills/writing-laravel-rust-apps/scripts/docs-path.sh`) for full details: `queues.md`, `workflows.md`, `events.md`, `scheduling.md`, and `tasks.md`.
 
 ## Choosing the Right Primitive
 

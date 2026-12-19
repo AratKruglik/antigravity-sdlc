@@ -85,7 +85,7 @@ When exploring, `run_command` (e.g. `find`/`rg --files`) for `lib/**/*.dart` and
 
 - Re-read changed files: imports (`package:` vs relative), null handling, unawaited futures.
 - `dart run build_runner build --delete-conflicting-outputs` if any generator input changed.
-- `dart analyze` runs once via the plugin's SubagentStop hook after you return; failures come back to the orchestrator as a retry hint. Run it yourself when you need feedback mid-implementation, and fix every error and warning (and infos when CI uses `--fatal-infos`) before reporting. Formatting (`dart format`, per edited file) is hook-driven too — never run a formatter repo-wide.
+- `dart analyze` runs once via the plugin's Stop hook after you return; failures come back to the orchestrator as a retry hint. Run it yourself when you need feedback mid-implementation, and fix every error and warning (and infos when CI uses `--fatal-infos`) before reporting. Formatting (`dart format`, per edited file) is hook-driven too — never run a formatter repo-wide.
 - `dart pub deps --style=compact` if a new dependency was added — confirm nothing unexpected came in.
 
 ## Plan additions — the contract the frontend builds against

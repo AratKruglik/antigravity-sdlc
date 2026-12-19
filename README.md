@@ -32,7 +32,7 @@
 
 Multi-stack AI-assisted SDLC pipelines for **Google Antigravity** (App, CLI `agy`, IDE & Extensions), ported from [`claude-sdlc` v3.0.0](https://github.com/AratKruglik/claude-sdlc) and re-engineered natively for Antigravity's plugin loader, protojson lifecycle hooks, reactive subagent runtime, progressive skill disclosure, and Gemini 4 model tiering.
 
-**v2.0.2** *(ported from `claude-sdlc` v3.0.0)* — **35 native Antigravity plugins** (all validated with `agy plugin validate --strict`): 1 core orchestrator (`sdlc`) + 9 shared foundation libraries + 25 stack providers covering JS/TS, PHP/Laravel/Symfony, Laravel for Rust/Go, JVM/.NET, Python, Dart/Flutter, and Swift/Apple.
+**v2.0.3** *(ported from `claude-sdlc` v3.0.0)* — **35 native Antigravity plugins** (all validated with `agy plugin validate --strict`): 1 core orchestrator (`sdlc`) + 9 shared foundation libraries + 25 stack providers covering JS/TS, PHP/Laravel/Symfony, Laravel for Rust/Go, JVM/.NET, Python, Dart/Flutter, and Swift/Apple.
 
 **Safe to leave running (new in 2.0.0):** irreversible commands (`.env` reads, `git reset --hard`, `git push --force`, `gh pr merge`) are denied deterministically via Antigravity `PreToolUse` (`safety-guard.sh`) + `.agents/settings.json` on top of Antigravity's native Terminal Sandbox; QA writes failing acceptance tests from the spec before the architect writes production code; a `Stop` hook will not let a run end before its post-pipeline checks write `05-post-checks.md`; and a human always merges the PR.
 

@@ -23,7 +23,7 @@ and update the `summary` block below. One way to list candidate runs:
 ```bash
 for f in docs/plans/*/_usage.jsonl; do
   slug=$(basename "$(dirname "$f")")
-  bash "${CLAUDE_PLUGIN_ROOT:-plugins/sdlc}/scripts/usage-report.sh" "$slug" --project-root . \
+  bash "${PLUGIN_ROOT:-~/.gemini/config/plugins/sdlc}/scripts/usage-report.sh" "$slug" --project-root . \
     | jq -r '[.task_slug,
               (if .usage_source_summary.unmeasured == 0 and .usage_source_summary.not_started == 0
                then "measured" else "partial" end),

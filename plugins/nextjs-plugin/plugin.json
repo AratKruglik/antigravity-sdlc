@@ -1,7 +1,7 @@
 {
   "name": "nextjs-plugin",
   "displayName": "Next.js SDLC",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "Next.js full-stack React framework stack provider for SDLC marketplace. Multi-aspect ownership (backend + frontend). App Router, Server Components, Server Actions, Route Handlers, ISR/SSG/SSR. Reuses TypeScript and npm skills from js-foundation.",
   "logo": "assets/logo.svg",
   "author": {

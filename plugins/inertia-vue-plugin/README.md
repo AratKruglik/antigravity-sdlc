@@ -49,7 +49,7 @@ Post-pipeline (laravel-plugin):
 
 ```bash
 /plugin marketplace add AratKruglik/claude-sdlc
-/plugin install inertia-vue-plugin@sdlc-marketplace
+./scripts/install.sh inertia-vue-plugin
 # sdlc, js-foundation, vue-plugin install as dependencies
 ```
 

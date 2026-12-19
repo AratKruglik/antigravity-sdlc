@@ -5,7 +5,7 @@ description: Writes straightforward, high-signal tests for Laravel for Rust appl
 
 # Testing Laravel for Rust Applications
 
-Consult `<docs>/testing.md` (found via `bash ${CLAUDE_SKILL_DIR}/../writing-laravel-rust-apps/scripts/docs-path.sh`) and the `# Testing` section of any subsystem guide (`queues.md`, `mail.md`, `events.md`, `notifications.md`, `http-client.md`, `filesystem.md`) for exact assertion methods.
+Consult `<docs>/testing.md` (found via `bash ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-rust-plugin}/skills/writing-laravel-rust-apps/scripts/docs-path.sh`) and the `# Testing` section of any subsystem guide (`queues.md`, `mail.md`, `events.md`, `notifications.md`, `http-client.md`, `filesystem.md`) for exact assertion methods.
 
 ## Core Testing Philosophy
 

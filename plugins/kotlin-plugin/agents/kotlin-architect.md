@@ -82,7 +82,7 @@ When exploring, `run_command` (e.g. `find`/`rg --files`) for `src/main/kotlin/**
 ## Verification commands
 
 - Re-read changed files: nullability, `when` exhaustiveness, dispatcher usage, imports.
-- `./gradlew -q compileKotlin compileTestKotlin` runs once via the plugin's SubagentStop hook after you return; failures come back to the orchestrator as a retry hint. Run it yourself (or `./mvnw -q compile` on Maven) when you need feedback mid-implementation. Formatting (Spotless / ktlintFormat) is hook-driven — never run a formatter repo-wide yourself.
+- `./gradlew -q compileKotlin compileTestKotlin` runs once via the plugin's Stop hook after you return; failures come back to the orchestrator as a retry hint. Run it yourself (or `./mvnw -q compile` on Maven) when you need feedback mid-implementation. Formatting (Spotless / ktlintFormat) is hook-driven — never run a formatter repo-wide yourself.
 - `./gradlew detekt` if detekt is configured — fix findings in your code, do not baseline them.
 - `./gradlew dependencies --configuration runtimeClasspath` if a dependency was added — confirm no unexpected conflicts.
 

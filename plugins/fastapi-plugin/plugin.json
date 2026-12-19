@@ -1,7 +1,7 @@
 {
   "name": "fastapi-plugin",
   "displayName": "FastAPI SDLC",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "FastAPI backend + database stack provider (priority=150). Detects fastapi in pyproject.toml/requirements.txt. Provides fastapi-architect (flash/medium — APIRouter, Pydantic v2 schemas, Depends injection, async endpoints, OAuth2/JWT, OpenAPI, SQLAlchemy model stubs, API contract for SPA frontends) and alembic-specialist (flash/low — SQLAlchemy 2.0 mapped classes, alembic revision --autogenerate, migration review, alembic upgrade head, verification) agents plus fastapi-conventions and sqlalchemy-patterns skills. Reuses python-foundation skills. Extra database phase after development.",
   "logo": "assets/logo.svg",
   "author": {

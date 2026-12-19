@@ -48,7 +48,7 @@ fi
 count=$(jq -r '.all_profiles | length' <<<"$result")
 if [ "$count" = "0" ]; then
     echo "No stack profiles found under ${plugins_root}."
-    echo "Install a framework plugin (e.g. /plugin install laravel-plugin@sdlc-marketplace) to add stack-specific agents."
+    echo "Install a framework plugin (e.g. ./scripts/install.sh laravel-plugin) to add stack-specific agents."
     exit 0
 fi
 
@@ -90,7 +90,7 @@ non_vanilla=$(jq -r '[.all_profiles[] | select(.stack != "vanilla")] | length' <
 if [ "$non_vanilla" = "0" ]; then
     echo
     echo "Only the vanilla profile is registered. Install a framework plugin"
-    echo "(e.g. /plugin install laravel-plugin@sdlc-marketplace) to add stack-specific agents."
+    echo "(e.g. ./scripts/install.sh laravel-plugin) to add stack-specific agents."
 fi
 
 errors=$(jq -r '.parse_errors[] | "  ⚠️  \(.source): \(.reason)"' <<<"$result")

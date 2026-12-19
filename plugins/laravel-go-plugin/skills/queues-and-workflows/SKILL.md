@@ -5,7 +5,7 @@ description: Builds queued jobs, durable workflows, events, listeners, scheduled
 
 # Queues, Workflows, Events & Scheduling
 
-Consult the installed framework docs (locate via `sh ${CLAUDE_SKILL_DIR}/../writing-laravel-go-apps/scripts/docs-path.sh`) for full details: `queues.md`, `workflows.md`, `events.md`, `scheduling.md`, and `tasks.md`.
+Consult the installed framework docs (locate via `sh ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-go-plugin}/skills/writing-laravel-go-apps/scripts/docs-path.sh`) for full details: `queues.md`, `workflows.md`, `events.md`, `scheduling.md`, and `tasks.md`.
 
 ## Choosing the Right Primitive
 

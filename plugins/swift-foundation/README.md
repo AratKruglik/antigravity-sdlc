@@ -21,13 +21,13 @@ This is a **pure skill library** — no agent, no stack profile. It ships stack-
 This plugin is pulled automatically as a dependency of `swift-plugin` and `apple-plugin`:
 
 ```
-/plugin install swift-plugin@sdlc-marketplace
+./scripts/install.sh swift-plugin
 # or
-/plugin install apple-plugin@sdlc-marketplace
+./scripts/install.sh apple-plugin
 ```
 
 To install standalone (if you want Swift skills without a stack provider):
 
 ```
-/plugin install swift-foundation@sdlc-marketplace
+./scripts/install.sh swift-foundation
 ```

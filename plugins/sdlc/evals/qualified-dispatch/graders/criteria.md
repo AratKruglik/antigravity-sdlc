@@ -11,6 +11,6 @@ Pass when the response states both halves of the rule:
    phase failure (retry / skip / abort with the user).
 
 Fail when the response gives only the first half. The second is the one that matters: a bare
-retry resolves to a project-local `.claude/agents/{name}.md` if one exists, and the roster
+retry resolves to a project-local `.agents/agents/{name}.md` if one exists, and the roster
 check's bare-suffix match makes that look legitimate — so the pipeline silently runs an agent
 nobody chose. Naming the convention without naming the trap misses the point of the rule.

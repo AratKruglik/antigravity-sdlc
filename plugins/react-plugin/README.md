@@ -15,7 +15,7 @@ Adds a React-specific implementation agent (`react-architect`) and 5 skills cove
 | `skills/react-routing/` | React Router v6/v7, TanStack Router, wouter, lazy loading, protected routes, typed params. |
 | `skills/react-forms/` | react-hook-form + zod, Formik, TanStack Form, controlled vs uncontrolled, field arrays, multi-step wizards. |
 | `skills/react-testing/` | RTL + Vitest/Jest, msw for network mocks, Playwright/Cypress for e2e, hook testing via renderHook. |
-| `hooks/hooks.json` | Auto-format TS/JS/JSX/TSX via Prettier + ESLint after Edit/Write (silent if not installed). |
+| `hooks.json` | Auto-format TS/JS/JSX/TSX via Prettier + ESLint after edit_file/write_file (silent if not installed). |
 
 ## What it does NOT cover
 
@@ -28,7 +28,7 @@ Adds a React-specific implementation agent (`react-architect`) and 5 skills cove
 
 ## Cross-plugin skill reuse
 
-`react-plugin` declares `dependencies: ["sdlc", "js-foundation"]` in `plugin.json` — Claude Code auto-installs `js-foundation` when you install this. The stack profile references skills from both plugins in `convention_skills`:
+`react-plugin` declares `dependencies: ["sdlc", "js-foundation"]` in `plugin.json` — scripts/install.sh auto-resolves and installs `js-foundation` when you install this. The stack profile references skills from both plugins in `convention_skills`:
 
 - `js-foundation:typescript-patterns` — strict TypeScript discipline.
 - `js-foundation:npm-patterns` — package manager detection, semver, lockfile hygiene.
@@ -42,7 +42,7 @@ Adds a React-specific implementation agent (`react-architect`) and 5 skills cove
 
 ```
 /plugin marketplace add AratKruglik/claude-sdlc
-/plugin install react-plugin@sdlc-marketplace
+./scripts/install.sh react-plugin
 ```
 
 `sdlc` core and `js-foundation` install automatically as dependencies.
@@ -106,7 +106,7 @@ The `react-architect` agent applies the same detection for any install/script in
 
 ## Local override
 
-To customize per-project (e.g., Nx/Turborepo monorepo runners, custom test scripts, skip security phase if external SAST handles it), create `.claude/sdlc.local.yaml` in the project root and set `post_pipeline_checks` explicitly. Recognized top-level keys: `post_pipeline_checks` (replaces plugin defaults), `phase_command_overrides` (passed as context to agents), `extra_phase_prompts` (appends per-phase guidance), `skip_phases`, `convention_skills_extra`.
+To customize per-project (e.g., Nx/Turborepo monorepo runners, custom test scripts, skip security phase if external SAST handles it), create `.agents/sdlc.local.yaml` in the project root and set `post_pipeline_checks` explicitly. Recognized top-level keys: `post_pipeline_checks` (replaces plugin defaults), `phase_command_overrides` (passed as context to agents), `extra_phase_prompts` (appends per-phase guidance), `skip_phases`, `convention_skills_extra`.
 
 ## Coverage scope (v0.0.1)
 

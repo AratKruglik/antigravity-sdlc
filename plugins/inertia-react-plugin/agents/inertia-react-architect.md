@@ -89,7 +89,7 @@ For each Inertia page:
 ## Verification commands
 
 - Re-read changed files: Inertia imports from `@inertiajs/react`, no `react-router-dom` imports, props typed correctly.
-- Type-checking runs once via the plugin's SubagentStop hook (`tsc --noEmit`) after you return; failures come back to the orchestrator as a retry hint. Run it yourself only when you need feedback mid-implementation. Formatting (Prettier / ESLint --fix, per file) is hook-driven too — never run a formatter repo-wide. On a solution-style `tsconfig.json` (`"files": []` + `references`, the create-vite default) the hook's `tsc --noEmit` checks nothing — run `tsc -b --noEmit` yourself.
+- Type-checking runs once via the plugin's Stop hook (`tsc --noEmit`) after you return; failures come back to the orchestrator as a retry hint. Run it yourself only when you need feedback mid-implementation. Formatting (Prettier / ESLint --fix, per file) is hook-driven too — never run a formatter repo-wide. On a solution-style `tsconfig.json` (`"files": []` + `references`, the create-vite default) the hook's `tsc --noEmit` checks nothing — run `tsc -b --noEmit` yourself.
 - `npm run lint --if-present` (or pnpm/yarn equivalent).
 - Run `npm run build` (or `pnpm build` / `yarn build` per lockfile) to catch Vite bundling errors early.
 

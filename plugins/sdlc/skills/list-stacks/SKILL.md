@@ -49,7 +49,7 @@ Override with: /sdlc:start --stack=NAME "<feature>"
 If no profiles found except vanilla:
 ```
 Only the vanilla profile is registered. Install a framework plugin
-(e.g. /plugin install laravel-plugin@sdlc-marketplace) to add stack-specific agents.
+(e.g. ./scripts/install.sh laravel-plugin) to add stack-specific agents.
 ```
 
 ## When to use

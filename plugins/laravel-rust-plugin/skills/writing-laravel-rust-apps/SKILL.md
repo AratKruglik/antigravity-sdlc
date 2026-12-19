@@ -12,7 +12,7 @@ The `laravel-rust` crate bundles the complete Markdown documentation for the exa
 Locate the docs directory for this project:
 
 ```sh
-bash ${CLAUDE_SKILL_DIR}/../writing-laravel-rust-apps/scripts/docs-path.sh
+bash ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-rust-plugin}/skills/writing-laravel-rust-apps/scripts/docs-path.sh
 ```
 
 Start with `<docs>/documentation.md` for the full table of contents, or open the guide you need directly:

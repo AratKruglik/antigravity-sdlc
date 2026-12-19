@@ -38,7 +38,7 @@ Development checkout fallback: `bash plugins/sdlc/scripts/doctor.sh --repo . --d
    - `SDLC_MODEL_FORCE` — read from the environment. When it is `1`, this is a **routing override**: Antigravity ignores every agent's frontmatter and the dispatch parameter alike, every phase runs on `SDLC_ROUTING_MODE` (or the session model when that is unset), and all cost estimates in this repo become meaningless. **Warn.**
    - `SDLC_ROUTING_MODE` — read from the environment. Report the value as **informational** when `_FORCE` is off: it only fills in where neither the parameter nor the frontmatter is set, which for this pipeline is never. Do not warn on it alone; `inherit` is the same as unset. Warn only in combination with `_FORCE=1`, where it names the model everything will run on.
    - **Declared tiers per active agent.** For each agent named by the active stack profile, read `model:` (and `model_plan:` where present) from its `.md` frontmatter and list them, so the operator sees the intended routing next to any override.
-   - **Plugin options in effect.** List every `CLAUDE_PLUGIN_OPTION_*` variable the `sdlc` plugin declares (`noninteractive`, `default_cost_cap_usd`, `stack_cache_ttl_hours`, `post_check_fix_attempts`) with its current value or "default", and flag when `SDLC_NONINTERACTIVE` in the environment overrides the `noninteractive` option.
+   - **Plugin options in effect.** List every `SDLC_*` environment option (`SDLC_NONINTERACTIVE`, `SDLC_DEFAULT_COST_CAP_USD`, `SDLC_STACK_CACHE_TTL_HOURS`, `SDLC_POST_CHECK_FIX_ATTEMPTS`, `SDLC_ROUTING_MODE`) with its current value or "default".
 
    This step reads the environment and agent files only — it changes nothing.
 
@@ -69,15 +69,15 @@ Development checkout fallback: `bash plugins/sdlc/scripts/doctor.sh --repo . --d
 
 7. **Check dispatch telemetry.** Two read-only observations:
 
-   - **Hook wiring.** Confirm the plugin's `hooks/hooks.json` registers `SessionStart (subagent)` and
-     `Stop (subagent)` entries pointing at `dispatch-log.sh` / `subagent-usage.sh`, and that the
+   - **Hook wiring.** Confirm the plugin's `hooks.json` registers `SessionStart` and
+     `Stop` entries pointing at `dispatch-log.sh` / `subagent-usage.sh`, and that the
      scripts resolve at `${PLUGIN_ROOT}/hooks/` (or the dev-checkout path). Report which
      JSON tool they will use (`jq`, else `python3`, else "neither — telemetry disabled, every
      run will be `estimated`").
    - **Run-scoped guards.** Confirm the `sdlc` plugin registers `pre-commit-guard.sh` on
      `PreToolUse`/`run_command`, and that each installed stack plugin registers
-     `config-protection.sh` on `PreToolUse`/`Edit|Write` and `post-implement-check.sh` on
-     `Stop (subagent)`. For each stack plugin, print the protected globs and the check command it
+     `config-protection.sh` on `PreToolUse`/`edit_file|write_file` and `post-implement-check.sh` on
+     `Stop`. For each stack plugin, print the protected globs and the check command it
      passes, and whether that command resolves in **this** project — `node_modules/.bin/tsc`
      absent is normal for a non-TypeScript repo and means the check is silently skipped, not
      broken. All three guards are inert unless a fresh run state file exists, so report them as
@@ -103,7 +103,7 @@ Development checkout fallback: `bash plugins/sdlc/scripts/doctor.sh --repo . --d
 
    This step reads the filesystem and runs read-only git plumbing. It creates no branch and writes no cache.
 
-8b. **Check the safety setup.** Read `.agents/settings.json`, `.agents/settings.local.json` and `~/.gemini/config/settings.json` and report: which rules from `references/deny-rules.json` the project settings lack (fix: `/sdlc:security-init`); allow rules that would let a force-push, hard reset, `git clean`, checkout or merge skip the auto-mode classifier (`Bash(git push *)`, `Bash(gh pr merge:*)`, `Bash(git *)` …) — allow rules are checked before the classifier, so a specific one also matches its dangerous variants; whether `sandbox.enabled` is on anywhere; whether `.agents/sdlc-check.sh` exists (fix: `/sdlc:check-init`). A risky allow rule is a heads-up line. JSON: `safety: {deny_rules_missing[], risky_allow[{path, rule}], sandbox_enabled, check_script}`.
+8b. **Check the safety setup.** Read `.agents/settings.json`, `.agents/settings.local.json` and `~/.gemini/antigravity-cli/settings.json` and report: which rules from `references/deny-rules.json` the project settings lack (fix: `/sdlc:security-init`); allow rules that would let a force-push, hard reset, `git clean`, checkout or merge skip the auto-mode classifier (`command(git push *)`, `command(gh pr merge)`, `command(git *)` …) — allow rules are checked before the classifier, so a specific one also matches its dangerous variants; whether `sandbox.enabled` is on anywhere; whether `.agents/sdlc-check.sh` exists (fix: `/sdlc:check-init`). A risky allow rule is a heads-up line. JSON: `safety: {deny_rules_missing[], risky_allow[{path, rule}], sandbox_enabled, check_script}`.
 
 9. **Render output.** Default = human-readable table. With `--json` flag, emit a single valid JSON object to stdout and exit.
 
@@ -121,8 +121,7 @@ Dependencies (from runtime-dependencies.json):
     status: ❌ missing
     missing skills: code-style, internal-api-style
     install:
-      /plugin marketplace add acme/internal-tools
-      /plugin install acme-internal@acme-internal-tools
+      git clone https://github.com/acme/internal-tools && agy plugin install ./internal-tools/acme-internal
 
 Stack profiles:
   🎯 active: laravel (priority=100, from laravel-plugin/stack.md)
@@ -139,15 +138,15 @@ Cost baseline (docs/cost-baseline.md, last updated 2026-05-04, 22 runs):
 
 Model routing:
   ⚠️  SDLC_MODEL_FORCE=1 — OVERRIDES all model enforcement.
-      Every phase will run on opus (SDLC_ROUTING_MODE) regardless of
+      Every phase will run on pro (SDLC_ROUTING_MODE) regardless of
       agent frontmatter. Cost estimates in README/telemetry do not apply.
   declared tiers for active profile (laravel):
-    business-analyst    opus
-    laravel-architect   opus (plan) / sonnet (implement)
-    artisan-specialist  sonnet
-    qa-engineer         sonnet
-    security-analyst    opus
-    document-writer     haiku
+    business-analyst    pro
+    laravel-architect   pro (plan) / flash (implement)
+    artisan-specialist  flash
+    qa-engineer         flash
+    security-analyst    pro
+    document-writer     flash_lite
 
 Local-agent shadowing:
   ⚠️  .agents/agents/developer.md shadows profile agent 'laravel-architect' (as fallback role 'developer')
@@ -165,7 +164,7 @@ Dispatch telemetry:
   last run: add-subscription-billing — 6 dispatches, measured=6 unmeasured=0 not_started=0
     total $1.42 (phases) + $0.04 nested; no unknown model ids
   (or: last run: none — no docs/plans/*/_usage.jsonl in this project)
-  (or: ⚠️  2 dispatches priced null — model id 'claude-foo-6' missing from references/pricing.json)
+  (or: ⚠️  2 dispatches priced null — model id 'gemini-unknown-9' missing from references/pricing.json)
 
 Git flow:
   source: detection (no `git:` block in .agents/sdlc.local.yaml)
@@ -217,8 +216,7 @@ If a section is absent (no baseline file, no missing deps, etc.) say so explicit
       "policy": "block",
       "missing_skills": ["code-style", "internal-api-style"],
       "install_command": [
-        "/plugin marketplace add acme/internal-tools",
-        "/plugin install acme-internal@acme-internal-tools"
+        "git clone https://github.com/acme/internal-tools && agy plugin install ./internal-tools/acme-internal"
       ]
     }
   },
@@ -243,15 +241,15 @@ If a section is absent (no baseline file, no missing deps, etc.) say so explicit
     "last_updated": "2026-05-04"
   },
   "model_routing": {
-    "subagent_model_override": "opus",
+    "subagent_model_override": "pro",
     "subagent_model_force": true,
     "override_active": true,
     "declared_tiers": {
-      "business-analyst": { "model": "opus" },
-      "laravel-architect": { "model": "sonnet", "model_plan": "opus" },
-      "qa-engineer": { "model": "sonnet" },
-      "security-analyst": { "model": "opus" },
-      "document-writer": { "model": "haiku" }
+      "business-analyst": { "model": "pro" },
+      "laravel-architect": { "model": "flash", "model_plan": "pro" },
+      "qa-engineer": { "model": "flash" },
+      "security-analyst": { "model": "pro" },
+      "document-writer": { "model": "flash_lite" }
     }
   },
   "local_agent_shadowing": [

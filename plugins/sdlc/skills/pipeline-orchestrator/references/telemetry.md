@@ -9,7 +9,7 @@ Fill one `phases[]` entry per dispatch:
 
 - `usage_source` — `"measured"` when the record's `status` is `completed`. When the record is missing, `unmeasured` (transcript not found), or `jq` is unavailable, fall back to the estimate `chars / 4` over prompt + summary and set `usage_source: "estimated"`. Never silently mix the two: the field says which one this row is.
 - Token fields, measured case — `input_tokens = input_tokens + cache_creation_input_tokens + cache_read_input_tokens` (the total input the API saw), `cached_input_tokens = cache_read_input_tokens`, plus the two raw fields `cache_creation_input_tokens` and `cache_read_input_tokens` verbatim. This mapping keeps `cache_hit_ratio` (Step 5) meaning "share of input served from cache", as before.
-- `model` — the model **tier** declared in the agent's frontmatter (`pro` / `flash` / `flash_lite` / `fable`), authoritative because the PreToolUse hook enforces it. `model_id` — the concrete id from the record (e.g. `claude-opus-5`), measured case only. A mismatch between the two is worth a one-line stderr warning: it means an override (`SDLC_MODEL_FORCE`, an org allowlist) is in play.
+- `model` — the model **tier** declared in the agent's frontmatter (`pro` / `flash` / `flash_lite`), authoritative because the PreToolUse hook enforces it. `model_id` — the concrete id from the record (e.g. `gemini-4-neon`), measured case only. A mismatch between the two is worth a one-line stderr warning: it means an override (`SDLC_MODEL_FORCE`, an org allowlist) is in play.
 - `cost_usd` — from the record. When it is `null` (`pricing_note: "unknown model"`), price the measured tokens yourself from the frontmatter tier's row in `references/pricing.json` and copy `pricing_note` into the entry. Estimated rows are priced the same way from the tier. `pricing.json` is the single source of truth for prices — README and this skill reference it, never restate it.
 - `agent_id`, `started_at`, `completed_at`, `turns`, `pass` — copied from the record (`null` when estimated).
 - `compact_summary_chars` — `last_message_chars` from the record when measured, else `len(CONTEXT.{phase}_output)`. Convert to tokens (`chars / 4`) before comparing: the handoff budget is stated in **tokens** by every agent contract (≤2K for BA/QA/security, ≤3K for development). If `chars / 4 > 3000` (i.e. > 12000 chars), record `compact_handoff_violation: true` and emit a one-line stderr warning: `WARN: {phase} compact summary exceeded budget (~{chars/4} tokens > 3000)`. Do not abort. This counter is the pipeline's only sensor for model verbosity drift; a threshold ~4× too tight fires on every compliant run and destroys that signal.
@@ -70,8 +70,8 @@ The file it writes, `docs/plans/{task_slug}/_telemetry.json`:
       "pass": null,
       "agent": "business-analyst",
       "agent_id": "agent_3f9c…",
-      "model": "opus",
-      "model_id": "claude-opus-5",
+      "model": "pro",
+      "model_id": "gemini-4-neon",
       "status": "completed",
       "usage_source": "measured",
       "started_at": "<ISO timestamp>",
@@ -93,7 +93,7 @@ The file it writes, `docs/plans/{task_slug}/_telemetry.json`:
       "pass": null,
       "agent": "qa-engineer",
       "agent_id": null,
-      "model": "sonnet",
+      "model": "flash",
       "model_id": null,
       "status": "completed",
       "usage_source": "estimated",

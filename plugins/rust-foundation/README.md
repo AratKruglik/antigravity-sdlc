@@ -21,11 +21,11 @@ This is a **pure skill library** — no agent, no stack profile. It ships stack-
 This plugin is pulled automatically as a dependency of `laravel-rust-plugin`:
 
 ```
-/plugin install laravel-rust-plugin@sdlc-marketplace
+./scripts/install.sh laravel-rust-plugin
 ```
 
 To install standalone (if you want Rust skills without a stack provider):
 
 ```
-/plugin install rust-foundation@sdlc-marketplace
+./scripts/install.sh rust-foundation
 ```

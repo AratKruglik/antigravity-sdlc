@@ -70,7 +70,7 @@ fm=$(frontmatter "$COMMAND")
 text=$(body "$COMMAND")
 assert_eq "command has valid Antigravity name" "discover" "$(fm_value "$COMMAND" name)"
 assert_contains "command has description" "description:" "$fm"
-for needle in 'model: "opus"' 'docs/discovery/' '## Intake decisions' '## Test results' \
+for needle in 'Model: "pro"' 'docs/discovery/' '## Intake decisions' '## Test results' \
               'discovery-{YYYYMMDD}.md' 'update' 'overwrite' 'new slug' 'abort' 'skip' \
               'SDLC_NONINTERACTIVE' 'SDLC_NONINTERACTIVE' '3b-special' \
               'transliterate' 'discovery-{YYYYMMDD}' 'inside git repository' \
@@ -80,7 +80,7 @@ done
 
 # ── update loop: reproducible slug, no loss on a failed run, researcher sees the old document ──
 agent_text=$(body "$AGENT")
-for needle in 'sdlc:product-researcher' 'verbatim idea' 'one dash' 'To update later, run exactly:' \
+for needle in 'TypeName: "product-researcher"' 'verbatim idea' 'one dash' 'To update later, run exactly:' \
               'no `STATUS:` line' 'discovery-{YYYYMMDD}-2.md' 'Previous document:' \
               'shown again only if' 'abort = stop' 'Headings and labels stay in English'; do
     assert_contains "command update loop" "$needle" "$text"

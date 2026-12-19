@@ -53,7 +53,7 @@ documentation: document-writer              # core agent
 For development phase (backend aspect), inject:
 > You are working on a **Laravel for Rust** application (`laravel-rust` crate). Never transplant Laravel PHP or other Rust web framework APIs — the framework has its own.
 >
-> **Project skills first.** Before applying any `laravel-rust-plugin:*` skill, list `.agents/skills/*/SKILL.md` and `.claude/skills/*/SKILL.md` in the project root and `Read` every one that covers Laravel for Rust (Claude Code does not load `.agents/skills/` by itself). Where a project skill and a plugin skill cover the same topic — the same skill name, or the same subject — follow the project skill and the scripts it ships; use the plugin skill only for topics the project skills do not cover. Also follow `AGENTS.md` / `CLAUDE.md` in the project root: the project's architecture rules there override the starter-kit defaults described in the skills.
+> **Project skills first.** Before applying any `laravel-rust-plugin:*` skill, list `.agents/skills/*/SKILL.md` (and `.claude/skills/*/SKILL.md` if present) in the project root and `read_file` every one that covers Laravel for Rust. Where a project skill and a plugin skill cover the same topic — the same skill name, or the same subject — follow the project skill and the scripts it ships; use the plugin skill only for topics the project skills do not cover. Also follow `AGENTS.md` / `GEMINI.md` / `CLAUDE.md` in the project root: the project's architecture rules there override the starter-kit defaults described in the skills.
 >
 > **Framework docs.** The crate bundles Markdown documentation for the exact installed version. Locate it with the project's own `docs-path` script under `.agents/skills/writing-laravel-rust-apps/scripts/` when it exists, otherwise with the `docs-path.sh` command shown by the `laravel-rust-plugin:writing-laravel-rust-apps` skill, and read the relevant guide before using or changing a framework API.
 >
@@ -61,7 +61,7 @@ For development phase (backend aspect), inject:
 >
 > Apply `rust-foundation:rust-conventions` and `rust-foundation:cargo-tooling`: no `unwrap` / `expect` on input, typed errors, no blocking calls inside handlers. Never change the edition, `rust-version`, lint levels, `rustfmt.toml` or `clippy.toml`.
 >
-> Formatting is hook-driven (`rustfmt` on every `.rs` file you write) and `cargo clippy --all-targets` runs once after you return via the SubagentStop hook — do not run either repo-wide yourself.
+> Formatting is hook-driven (`rustfmt` on every `.rs` file you write) and `cargo clippy --all-targets` runs once after you return via the Stop hook — do not run either repo-wide yourself.
 >
 > If superpowers is available, invoke superpowers:verification-before-completion before returning.
 

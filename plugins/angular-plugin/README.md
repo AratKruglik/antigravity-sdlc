@@ -17,7 +17,7 @@ Adds an Angular-specific implementation agent (`angular-architect`) and 5 skills
 | `skills/angular-routing/` | Angular Router, functional guards (canActivate as function), lazy loading, resolvers, typed params via signals/observables, route data and meta. |
 | `skills/angular-forms/` | Reactive Forms (typed FormGroup/FormControl, FormBuilder, custom + async validators, FormArray, multi-step), Template-driven fallback, server error mapping. |
 | `skills/angular-testing/` | TestBed, component harnesses (@angular/cdk/testing), Vitest / Karma+Jasmine / Jest detection, Angular Testing Library, HttpTestingController, NgRx Effects testing, Cypress/Playwright e2e. |
-| `hooks/hooks.json` | Auto-format TS/HTML/SCSS/CSS via Prettier + ESLint after Edit/Write (silent if not installed). |
+| `hooks.json` | Auto-format TS/HTML/SCSS/CSS via Prettier + ESLint after edit_file/write_file (silent if not installed). |
 
 ## What it does NOT cover
 
@@ -31,7 +31,7 @@ Adds an Angular-specific implementation agent (`angular-architect`) and 5 skills
 
 ## Cross-plugin skill reuse
 
-`angular-plugin` declares `dependencies: ["sdlc", "js-foundation"]` in `plugin.json` — Claude Code auto-installs `js-foundation` when you install this. The stack profile references skills from both plugins:
+`angular-plugin` declares `dependencies: ["sdlc", "js-foundation"]` in `plugin.json` — scripts/install.sh auto-resolves and installs `js-foundation` when you install this. The stack profile references skills from both plugins:
 
 - `js-foundation:typescript-patterns` — strict TypeScript discipline (stack-agnostic).
 - `js-foundation:npm-patterns` — package manager detection, semver, lockfile hygiene.
@@ -45,7 +45,7 @@ Adds an Angular-specific implementation agent (`angular-architect`) and 5 skills
 
 ```
 /plugin marketplace add AratKruglik/claude-sdlc
-/plugin install angular-plugin@sdlc-marketplace
+./scripts/install.sh angular-plugin
 ```
 
 `sdlc` core and `js-foundation` install automatically as dependencies.
@@ -114,13 +114,13 @@ For new code in mixed projects, prefer standalone unless team has a strict consi
 | `yarn.lock` | `yarn test --watch=false`, `yarn run lint`, `yarn build` |
 | (default) | `npm test -- --watch=false`, `npm run lint --if-present`, `npm run build` |
 
-NOTE: the SubagentStop hook also runs `tsc --noEmit -p tsconfig.json` as a quick TS-only check, but Angular templates are not pure TS (and on the CLI's solution-style `tsconfig.json` it checks nothing). `ng build` (Angular Compiler) does AOT compilation + template type-check + DI validation, the most valuable single check. `--watch=false` flag prevents `ng test` from hanging in watch mode.
+NOTE: the Stop hook also runs `tsc --noEmit -p tsconfig.json` as a quick TS-only check, but Angular templates are not pure TS (and on the CLI's solution-style `tsconfig.json` it checks nothing). `ng build` (Angular Compiler) does AOT compilation + template type-check + DI validation, the most valuable single check. `--watch=false` flag prevents `ng test` from hanging in watch mode.
 
 The `angular-architect` agent applies the same detection for any install/script invocations during development.
 
 ## Local override
 
-To customize per-project (e.g., Nx/Turborepo monorepo runners, Jest or Karma instead of Vitest, custom builders), create `.claude/sdlc.local.yaml` in the project root and set `post_pipeline_checks` explicitly. Recognized top-level keys: `post_pipeline_checks` (replaces plugin defaults), `phase_command_overrides` (passed as context to agents), `extra_phase_prompts` (appends per-phase guidance), `skip_phases`, `convention_skills_extra`.
+To customize per-project (e.g., Nx/Turborepo monorepo runners, Jest or Karma instead of Vitest, custom builders), create `.agents/sdlc.local.yaml` in the project root and set `post_pipeline_checks` explicitly. Recognized top-level keys: `post_pipeline_checks` (replaces plugin defaults), `phase_command_overrides` (passed as context to agents), `extra_phase_prompts` (appends per-phase guidance), `skip_phases`, `convention_skills_extra`.
 
 ## Coverage scope (v0.0.1)
 

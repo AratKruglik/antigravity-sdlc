@@ -44,7 +44,7 @@ When exploring the codebase, `run_command` (e.g. `find`/`rg --files`) for `src/*
 ## Verification commands
 
 - Re-read changed files: imports, decorators, DI tokens align.
-- Type-checking runs once via the plugin's SubagentStop hook (`tsc --noEmit`) after you return; failures come back to the orchestrator as a retry hint. Run it yourself only when you need feedback mid-implementation. Formatting (Prettier / ESLint --fix, per file) is hook-driven too — never run a formatter repo-wide.
+- Type-checking runs once via the plugin's Stop hook (`tsc --noEmit`) after you return; failures come back to the orchestrator as a retry hint. Run it yourself only when you need feedback mid-implementation. Formatting (Prettier / ESLint --fix, per file) is hook-driven too — never run a formatter repo-wide.
 - Run `npm run build` (or pnpm/yarn). NestJS DI errors often surface only at compile/build.
 - Run `npm run lint --if-present`.
 

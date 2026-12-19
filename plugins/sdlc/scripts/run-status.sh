@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Plain-text status of the active pipeline run: header, one marker line per phase, the cost
-# line and any waiting note. Same vocabulary as the band mod (band/model.ts); costs come from
+# line and any waiting note. Costs come from
 # usage-report.sh. Read-only. Exit 0 always (no run, unreadable or pre-2.0 state print
 # "SDLC: no active run"); 3 when jq is missing.
 #
@@ -75,7 +75,7 @@ def phase_label:
            elif $raw == "running" then "running"
            else "pending" end),
        costs: [$own[] | .cost_usd | select(type == "number")]}]) as $rows
-# The cost-cap prompt sits between two phases: the next one to run is what waits on the reply (band/model.ts phaseRows).
+# The cost-cap prompt sits between two phases: the next one to run is what waits on the reply.
 | (if $run.awaiting == "cost_cap" then ($rows | map(.st) | index("pending")) else null end) as $next
 | (if $next != null then $rows | .[$next].st = "waiting" else $rows end) as $rows
 | "SDLC · \($run.task_slug // "")" + (if $branch != "" then " · \($branch)" else "" end),

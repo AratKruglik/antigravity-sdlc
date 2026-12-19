@@ -1,7 +1,7 @@
 {
   "name": "react-native-plugin",
   "displayName": "React Native SDLC",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "React Native mobile stack provider for SDLC marketplace. Covers both Expo (managed/dev-client) and bare workflows. Navigation (React Navigation v7 + Expo Router), platform-specific code, native storage (AsyncStorage/MMKV/SecureStore/Keychain), Jest + RTL Native testing with optional Detox/Maestro e2e. Highest frontend priority (300) — wins over react-plugin on RN projects.",
   "logo": "assets/logo.svg",
   "author": {

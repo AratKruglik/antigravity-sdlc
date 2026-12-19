@@ -58,7 +58,7 @@ For development phase, inject:
    - Localization: `l10n.yaml` + `lib/l10n/*.arb` → every new user-facing string goes into the ARB files and is read via `AppLocalizations.of(context)`.
    - Feature layout: mirror the existing structure (feature-first `lib/features/<x>/{data,domain,presentation}` or layer-first) — do not reorganize.
    Build UI from small `const`-constructible widgets; use `Theme.of(context)` tokens instead of hard-coded colors and text styles; respect `MediaQuery`/`SafeArea` and text scaling; every tappable control has a semantic label.
-   Formatting is applied per edited file by the plugin's PostToolUse hook — never run `dart format` repo-wide. `flutter analyze` runs after you return via the SubagentStop hook and must be clean.
+   Formatting is applied per edited file by the plugin's PostToolUse hook — never run `dart format` repo-wide. `flutter analyze` runs after you return via the Stop hook and must be clean.
    Apply skills: flutter-plugin:flutter-conventions, flutter-plugin:flutter-state-management, flutter-plugin:flutter-navigation, dart-foundation:dart-conventions, dart-foundation:dart-tooling.
    If superpowers is available, invoke superpowers:verification-before-completion before returning."
 

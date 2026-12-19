@@ -49,7 +49,7 @@ Post-pipeline (laravel-plugin):
 
 ```bash
 /plugin marketplace add AratKruglik/claude-sdlc
-/plugin install inertia-react-plugin@sdlc-marketplace
+./scripts/install.sh inertia-react-plugin
 # sdlc, js-foundation, react-plugin install as dependencies
 ```
 

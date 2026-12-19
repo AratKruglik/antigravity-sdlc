@@ -15,7 +15,7 @@ There is no separate database phase: the architect writes migrations and factori
 
 ## Project skills take precedence
 
-Starter-kit applications ship their own agent skills in `.agents/skills/`, and teams may add more in `.claude/skills/`. Claude Code does not load `.agents/skills/` on its own, so this plugin tells every phase to read them:
+Starter-kit applications ship their own agent skills in `.agents/skills/`, and teams may also have project skills in `.claude/skills/`. Project-local skills always take precedence over this plugin's bundled copies:
 
 1. List `.agents/skills/*/SKILL.md` and `.claude/skills/*/SKILL.md` in the project root.
 2. Where a project skill and a `laravel-rust-plugin:*` skill cover the same topic, follow the project skill and its scripts.
@@ -47,13 +47,13 @@ The eight skills of the official `laravel/rust` starter, unchanged except for th
 
 Plain Rust conventions come from [`rust-foundation`](../rust-foundation).
 
-To refresh the skills, copy `.agents/skills/` from a newer `laravel/rust` commit, re-apply the script path change (`node .agents/skills/writing-laravel-rust-apps/scripts/docs-path.mjs` → `bash ${CLAUDE_SKILL_DIR}/../writing-laravel-rust-apps/scripts/docs-path.sh`) and update the commit in `THIRD_PARTY_NOTICES.md`.
+To refresh the skills, copy `.agents/skills/` from a newer `laravel/rust` commit, re-apply the script path change (`node .agents/skills/writing-laravel-rust-apps/scripts/docs-path.mjs` → `bash ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-rust-plugin}/skills/writing-laravel-rust-apps/scripts/docs-path.sh`) and update the commit in `THIRD_PARTY_NOTICES.md`.
 
 ## Hooks
 
 - **PostToolUse:** `rustfmt --edition <edition from Cargo.toml>` on every edited `.rs` file (`target/` skipped).
 - **PreToolUse:** protects `rustfmt.toml`, `.rustfmt.toml`, `clippy.toml`, `.clippy.toml` during a run.
-- **SubagentStop:** `cargo clippy --all-targets` once after `laravel-rust-architect`.
+- **Stop:** `cargo clippy --all-targets` once after `laravel-rust-architect`.
 
 All run through `sdlc`'s `run-tool.sh --lang rust` (local toolchain first, then a running Docker Compose service) and need `sdlc` 2.6.0.
 
@@ -64,8 +64,8 @@ All run through `sdlc`'s `run-tool.sh --lang rust` (local toolchain first, then 
 ## Installation
 
 ```
-/plugin install laravel-rust-plugin@sdlc-marketplace
-/plugin install inertia-react-plugin@sdlc-marketplace   # for the Inertia + React frontend
+./scripts/install.sh laravel-rust-plugin
+./scripts/install.sh inertia-react-plugin   # for the Inertia + React frontend
 ```
 
 `rust-foundation` and `sdlc` are pulled automatically.

@@ -32,7 +32,7 @@ A package that only builds for iOS / watchOS (it imports UIKit or WatchKit) cann
 
 - **PostToolUse** — formats every edited `.swift` file with the tool the project configured: `swift format --in-place` when `.swift-format` exists, `swiftformat` when `.swiftformat` exists, nothing otherwise. Generated `*.generated.swift` / `*.pb.swift` files are skipped.
 - **PreToolUse** — blocks edits to `.swiftlint.yml`, `.swift-format` and `.swiftformat` while a pipeline run is active.
-- **SubagentStop** — `swift build --build-tests` once after `swift-architect` finishes; compile errors go back to the orchestrator as a retry hint. The timeout is 300 seconds to leave room for a cold build.
+- **Stop** — `swift build --build-tests` once after `swift-architect` finishes; compile errors go back to the orchestrator as a retry hint. The timeout is 300 seconds to leave room for a cold build.
 
 All three resolve the toolchain locally first, then inside a running Docker Compose service (the official `swift` images work), and stay silent when neither has it.
 
@@ -44,7 +44,7 @@ All three resolve the toolchain locally first, then inside a running Docker Comp
 ## Installation
 
 ```
-/plugin install swift-plugin@sdlc-marketplace
+./scripts/install.sh swift-plugin
 ```
 
 `sdlc` and `swift-foundation` are pulled automatically as dependencies.

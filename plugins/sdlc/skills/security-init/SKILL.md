@@ -1,18 +1,18 @@
 ---
 name: security-init
-description: Materialize stack-specific security-patterns.yaml and claude-security-guidance.md, and add irreversible-action deny rules to .agents/settings.json, in the current project for the security-guidance plugin to pick up. Safe to re-run — preserves user-defined rules outside the managed block.
+description: Materialize stack-specific .agents/security-patterns.yaml and .agents/sdlc-security-guidance.md, add irreversible-action deny rules to .agents/settings.json, and arm the sdlc PreToolUse safety-guard hook (.agents/sdlc-deny-rules.json). Safe to re-run — preserves user-defined rules outside managed blocks.
 ---
 
 # /sdlc:security-init
 
-One-time (re-runnable) command that writes stack-specific security rules into `.agents/security-patterns.yaml` and `.agents/sdlc-security-guidance.md` in the current project. These files are read automatically by the security-guidance plugin — it only reads from the project's `.agents/` directory, never from plugin install paths.
+One-time (re-runnable) command that writes stack-specific security rules into `.agents/security-patterns.yaml` and `.agents/sdlc-security-guidance.md`, adds irreversible-action deny rules to `.agents/settings.json`, and arms `.agents/sdlc-deny-rules.json` for Antigravity's native `sdlc` `PreToolUse` `safety-guard.sh` hook.
 
-Run this command after installing security-guidance, when changing stack plugins, or when updating the marketplace (re-running regenerates the managed block only).
+Run this command once per project, after installing a new stack plugin, when changing the project's detected stack, or when upgrading `antigravity-sdlc` (re-running regenerates only the managed blocks).
 
 ## Prerequisites
 
-- `security-guidance@claude-plugins-official` should be installed and active. If it is not installed, this command still materializes the files (they will be ready when the plugin is installed later) — it prints a reminder at the end.
-- The current directory must be a project root (contains `.agents/` or the command creates it).
+- The `sdlc` plugin is installed (its `hooks.json` registers `safety-guard.sh` on `PreToolUse` for `run_command` and `read_file`).
+- The current directory is a project root (`.agents/` is created if absent).
 
 ## Arguments
 
@@ -20,10 +20,10 @@ Run this command after installing security-guidance, when changing stack plugins
 
 ## Execution (script-first)
 
-Run one `run_command` call and relay its output; the managed-block idempotency, the dedupe by `rule_name`, the skip-without-markers warning and the plugin-presence reminder below are all implemented in it:
+Run one `run_command` call and **print its output verbatim** (do not paraphrase or drop the `/sdlc:` prefix). Managed-block idempotency, rule deduplication by `rule_name`, skip-without-markers warnings, deny-rule merging, and hook verification are all implemented in the script:
 
 ```bash
-bash "${PLUGIN_ROOT}/scripts/security-init.sh" --repo . [--dry-run]
+bash "${PLUGIN_ROOT:-~/.gemini/config/plugins/sdlc}/scripts/security-init.sh" --repo . [--dry-run]
 ```
 
 Development checkout fallback: `bash plugins/sdlc/scripts/security-init.sh --repo . --dev-root .`. You never merge YAML yourself; the algorithm below documents what the script does and is the fallback only when `jq` is missing (exit 3).
@@ -39,11 +39,11 @@ Same detection logic as `/sdlc:list-stacks` — find all installed `stack.md` fi
 
 ### 2. Collect security-patterns fragments
 
-For each active plugin (sdlc core first, then js-foundation, then stack plugins in priority order):
+For each active plugin (`sdlc` core first, then `js-foundation`, then stack plugins in priority order):
 
-- Read `~/.gemini/config/plugins/{plugin_path}/security-patterns.yaml` if it exists.
+- Read `~/.gemini/config/plugins/{plugin_name}/security-patterns.yaml` if it exists.
 - Parse the `patterns:` array.
-- Tag each rule with `_source: {plugin_name}` for traceability (written as a comment in the output).
+- Tag each rule with its source plugin name (written as a comment in the output).
 - De-duplicate by `rule_name` (first occurrence wins — higher-priority plugin wins).
 
 ### 3. Merge into `.agents/security-patterns.yaml`
@@ -55,122 +55,42 @@ The target file uses a **managed block** delimited by:
 # <<< sdlc-marketplace managed <<<
 ```
 
-**If the file does not exist:** create it with only the managed block containing all collected rules.
-
-**If the file exists and contains the managed block:** replace only the content between the markers. Preserve everything outside the markers (user's custom rules above or below).
-
-**If the file exists WITHOUT the managed block markers:** do not modify the file. Print a warning:
-
-```
-⚠️ .agents/security-patterns.yaml exists without sdlc-marketplace markers.
-   Manual file detected — skipping to avoid clobbering your rules.
-   To enable managed rules: add the managed block markers manually or delete the file and re-run.
-```
-
-Output format inside the managed block:
-
-```yaml
-# >>> sdlc-marketplace managed (do not edit inside this block) >>>
-# Generated by /sdlc:security-init. Re-run to regenerate. Sources: sdlc, js-foundation, nextjs-plugin.
-patterns:
-  # --- sdlc (core) ---
-  - rule_name: hardcoded_api_key_stripe
-    ...
-  # --- js-foundation ---
-  - rule_name: js_dynamic_code_execution
-    ...
-  # --- nextjs-plugin ---
-  - rule_name: nextjs_dangerous_html
-    ...
-# <<< sdlc-marketplace managed <<<
-```
+- **If the file does not exist:** create it with only the managed block containing all collected rules.
+- **If the file exists and contains the managed block:** replace only the content between the markers. Preserve everything outside the markers (user's custom rules above or below).
+- **If the file exists WITHOUT the managed block markers:** do not modify the file and print a skip warning.
 
 ### 4. Materialize `.agents/sdlc-security-guidance.md`
 
-Derive stack-specific security guidance from the `security phase` `phase_prompts_injection` section of each active stack's `stack.md`. This gives the model-backed review layer context it would otherwise lack.
-
-Same managed-block pattern:
+Derive stack-specific security guidance from the `security phase` `phase_prompts_injection` section of each active stack's `stack.md`, wrapped in the managed-block markers:
 
 ```markdown
 <!-- >>> sdlc-marketplace managed (do not edit inside this block) >>> -->
 <!-- <<< sdlc-marketplace managed <<< -->
 ```
 
-If the file exists without markers: skip + warn (same as above).
+The `security-analyst` agent reads `.agents/security-patterns.yaml` and `.agents/sdlc-security-guidance.md` automatically during `/sdlc:start` and `/sdlc:audit`. If a stack's `stack.md` has no `security` injection block, skip that stack silently.
 
-Content inside the block:
+### 4b. Add deny rules to `.agents/settings.json` and arm `.agents/sdlc-deny-rules.json`
 
-```markdown
-<!-- >>> sdlc-marketplace managed (do not edit inside this block) >>> -->
-<!-- Generated by /sdlc:security-init. Sources: nextjs-plugin. -->
+Add the missing rules from `references/deny-rules.json` to `permissions.deny` in the project's committed `.agents/settings.json` (created if absent), and write `.agents/sdlc-deny-rules.json` (`{"enforce_always": true, "rules": [...]}`) so `hooks/safety-guard.sh` enforces them on every session in this workspace — not only during an active `/sdlc:start` run:
 
-## Stack-specific security guidance
+- reading secrets: `read_file(.env)`, `read_file(.env.local)`, `read_file(.env.*.local)`, `read_file(.env.production)`, `read_file(.env.development)`, `read_file(.env.staging)` (`.env.example` stays readable so agents can learn config keys);
+- discarding uncommitted work: `command(git reset --hard)`, `command(git checkout --)`, `command(git checkout .)`, `command(git stash drop)`, `command(git clean)`, `command(git restore)`;
+- rewriting shared history: `command(git push --force)`, `command(git push -f)`, `command(git push +)`;
+- merging, which stays with a human: `command(gh pr merge)`, `command(gh api merge)`.
 
-### Next.js
-{content of the security phase_prompts_injection from nextjs-plugin/stack.md}
+Rules the project already has are kept in place and never reordered; only missing ones are appended, so a re-run is a no-op. A `settings.json` that is not valid JSON is left alone with a warning. To opt out of one rule, move its exact pattern to `permissions.ask` (or `allow`): a re-run skips any pattern already there.
 
-### Node.js
-{content of the security phase_prompts_injection from nodejs-plugin/stack.md, if active}
-<!-- <<< sdlc-marketplace managed <<< -->
-```
+Command-text rules are complemented by Antigravity's terminal sandbox (`commandExecutionPolicy: sandbox`) for OS-level file and network isolation.
 
-If a stack's `stack.md` has no `security` injection block, skip that stack silently.
+### 5. Verify Antigravity safety-guard hook
 
-### 4b. Add deny rules to `.agents/settings.json`
+Check that `sdlc/hooks.json` registers `safety-guard.sh` on `PreToolUse`. Report active enforcement status for both the `PreToolUse` hook and `security-analyst` context files.
 
-Add the missing rules below to `permissions.deny` in the project's committed `.agents/settings.json` (created if absent). Deny rules are checked before the auto-mode classifier, so they hold even when an allow rule or a misjudged command would let the call through. Each one blocks an action a revert cannot take back:
+### 6. Print summary verbatim
 
-- reading secrets: `Read(.env)`, `Read(.env.local)`, `Read(.env.*.local)`, `Read(.env.production)`, `Read(.env.development)`, `Read(.env.staging)` (`.env.example` stays readable so agents can learn the config keys);
-- discarding uncommitted work: `Bash(git * --hard*)`, `Bash(git checkout -- *)`, `Bash(git checkout * -- *)`, `Bash(git checkout .)`, `Bash(git stash drop *)`, `Bash(git clean *)`, `Bash(git restore *)`;
-- rewriting shared history: `Bash(git push *--force*)`, `Bash(git push * -f*)`, `Bash(git push * +*)`;
-- merging, which stays with a human: `Bash(gh pr merge *)`, `Bash(gh api *merge*)`.
-
-Rules the project already has are kept in place and never reordered; only missing ones are appended, so a re-run is a no-op. A `settings.json` that is not valid JSON is left alone with a warning. To opt out of one rule, move its exact pattern to `permissions.ask` (or `allow`): a re-run skips any pattern already there. A rule simply deleted from `deny` comes back on the next re-run.
-
-Bash rules match command text only (`git checkout .` is blocked, `git checkout HEAD .` is not) and Read rules do not cover `cat .env` through a script; for OS-level enforcement enable `/sandbox`.
-
-### 5. Check security-guidance plugin presence
-
-Use `Glob ~/.gemini/config/plugins/**/security-guidance/.claude-plugin/plugin.json`. If not found, append:
-
-```text
-ℹ️  security-guidance plugin not detected. Install it to activate these rules:
-   /plugin install security-guidance@claude-plugins-official
-   /reload-plugins
-```
-
-### 6. Print summary
-
-```
-✅ /sdlc:security-init complete
-
-Files written:
-  .agents/security-patterns.yaml   — N rules (sources: sdlc, js-foundation, nextjs-plugin)
-  .agents/sdlc-security-guidance.md — N stacks
-  .agents/settings.json             — N deny rules added (created | updated | unchanged)
-
-Rules by source:
-  sdlc (core):         6 rules
-  js-foundation:       4 rules
-  nextjs-plugin:       4 rules
-  Total:               14 rules
-
-Security-guidance plugin: ✅ active / ⚠️ not installed (see above)
-
-Re-run /sdlc:security-init after:
-  - Installing a new stack plugin
-  - Upgrading the marketplace
-  - Changing the project's detected stack
-```
+Print the script's summary output verbatim without paraphrasing command names.
 
 ## --dry-run mode
 
-In dry-run mode, print the full content that WOULD be written to each file (or the diff vs. existing content) without modifying anything. Clearly mark output as `[DRY RUN]`.
-
-## Instructions
-
-- Use `Glob` + `read_file` to discover plugin paths. Do not hardcode paths.
-- Merge rules programmatically — do not invent rules that are not in the fragment files.
-- The managed block markers are the idempotency contract. Never remove content outside them.
-- Print the summary last. Be terse — counts and sources, no narrative.
-- If `.agents/` directory does not exist in the project root, create it before writing.
+In dry-run mode, print the full content that WOULD be written to each file without modifying anything. Clearly mark output as `[DRY RUN]`.

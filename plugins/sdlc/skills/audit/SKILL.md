@@ -38,12 +38,12 @@ Mode: security audit only (/sdlc:audit) — there is no implementation report; r
 
 ## Step 3 — Review
 
-One `Agent` call:
+One `invoke_subagent` call:
 
-- `subagent_type: "sdlc:security-analyst"`
-- `model: "opus"` — Always pass it, or `enforce-agent-model.sh` rewrites the call.
-- `description: "Audit: {task_slug} → security"`
-- prompt: the `security` base prompt from `pipeline-orchestrator/SKILL.md` ("Base prompts per phase") — read it there, do not paraphrase it — with its first line replaced by `Review the files listed in docs/plans/{task_slug}/_brief.md. There is no implementation report (02-development.md) in this run; trace entry points and callers from those files.`, then the per-call trailer: `task_slug`, `narrative_language` (`uk` when most word characters of the branch name or arguments are Cyrillic, else `en`), `detailed_output_path: docs/plans/{task_slug}/04-security.md`, `inputs_available: [docs/plans/{task_slug}/_brief.md]`.
+- `TypeName: "security-analyst"`
+- `Model: "pro"` — Always pass it, or `enforce-agent-model.sh` rewrites the call.
+- `Role: "Security Analyst"`
+- `Prompt`: the `security` base prompt from `pipeline-orchestrator/SKILL.md` ("Base prompts per phase" / `references/base-prompts.md`) — read it there, do not paraphrase it — with its first line replaced by `Review the files listed in docs/plans/{task_slug}/_brief.md. There is no implementation report (02-development.md) in this run; trace entry points and callers from those files.`, then the per-call trailer: `task_slug`, `dispatch_agent: security-analyst`, `dispatch_label: Audit: {task_slug} → security`, `narrative_language` (`uk` when most word characters of the branch name or arguments are Cyrillic, else `en`), `detailed_output_path: docs/plans/{task_slug}/04-security.md`, `inputs_available: [docs/plans/{task_slug}/_brief.md]`.
 
 ## Step 4 — Report
 

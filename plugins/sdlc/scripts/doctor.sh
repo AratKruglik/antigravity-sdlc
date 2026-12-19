@@ -429,9 +429,9 @@ echo
 
 echo "Dispatch telemetry:"
 if [ "$(jq -r '.hooks_registered' <<<"$dispatch_telemetry")" = true ]; then
-    echo "  hooks: ✅ SubagentStart + SubagentStop registered ($(jq -r '.json_tool' <<<"$dispatch_telemetry") available) — events: $(jq -r '.events_registered | join(", ")' <<<"$dispatch_telemetry")"
+    echo "  hooks: ✅ SessionStart + Stop registered ($(jq -r '.json_tool' <<<"$dispatch_telemetry") available) — events: $(jq -r '.events_registered | join(", ")' <<<"$dispatch_telemetry")"
 else
-    echo "  hooks: ❌ dispatch-log.sh / subagent-usage.sh not registered in hooks/hooks.json — every run will be estimated"
+    echo "  hooks: ❌ dispatch-log.sh / subagent-usage.sh not registered in hooks.json — every run will be estimated"
 fi
 armed_text="inert (no active run)"; [ "$run_armed" = true ] && armed_text="armed (run active)"
 echo "  guards: $(if [ "$precommit" = true ]; then printf '✅'; else printf '❌'; fi) pre-commit — ${armed_text}"
@@ -472,7 +472,7 @@ jq -r '
      else "  ⚠️  deny rules: \(.deny_rules_missing | length) missing from .agents/settings.json — run /sdlc:security-init" end),
     (if (.risky_allow | length) == 0 then "  ✅ allow rules: none that would let a force-push, hard reset or merge skip the classifier"
      else "  ⚠️  allow rules that skip the auto-mode classifier for risky commands:", (.risky_allow[] | "      \(.rule)  (\(.path))") end),
-    (if .sandbox_enabled then "  ✅ sandbox: enabled" else "  ℹ️  sandbox: off — deny rules see command text only; /sandbox enforces file and network limits at OS level" end),
+    (if .sandbox_enabled then "  ✅ sandbox: enabled" else "  ℹ️  sandbox: off in settings — deny rules are enforced by sdlc safety-guard.sh; Antigravity terminal sandbox (commandExecutionPolicy: sandbox) enforces OS-level file and network limits" end),
     (if .check_script then "  ✅ .agents/sdlc-check.sh present" else "  ℹ️  no .agents/sdlc-check.sh — /sdlc:check-init writes one for CI and pre-push" end)
 ' <<<"$safety"
 echo

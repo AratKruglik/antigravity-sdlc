@@ -61,7 +61,8 @@ assert_contains "case1 guidance heading" "## Stack-specific security guidance" "
 assert_contains "case1 guidance laravel section" "### Laravel" "$(cat "$REPO/$MD")"
 assert_contains "case1 guidance laravel content unquoted" "**Mass assignment:**" "$(cat "$REPO/$MD")"
 assert_contains "case1 guidance inertia section" "### Inertia + Vue" "$(cat "$REPO/$MD")"
-assert_contains "case1 guidance plugin reminder" "security-guidance plugin not detected" "$OUT"
+assert_contains "case1 safety-guard hook active" "PreToolUse safety-guard hook: ✅ active" "$OUT"
+assert_contains "case1 deny rules armed" ".agents/sdlc-deny-rules.json" "$OUT"
 
 # ── Case 2: re-run is idempotent ──
 cp "$REPO/$YAML" "$TMP_ROOT/yaml.first"; cp "$REPO/$MD" "$TMP_ROOT/md.first"
@@ -95,7 +96,7 @@ OUT=$(run_init "$REPO" --dry-run)
 assert_contains "case5 dry-run banner" "[DRY RUN] would write" "$OUT"
 assert_contains "case5 dry-run shows content" "rule_name: core_private_key_block" "$OUT"
 assert_contains "case5 dry-run footer" "[DRY RUN] nothing written." "$OUT"
-assert_eq "case5 no .claude dir created" "no" "$([ -d "$REPO/.agents" ] && echo yes || echo no)"
+assert_eq "case5 no .agents dir created" "no" "$([ -d "$REPO/.agents" ] && echo yes || echo no)"
 
 # ── Case 6: vanilla project gets core rules only, no guidance stacks ──
 REPO="$TMP_ROOT/vanilla"; mkdir -p "$REPO"

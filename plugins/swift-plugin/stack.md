@@ -51,7 +51,7 @@ For development phase (backend aspect), inject:
 >
 > Apply `swift-foundation:swift-tooling`: add dependencies in `Package.swift` with `from:` requirements, keep `Package.resolved` committed for executables, never edit `.swiftlint.yml` / `.swift-format` / `.swiftformat` to silence findings.
 >
-> Formatting is applied per edited file by the plugin's PostToolUse hook (only when the project has a formatter config) — never run a formatter repo-wide. `swift build --build-tests` runs after you return via the SubagentStop hook and must succeed with no new warnings.
+> Formatting is applied per edited file by the plugin's PostToolUse hook (only when the project has a formatter config) — never run a formatter repo-wide. `swift build --build-tests` runs after you return via the Stop hook and must succeed with no new warnings.
 >
 > If superpowers is available, invoke superpowers:verification-before-completion before returning.
 

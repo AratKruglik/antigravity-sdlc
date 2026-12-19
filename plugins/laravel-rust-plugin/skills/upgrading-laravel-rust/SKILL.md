@@ -50,7 +50,7 @@ If `laravel-rust` uses a local `[patch.crates-io]` override pointing at a local 
 Locate the bundled documentation directory for the **newly installed** `laravel-rust` version:
 
 ```sh
-bash ${CLAUDE_SKILL_DIR}/../writing-laravel-rust-apps/scripts/docs-path.sh
+bash ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-rust-plugin}/skills/writing-laravel-rust-apps/scripts/docs-path.sh
 ```
 
 Read `<docs>/upgrade.md` in full. Always read it *after* bumping `Cargo.toml` and updating `Cargo.lock` so you are reading the new release's upgrade instructions, not the old version's.

@@ -6,7 +6,7 @@
 #   pending — PreToolUse(Agent): what the orchestrator asked for (agent_type, description →
 #             phase/aspect/pass)
 #   start   — SubagentStart: agent_id assigned to a dispatch of agent_type
-#   stop    — SubagentStop: measured usage for agent_id
+#   stop    — Stop: measured usage for agent_id
 #
 # Pairing:
 #   * each `start` takes the EARLIEST unmatched `pending` with the same bare agent_type (FIFO);

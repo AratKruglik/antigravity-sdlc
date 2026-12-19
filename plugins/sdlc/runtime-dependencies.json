@@ -1,5 +1,5 @@
 {
-  "_comment": "Runtime plugin dependencies for the SDLC pipeline. Read by pipeline-orchestrator/SKILL.md (Step 0a) at the start of /sdlc:start. This is OUR custom preflight mechanism \u2014 separate from Claude Code's native plugin.json/dependencies array, which only handles intra-marketplace install-time resolution. External plugins (other marketplaces) and per-skill availability checks live here.",
+  "_comment": "Runtime plugin dependencies for the SDLC pipeline. Read by pipeline-orchestrator/SKILL.md (Step 0a) at the start of /sdlc:start. This is our preflight mechanism for optional external skill packages outside antigravity-sdlc.",
   "dependencies": [
     {
       "name": "superpowers",
@@ -12,8 +12,7 @@
       ],
       "fallback_note": "Pipeline runs without these but with reduced rigor in the development and verification steps.",
       "install_command": [
-        "git clone https://github.com/obra/superpowers",
-        "# Install in Antigravity: agy plugin install superpowers@superpowers"
+        "git clone https://github.com/obra/superpowers && agy plugin install ./superpowers"
       ]
     },
     {
@@ -26,22 +25,20 @@
       ],
       "fallback_note": "Pipeline runs without it, but the orchestrator will not interview the user to sharpen the brief before the BA phase.",
       "install_command": [
-        "git clone https://github.com/mattpocock/skills",
-        "# Install in Antigravity: agy plugin install mattpocock-skills@skills"
+        "git clone https://github.com/mattpocock/skills && cp -R ./skills/grilling ~/.gemini/config/skills/"
       ]
     },
     {
       "name": "frontend-design",
-      "marketplace": "anthropics/claude-plugins-official",
+      "marketplace": "ui-ux-pro-max / frontend-design",
       "version": ">=1.0.0",
       "policy": "warn",
       "skills_used": [
         "frontend-design"
       ],
-      "fallback_note": "Frontend architects still ship working UI without it, but visual quality regresses toward generic AI aesthetics. Model tier does not compensate for this \u2014 the guidance does.",
+      "fallback_note": "Frontend architects still ship working UI without it, but visual quality regresses toward generic AI aesthetics. Model tier does not compensate for this — the guidance does.",
       "install_command": [
-        "git clone https://github.com/anthropics/claude-plugins-official",
-        "# Install in Antigravity: agy plugin install frontend-design@claude-plugins-official"
+        "# Optional: install a UI/UX design skill into ~/.gemini/config/skills/ or ~/.agents/skills/"
       ]
     }
   ]

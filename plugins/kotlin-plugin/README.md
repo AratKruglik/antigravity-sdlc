@@ -39,7 +39,7 @@ A `build.gradle.kts` without the Kotlin JVM plugin is a Java project using the K
 
 - **PostToolUse** — on `.kt`/`.kts` edits: `./gradlew spotlessApply` when Spotless is configured, else `./gradlew ktlintFormat` when the ktlint Gradle plugin is, else Maven Spotless.
 - **PreToolUse** — blocks edits to `detekt*.yml` and `.editorconfig` while a pipeline run is active.
-- **SubagentStop** — `./gradlew -q compileKotlin compileTestKotlin` once after `kotlin-architect` finishes; failures go back to the orchestrator as a retry hint. Maven projects run `./mvnw -q test-compile` instead; each entry is a no-op when its wrapper is absent.
+- **Stop** — `./gradlew -q compileKotlin compileTestKotlin` once after `kotlin-architect` finishes; failures go back to the orchestrator as a retry hint. Maven projects run `./mvnw -q test-compile` instead; each entry is a no-op when its wrapper is absent.
 
 ## Dependencies
 
@@ -49,7 +49,7 @@ A `build.gradle.kts` without the Kotlin JVM plugin is a Java project using the K
 ## Installation
 
 ```
-/plugin install kotlin-plugin@sdlc-marketplace
+./scripts/install.sh kotlin-plugin
 ```
 
 ## Usage

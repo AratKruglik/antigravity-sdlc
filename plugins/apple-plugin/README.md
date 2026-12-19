@@ -43,7 +43,7 @@ Detection is anchored to the root, so the `ios/` Xcode project inside a Flutter 
 
 - **PostToolUse** — formats every edited `.swift` file with the tool the project configured: `swift format --in-place` when `.swift-format` exists, `swiftformat` when `.swiftformat` exists, nothing otherwise.
 - **PreToolUse** — blocks edits to `.swiftlint.yml`, `.swift-format` and `.swiftformat` while a pipeline run is active.
-- **SubagentStop** — `swiftlint lint` once after `apple-architect` finishes, only when the project has `.swiftlint.yml`; violations go back to the orchestrator as a retry hint.
+- **Stop** — `swiftlint lint` once after `apple-architect` finishes, only when the project has `.swiftlint.yml`; violations go back to the orchestrator as a retry hint.
 
 There is no compile hook: `xcodebuild` needs a scheme and destination that only the architect can choose, so `apple-architect` compiles every platform target it touched itself. The pipeline never archives, signs, notarizes or uploads.
 
@@ -57,7 +57,7 @@ There is no compile hook: `xcodebuild` needs a scheme and destination that only 
 ## Installation
 
 ```
-/plugin install apple-plugin@sdlc-marketplace
+./scripts/install.sh apple-plugin
 ```
 
 `sdlc` and `swift-foundation` are pulled automatically as dependencies. `swift-plugin` is not needed for app projects; install it as well only if the repo also contains server-side Swift or host-only packages you run the pipeline on separately.

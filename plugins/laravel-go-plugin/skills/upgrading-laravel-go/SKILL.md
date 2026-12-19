@@ -39,7 +39,7 @@ If `go.mod` uses a local `replace` directive pointing at a local framework check
 Locate the bundled documentation directory for the **newly installed** `go.laravel.com` version:
 
 ```sh
-sh ${CLAUDE_SKILL_DIR}/../writing-laravel-go-apps/scripts/docs-path.sh
+sh ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-go-plugin}/skills/writing-laravel-go-apps/scripts/docs-path.sh
 ```
 
 (Or run `go list -m -f '{{.Dir}}/docs' go.laravel.com` directly.)

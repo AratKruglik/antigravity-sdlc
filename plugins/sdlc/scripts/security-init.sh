@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Materializes /sdlc:security-init: merges every active plugin's security-patterns.yaml into
 # <repo>/.agents/security-patterns.yaml and every active stack's security-phase prompt
-# injection into <repo>/.agents/sdlc-security-guidance.md, inside a managed block, and adds
-# the missing irreversible-action deny rules to <repo>/.agents/settings.json permissions.deny.
+# injection into <repo>/.agents/sdlc-security-guidance.md, inside a managed block, adds
+# the missing irreversible-action deny rules to <repo>/.agents/settings.json permissions.deny,
+# and arms <repo>/.agents/sdlc-deny-rules.json for the sdlc PreToolUse safety-guard hook.
 # Mirrors skills/security-init/SKILL.md Steps 1–6. The YAML fragments are never parsed as YAML:
 # each `- rule_name:` item is carried as an opaque text block, de-duplicated by rule_name
 # (first occurrence wins, sdlc core merged first), so the output is byte-for-byte what the
@@ -299,8 +300,12 @@ if [ "$settings_status" = skipped ]; then
     echo
 fi
 
-sg_present=false
-[ -n "$(find "$plugins_root" -path '*/security-guidance/*/plugin.json' -o -path '*/security-guidance/plugin.json' 2>/dev/null | head -1)" ] && sg_present=true
+guard_active=false
+if [ -f "${SCRIPT_DIR}/../hooks.json" ] && grep -q 'safety-guard\.sh' "${SCRIPT_DIR}/../hooks.json" 2>/dev/null; then
+    guard_active=true
+elif [ -n "$(find "$plugins_root" -maxdepth 3 -path '*/sdlc/hooks.json' -exec grep -l 'safety-guard\.sh' {} + 2>/dev/null | head -1)" ]; then
+    guard_active=true
+fi
 
 [ "$dry_run" = true ] && echo "[DRY RUN] nothing written."
 echo "✅ /sdlc:security-init complete"
@@ -309,6 +314,7 @@ echo "Files written:"
 printf '  %-36s — %s rules (sources: %s)%s\n' ".agents/security-patterns.yaml" "$total_rules" "$sources_csv" "$([ "$yaml_status" = skipped ] && printf ' [skipped]')"
 printf '  %-36s — %s stacks%s\n' ".agents/sdlc-security-guidance.md" "${#guidance_sources[@]}" "$([ "$md_status" = skipped ] && printf ' [skipped]')"
 printf '  %-36s — %s deny rules added (%s)\n' ".agents/settings.json" "$settings_added" "$settings_status"
+printf '  %-36s — %s deny rules armed (%s)\n' ".agents/sdlc-deny-rules.json" "$(jq 'length' <<<"$DENY_RULES")" "$([ "$dry_run" = true ] && printf 'dry-run' || printf 'active')"
 echo
 echo "Rules by source:"
 for rc in "${rule_counts[@]:-}"; do
@@ -317,18 +323,18 @@ for rc in "${rule_counts[@]:-}"; do
 done
 printf '  %-20s %s rules\n' "Total:" "$total_rules"
 echo
-if [ "$sg_present" = true ]; then
-    echo "Security-guidance plugin: ✅ active"
+if [ "$guard_active" = true ]; then
+    echo "Safety enforcement (Antigravity):"
+    echo "  PreToolUse safety-guard hook: ✅ active (enforces .agents/sdlc-deny-rules.json on run_command & read_file)"
+    echo "  Security-analyst context:     ✅ .agents/security-patterns.yaml + .agents/sdlc-security-guidance.md (loaded by /sdlc:start & /sdlc:audit)"
 else
-    echo "Security-guidance plugin: ⚠️ not installed (see below)"
-    echo
-    echo "ℹ️  security-guidance plugin not detected. Install it to activate these rules:"
-    echo "   /plugin install security-guidance@claude-plugins-official"
-    echo "   /reload-plugins"
+    echo "Safety enforcement (Antigravity):"
+    echo "  PreToolUse safety-guard hook: ⚠️ not detected in sdlc/hooks.json — reinstall the sdlc plugin with agy plugin install"
+    echo "  Security-analyst context:     ✅ .agents/security-patterns.yaml + .agents/sdlc-security-guidance.md (loaded by /sdlc:start & /sdlc:audit)"
 fi
 echo
 echo "Re-run /sdlc:security-init after:"
 echo "  - Installing a new stack plugin"
-echo "  - Upgrading the marketplace"
+echo "  - Upgrading antigravity-sdlc"
 echo "  - Changing the project's detected stack"
 exit 0

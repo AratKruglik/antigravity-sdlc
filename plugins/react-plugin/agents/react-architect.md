@@ -59,7 +59,7 @@ Read `package.json` first, then config files:
 ## Verification commands
 
 - Re-read changed files: imports, hook usage, dependency arrays, key props.
-- Type-checking runs once via the plugin's SubagentStop hook (`tsc --noEmit`) after you return; failures come back to the orchestrator as a retry hint. Run it yourself only when you need feedback mid-implementation. Formatting (Prettier / ESLint --fix, per file) is hook-driven too — never run a formatter repo-wide. On a solution-style `tsconfig.json` (`"files": []` + `references`, the create-vite default) the hook's `tsc --noEmit` checks nothing — run `tsc -b --noEmit` yourself.
+- Type-checking runs once via the plugin's Stop hook (`tsc --noEmit`) after you return; failures come back to the orchestrator as a retry hint. Run it yourself only when you need feedback mid-implementation. Formatting (Prettier / ESLint --fix, per file) is hook-driven too — never run a formatter repo-wide. On a solution-style `tsconfig.json` (`"files": []` + `references`, the create-vite default) the hook's `tsc --noEmit` checks nothing — run `tsc -b --noEmit` yourself.
 - Run `npm run build` (or pnpm/yarn). Bundlers catch many real issues at build.
 - Run `npm run lint --if-present`.
 

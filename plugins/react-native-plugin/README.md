@@ -15,7 +15,7 @@ Adds a React Native-specific implementation agent (`rn-architect`) and 5 skills 
 | `skills/rn-navigation/` | React Navigation v7 (Native Stack / Tabs / Drawer), Expo Router (file-based), typed navigation, deep linking, modal presentation, auth flow. |
 | `skills/rn-state-and-storage/` | State libs decision tree (Zustand / Jotai / RTK / TanStack Query / Context), storage by sensitivity (AsyncStorage / MMKV / SecureStore / Keychain), hydration on app start. |
 | `skills/rn-testing/` | Jest + jest-expo / RN preset, RTL Native, native module mocking, msw, plus optional Detox (native automation) and Maestro (declarative YAML e2e). |
-| `hooks/hooks.json` | Auto-format TS/JS/JSX/TSX/native variants via Prettier + ESLint after Edit/Write (silent if not installed). |
+| `hooks.json` | Auto-format TS/JS/JSX/TSX/native variants via Prettier + ESLint after edit_file/write_file (silent if not installed). |
 
 ## What it does NOT cover
 
@@ -29,7 +29,7 @@ Adds a React Native-specific implementation agent (`rn-architect`) and 5 skills 
 
 ## Cross-plugin skill reuse
 
-`react-native-plugin` declares `dependencies: ["sdlc", "js-foundation"]` in `plugin.json` — Claude Code auto-installs `js-foundation` when you install this. The stack profile references skills from both plugins in `convention_skills`:
+`react-native-plugin` declares `dependencies: ["sdlc", "js-foundation"]` in `plugin.json` — scripts/install.sh auto-resolves and installs `js-foundation` when you install this. The stack profile references skills from both plugins in `convention_skills`:
 
 - `js-foundation:typescript-patterns` — strict TypeScript discipline.
 - `js-foundation:npm-patterns` — package manager detection, semver, lockfile hygiene.
@@ -43,7 +43,7 @@ Adds a React Native-specific implementation agent (`rn-architect`) and 5 skills 
 
 ```
 /plugin marketplace add AratKruglik/claude-sdlc
-/plugin install react-native-plugin@sdlc-marketplace
+./scripts/install.sh react-native-plugin
 ```
 
 `sdlc` core and `js-foundation` install automatically as dependencies.
@@ -122,7 +122,7 @@ The `rn-architect` agent applies the same package-manager detection for any inst
 
 ## Local override
 
-To customize per-project (e.g., custom monorepo runners like Nx/Turborepo, alternate test scripts, skip security phase if external SAST handles it), create `.claude/sdlc.local.yaml` in the project root and set `post_pipeline_checks` explicitly. Recognized top-level keys: `post_pipeline_checks` (replaces plugin defaults), `phase_command_overrides` (passed as context to agents), `extra_phase_prompts` (appends per-phase guidance), `skip_phases`, `convention_skills_extra`.
+To customize per-project (e.g., custom monorepo runners like Nx/Turborepo, alternate test scripts, skip security phase if external SAST handles it), create `.agents/sdlc.local.yaml` in the project root and set `post_pipeline_checks` explicitly. Recognized top-level keys: `post_pipeline_checks` (replaces plugin defaults), `phase_command_overrides` (passed as context to agents), `extra_phase_prompts` (appends per-phase guidance), `skip_phases`, `convention_skills_extra`.
 
 ## Coverage scope (v0.0.1)
 

@@ -72,7 +72,7 @@ Read `<docs>/documentation.md` for the index and the guide for the subsystem you
 ## Verification commands
 
 - Re-read changed files: error wrapping, authorization on every handler, `json:"-"` on secrets, contexts passed through.
-- `go build ./...` while you work. `go vet ./...` runs once via the plugin's SubagentStop hook after you return; findings come back to the orchestrator as a retry hint. `gofmt` runs on every `.go` file you write.
+- `go build ./...` while you work. `go vet ./...` runs once via the plugin's Stop hook after you return; findings come back to the orchestrator as a retry hint. `gofmt` runs on every `.go` file you write.
 - `golangci-lint run` on changed packages when the project has a `.golangci.*` config.
 - `laravel route:list` after adding routes.
 

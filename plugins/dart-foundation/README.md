@@ -21,13 +21,13 @@ This is a **pure skill library** — no agent, no stack profile. It ships stack-
 This plugin is pulled automatically as a dependency of `dart-plugin` and `flutter-plugin`:
 
 ```
-/plugin install dart-plugin@sdlc-marketplace
+./scripts/install.sh dart-plugin
 # or
-/plugin install flutter-plugin@sdlc-marketplace
+./scripts/install.sh flutter-plugin
 ```
 
 To install standalone (if you want Dart skills without a stack provider):
 
 ```
-/plugin install dart-foundation@sdlc-marketplace
+./scripts/install.sh dart-foundation
 ```

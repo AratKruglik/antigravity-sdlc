@@ -1,7 +1,7 @@
 {
   "name": "spring-boot-plugin",
   "displayName": "Spring Boot SDLC",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "Spring Boot backend stack provider for the SDLC marketplace (priority=150). Detects Spring Boot projects via pom.xml / build.gradle / build.gradle.kts / gradle/libs.versions.toml and registers spring-boot-architect (flash/medium) as the development-phase backend implementer. Covers REST controllers, Spring Data JPA, Bean Validation, Spring Security, Flyway/Liquibase migrations, application.yml configuration, and @SpringBootTest/@WebMvcTest/@DataJpaTest slice testing. Reuses shared skills from java-foundation. Beats java-plugin (100) on the backend aspect for Spring projects.",
   "logo": "assets/logo.svg",
   "author": {

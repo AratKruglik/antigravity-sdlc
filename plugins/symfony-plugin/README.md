@@ -13,8 +13,8 @@ Symfony backend + database stack provider. Auto-detects Symfony projects (`compo
 | `agents/doctrine-specialist.md` | Runs in the extra `database` phase after development. Finalizes entity mappings, generates + reviews migrations, fixtures, schema verification. (Sonnet) |
 | `skills/symfony-conventions/SKILL.md` | Attribute routing, controllers-as-services, autowiring, Form types, validation, Voters, Serializer, Messenger. |
 | `skills/doctrine-patterns/SKILL.md` | Entity mapping, repositories, parameterized DQL, N+1/fetch joins, relations, batch, generated migrations. |
-| `security-patterns.yaml` | Symfony security regex rules for `security-guidance` (via `/sdlc:security-init`). |
-| `hooks/hooks.json` | PostToolUse hook that formats each edited PHP file with PHP-CS-Fixer; SubagentStop hook that runs PHPStan once after the architect. |
+| `security-patterns.yaml` | Symfony security regex rules materialized into `.agents/security-patterns.yaml` (via `/sdlc:security-init`). |
+| `hooks.json` | PostToolUse hook that formats each edited PHP file with PHP-CS-Fixer; Stop hook that runs PHPStan once after the architect. |
 
 Shared PHP conventions (PSR-12, PHP 8 idioms, Composer, PHPUnit/Pest base) come from `php-foundation`.
 
@@ -49,7 +49,7 @@ Post-pipeline:
 
 ```bash
 /plugin marketplace add AratKruglik/claude-sdlc
-/plugin install symfony-plugin@sdlc-marketplace
+./scripts/install.sh symfony-plugin
 # sdlc and php-foundation install as dependencies
 ```
 

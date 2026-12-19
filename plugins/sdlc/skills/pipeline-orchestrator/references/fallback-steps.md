@@ -117,9 +117,9 @@ Or, on cache hit with all satisfied:
 
 If `HEADLESS == true`, suppress this print (warnings already went to stderr; success is silent).
 
-#### 0a-7. Detect security-guidance plugin
+#### 0a-7. Detect security guidance context
 
-Use `Glob ~/.gemini/config/plugins/**/security-guidance/.claude-plugin/plugin.json` (same detection as `/sdlc:security-init` Step 5). Set `CONTEXT.security_guidance_available = true` if found, `false` otherwise. The security-phase base prompt reads this flag directly.
+Check whether `.agents/sdlc-security-guidance.md` or `.agents/security-patterns.yaml` exists in the project root (materialized by `/sdlc:security-init`), or whether an optional external security-guidance plugin is installed under `~/.gemini/config/plugins/**/security-guidance/plugin.json`. Set `CONTEXT.security_guidance_available = true` if present, `false` otherwise. The security-phase base prompt reads this flag directly.
 
 
 ## Step 0b — Detect stack profile
@@ -362,7 +362,7 @@ Merge across profiles to build `EFFECTIVE_PROFILE`:
 
 - For aspect-agnostic phases (`business_analysis`, `security`, `documentation`): use `PRIMARY_PROFILE`'s agent. If absent in primary, fall back to vanilla (core) agent.
 - For aspect-aware phases (`development`, plus `qa` per the rule below): build `EFFECTIVE_PROFILE.agents_per_phase[phase] = {aspect: agent}` by collecting from each `ACTIVE_PROFILES[aspect].agents_per_phase[phase][aspect]`.
-- **`qa` fan-out rule:** if MORE than one distinct profile is active across aspects (full-stack run, e.g. Laravel backend + Inertia frontend), build `EFFECTIVE_PROFILE.agents_per_phase.qa = {aspect: qa_agent}` where `qa_agent` is that aspect profile's declared `qa` agent (a per-aspect map entry if declared, else its plain `qa` value, else `qa-engineer`). Each aspect then gets its own QA pass with that aspect's `phase_prompts_injection` — one sonnet pass per codebase language instead of a single pass over a mixed PHP+TS diff. If only one profile is active, keep the single aspect-agnostic QA pass (backward compatible).
+- **`qa` fan-out rule:** if MORE than one distinct profile is active across aspects (full-stack run, e.g. Laravel backend + Inertia frontend), build `EFFECTIVE_PROFILE.agents_per_phase.qa = {aspect: qa_agent}` where `qa_agent` is that aspect profile's declared `qa` agent (a per-aspect map entry if declared, else its plain `qa` value, else `qa-engineer`). Each aspect then gets its own QA pass with that aspect's `phase_prompts_injection` — one `flash` pass per codebase language instead of a single pass over a mixed PHP+TS diff. If only one profile is active, keep the single aspect-agnostic QA pass (backward compatible).
 - `convention_skills`: union of all active profiles' arrays (de-duplicated).
 - `phase_prompts_injection`: per-phase concat of all active profiles' injections (each plugin contributes its part).
 - `extra_phases`: union (later check for name conflicts; if any, halt with error).

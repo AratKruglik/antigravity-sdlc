@@ -24,7 +24,7 @@ Development checkout fallback: `bash plugins/sdlc/scripts/check-init.sh --repo .
 - The file is managed: one that carries the marker line is regenerated, one without it is left alone with a warning. Delete the marker line to take the file over.
 - No checks for the project (vanilla stack, or `post_pipeline_checks: []`): nothing is written.
 - `--dry-run` prints the script and writes nothing.
-- During a pipeline run the file is protected from agent edits, together with `.agents/settings*.json`, `.agents/sdlc.local.yaml` and `.agents/hooks/`, so a check cannot be loosened to make a diff pass (a `chore` run stands the guard down). The guard sees Edit and Write only; `/sandbox` is what stops a shell command from rewriting them.
+- During a pipeline run the file is protected from agent edits, together with `.agents/settings*.json`, `.agents/sdlc.local.yaml` and `.agents/hooks/`, so a check cannot be loosened to make a diff pass (a `chore` run stands the guard down). The guard intercepts `edit_file` and `write_file`; Antigravity's terminal sandbox (`commandExecutionPolicy: sandbox`) isolates shell commands at OS level.
 
 ## After it runs
 

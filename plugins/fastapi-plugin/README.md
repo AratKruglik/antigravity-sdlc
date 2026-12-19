@@ -42,7 +42,7 @@ Also reuses:
 ## Installation
 
 ```bash
-/plugin install fastapi-plugin@sdlc-marketplace
+./scripts/install.sh fastapi-plugin
 # sdlc and python-foundation install as dependencies
 ```
 

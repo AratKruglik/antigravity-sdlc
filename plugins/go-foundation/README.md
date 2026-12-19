@@ -21,11 +21,11 @@ This is a **pure skill library** — no agent, no stack profile. It ships stack-
 This plugin is pulled automatically as a dependency of `laravel-go-plugin`:
 
 ```
-/plugin install laravel-go-plugin@sdlc-marketplace
+./scripts/install.sh laravel-go-plugin
 ```
 
 To install standalone (if you want Go skills without a stack provider):
 
 ```
-/plugin install go-foundation@sdlc-marketplace
+./scripts/install.sh go-foundation
 ```

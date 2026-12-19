@@ -13,8 +13,8 @@ Laravel backend + database stack provider. Auto-detects Laravel projects (`compo
 | `agents/artisan-specialist.md` | Runs in the extra `database` phase after development. Elaborates migrations, factories, seeders. (Sonnet) |
 | `skills/laravel-conventions/SKILL.md` | Routing, Action pattern, Form Requests, Policies, Eloquent basics. |
 | `skills/eloquent-patterns/SKILL.md` | N+1 prevention, scopes, relations, batch operations, raw query safety. |
-| `mcp.json` | Laravel Boost MCP fragment — copy/merge into your project's root `.mcp.json`. |
-| `hooks/hooks.json` | PostToolUse hook that formats each edited PHP file with Pint; SubagentStop hook that runs PHPStan once after the architect. |
+| `mcp_config.json` | Optional Laravel Boost MCP server definition (disabled by default — set `"disabled": false` when `laravel/boost` is installed). |
+| `hooks.json` | PostToolUse hook that formats each edited PHP file with Pint; Stop hook that runs PHPStan once after the architect. |
 
 ## Pipeline shape on a Laravel project
 
@@ -37,7 +37,7 @@ Post-pipeline:
 ## Prerequisites
 
 - Laravel 10+ project with `composer.json` containing `"laravel/framework"`.
-- For Laravel Boost MCP to work: docker-compose service named `app` with `laravel/boost` installed (`composer require laravel/boost --dev`). Copy `plugins/laravel-plugin/mcp.json`'s `mcpServers` block into your project's root `.mcp.json`. If you don't use Docker, replace `docker compose exec -T app php /var/www/artisan boost:mcp` with `php artisan boost:mcp`.
+- For Laravel Boost MCP to work: docker-compose service named `app` with `laravel/boost` installed (`composer require laravel/boost --dev`). Enable the server in `plugins/laravel-plugin/mcp_config.json` (`"disabled": false`). If you don't use Docker, replace `docker compose exec -T app php /var/www/artisan boost:mcp` with `php artisan boost:mcp`.
 - For Inertia frontend: install `inertia-vue-plugin` or `inertia-react-plugin`.
 - For the Pint format hook: `laravel/pint` in dev deps. Already in default Laravel since v9.
 
@@ -45,7 +45,7 @@ Post-pipeline:
 
 ```bash
 /plugin marketplace add AratKruglik/claude-sdlc
-/plugin install laravel-plugin@sdlc-marketplace
+./scripts/install.sh laravel-plugin
 # sdlc installs as a dependency
 ```
 

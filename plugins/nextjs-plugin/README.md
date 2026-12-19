@@ -15,7 +15,7 @@ Adds a Next.js-specific implementation agent (`nextjs-architect`) and 5 skills c
 | `skills/nextjs-data-fetching/` | Native fetch caching, ISR/SSG/SSR per-route, `unstable_cache`, `generateStaticParams`, `revalidatePath` / `updateTag` / `revalidateTag`, Route Handlers, edge vs node runtime. |
 | `skills/nextjs-routing/` | Dynamic segments, route groups, parallel routes, intercepting routes, proxy (`middleware.ts` on Next ≤15), Link/useRouter, redirects/rewrites. |
 | `skills/nextjs-testing/` | Vitest + RTL for Client Components, Playwright for RSC integration and e2e, Server Action and Route Handler unit tests, msw for network mocks. |
-| `hooks/hooks.json` | Auto-format TS/JS/MDX via Prettier + ESLint after Edit/Write (silent if not installed). |
+| `hooks.json` | Auto-format TS/JS/MDX via Prettier + ESLint after edit_file/write_file (silent if not installed). |
 
 ## What it does NOT cover
 
@@ -28,7 +28,7 @@ Adds a Next.js-specific implementation agent (`nextjs-architect`) and 5 skills c
 
 ## Cross-plugin skill reuse
 
-`nextjs-plugin` declares `dependencies: ["sdlc", "js-foundation"]` in `plugin.json` — Claude Code auto-installs `js-foundation` when you install this. The stack profile references skills from both plugins in `convention_skills`:
+`nextjs-plugin` declares `dependencies: ["sdlc", "js-foundation"]` in `plugin.json` — scripts/install.sh auto-resolves and installs `js-foundation` when you install this. The stack profile references skills from both plugins in `convention_skills`:
 
 - `js-foundation:typescript-patterns` — strict TypeScript discipline.
 - `js-foundation:npm-patterns` — package manager detection, semver, lockfile hygiene.
@@ -42,7 +42,7 @@ Adds a Next.js-specific implementation agent (`nextjs-architect`) and 5 skills c
 
 ```
 /plugin marketplace add AratKruglik/claude-sdlc
-/plugin install nextjs-plugin@sdlc-marketplace
+./scripts/install.sh nextjs-plugin
 ```
 
 `sdlc` core and `js-foundation` install automatically as dependencies.
@@ -98,7 +98,7 @@ The `nextjs-architect` agent applies the same detection for any install/script i
 
 ## Local override
 
-To customize per-project (e.g., monorepo runners like Nx/Turborepo, custom test scripts, skip security phase if external SAST handles it), create `.claude/sdlc.local.yaml` in the project root and set `post_pipeline_checks` explicitly. Recognized top-level keys: `post_pipeline_checks` (replaces plugin defaults), `phase_command_overrides` (passed as context to agents), `extra_phase_prompts` (appends per-phase guidance), `skip_phases`, `convention_skills_extra`.
+To customize per-project (e.g., monorepo runners like Nx/Turborepo, custom test scripts, skip security phase if external SAST handles it), create `.agents/sdlc.local.yaml` in the project root and set `post_pipeline_checks` explicitly. Recognized top-level keys: `post_pipeline_checks` (replaces plugin defaults), `phase_command_overrides` (passed as context to agents), `extra_phase_prompts` (appends per-phase guidance), `skip_phases`, `convention_skills_extra`.
 
 ## Coverage scope (v0.0.1)
 

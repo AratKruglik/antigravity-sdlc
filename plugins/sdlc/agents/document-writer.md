@@ -53,7 +53,7 @@ Final phase of the pipeline. You take the structured outputs from prior phases a
 2. **Determine the git context** with one read-only call instead of six git commands:
 
    ```bash
-   bash "${CLAUDE_PLUGIN_ROOT}/scripts/pr-prepare.sh" --pr-base {pr_base_branch} --task-type {task_type}
+   bash "${PLUGIN_ROOT:-~/.gemini/config/plugins/sdlc}/scripts/pr-prepare.sh" --pr-base {pr_base_branch} --task-type {task_type}
    ```
 
    (dev checkout: `plugins/sdlc/scripts/pr-prepare.sh`.) It returns `current_branch`, `remote_url`, `has_upstream`, `dirty` + `dirty_files[]`, `commits_ahead`, `conventional_type`, `gh_available`, `can_create_pr` and `warnings[]`. Take `pr_base_branch` and `requires_back_merge` from the per-call CONTEXT trailer; if the trailer has no `pr_base_branch` (an older orchestrator, or a direct invocation), omit `--pr-base` — the script falls back to the repository default branch and says so in `pr_base_resolved_from` — and mention that in your summary. Never guess a base.
@@ -66,7 +66,7 @@ Final phase of the pipeline. You take the structured outputs from prior phases a
 4. **Commit and push the branch.** The pipeline's branch gate may have created this branch moments ago, in which case nothing is committed yet and a PR is impossible. When `dirty` is true, run the same script once more:
 
    ```bash
-   bash "${CLAUDE_PLUGIN_ROOT}/scripts/pr-prepare.sh" --pr-base {pr_base_branch} --task-type {task_type} --commit-message "{conventional_type}: {short description}" --push
+   bash "${PLUGIN_ROOT:-~/.gemini/config/plugins/sdlc}/scripts/pr-prepare.sh" --pr-base {pr_base_branch} --task-type {task_type} --commit-message "{conventional_type}: {short description}" --push
    ```
 
    It stages everything, commits once with your message, and pushes (`-u origin {branch}` when there is no upstream). Follow any commit-message convention documented in `AGENTS.md` / `GEMINI.md` (or `AGENTS.md / GEMINI.md`) over the `{conventional_type}: …` default. If `can_create_pr` is still false afterwards (zero commits against the base), stop here and report the null-PR result (see *Return value*). Do not call `gh pr create` — it would fail with "no commits between" and bury the real cause.

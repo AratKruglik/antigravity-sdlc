@@ -15,7 +15,7 @@ There is no separate database phase: the architect writes migrations and factori
 
 ## Project skills take precedence
 
-Starter-kit applications ship their own agent skills in `.agents/skills/`, and teams may add more in `.claude/skills/`. Claude Code does not load `.agents/skills/` on its own, so this plugin tells every phase to read them:
+Starter-kit applications ship their own agent skills in `.agents/skills/`, and teams may also have project skills in `.claude/skills/`. Project-local skills always take precedence over this plugin's bundled copies:
 
 1. List `.agents/skills/*/SKILL.md` and `.claude/skills/*/SKILL.md` in the project root.
 2. Where a project skill and a `laravel-go-plugin:*` skill cover the same topic, follow the project skill and its scripts.
@@ -47,13 +47,13 @@ The eight skills of the official `laravel/go` starter, unchanged except for the 
 
 Plain Go conventions come from [`go-foundation`](../go-foundation).
 
-To refresh the skills, copy `.agents/skills/` from a newer `laravel/go` commit, re-apply the script path change (`.agents/skills/writing-laravel-go-apps/scripts/docs-path.sh` → `sh ${CLAUDE_SKILL_DIR}/../writing-laravel-go-apps/scripts/docs-path.sh`) and update the commit in `THIRD_PARTY_NOTICES.md`.
+To refresh the skills, copy `.agents/skills/` from a newer `laravel/go` commit, re-apply the script path change (`.agents/skills/writing-laravel-go-apps/scripts/docs-path.sh` → `sh ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-go-plugin}/skills/writing-laravel-go-apps/scripts/docs-path.sh`) and update the commit in `THIRD_PARTY_NOTICES.md`.
 
 ## Hooks
 
 - **PostToolUse:** `gofmt -w` on every edited `.go` file (`vendor/`, `*.pb.go`, `*_gen.go` skipped).
 - **PreToolUse:** protects `.golangci.yml` / `.yaml` / `.toml` / `.json` during a run.
-- **SubagentStop:** `go vet ./...` once after `laravel-go-architect`.
+- **Stop:** `go vet ./...` once after `laravel-go-architect`.
 
 All run through `sdlc`'s `run-tool.sh --lang go` (local toolchain first, then a running Docker Compose service) and need `sdlc` 2.6.0.
 
@@ -64,8 +64,8 @@ All run through `sdlc`'s `run-tool.sh --lang go` (local toolchain first, then a 
 ## Installation
 
 ```
-/plugin install laravel-go-plugin@sdlc-marketplace
-/plugin install inertia-react-plugin@sdlc-marketplace   # for the Inertia + React frontend
+./scripts/install.sh laravel-go-plugin
+./scripts/install.sh inertia-react-plugin   # for the Inertia + React frontend
 ```
 
 `go-foundation` and `sdlc` are pulled automatically.

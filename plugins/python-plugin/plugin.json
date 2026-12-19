@@ -1,7 +1,7 @@
 {
   "name": "python-plugin",
   "displayName": "Python SDLC",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "Plain Python backend stack provider (priority=100, detects pyproject.toml/requirements.txt/setup.py/Pipfile). Handles Python libraries, CLI tools, scripts, data pipelines, and microservices without a recognized web framework. Adds python-architect agent (flash/medium) and python-app-conventions skill. Falls back gracefully when django-plugin/fastapi-plugin/flask-plugin (priority 150) match instead. Reuses python-foundation skills.",
   "logo": "assets/logo.svg",
   "author": {

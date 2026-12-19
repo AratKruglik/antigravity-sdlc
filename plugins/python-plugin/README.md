@@ -14,7 +14,7 @@ When `django-plugin`, `fastapi-plugin`, or `flask-plugin` are also installed and
 | `agents/python-architect.md` | Replaces vanilla `developer` for the **backend aspect**. Application/library structure, module design, CLI entry points, core business logic, data processing, external API clients, configuration management, and packaging. (Sonnet/medium) |
 | `skills/python-app-conventions/SKILL.md` | `src/` package layout, CLI tooling (argparse/click/typer), configuration management (pydantic-settings), structured logging, entry points, and packaging conventions. |
 | `security-patterns.yaml` | Python application-level security regex rules (tempfile race, insecure random, path traversal, debug print). Language-level rules (eval/exec, subprocess shell=True, pickle, yaml.load) live in `python-foundation`. |
-| `hooks/hooks.json` | PostToolUse hook that runs `ruff format` on each edited `.py` file, SubagentStop hook that runs `ruff check .` once after `python-architect` returns, and PreToolUse protection of the ruff/pyproject config during a run (Docker-aware, silent when ruff is absent). |
+| `hooks.json` | PostToolUse hook that runs `ruff format` on each edited `.py` file, Stop hook that runs `ruff check .` once after `python-architect` returns, and PreToolUse protection of the ruff/pyproject config during a run (Docker-aware, silent when ruff is absent). |
 
 Language idioms (type hints, dataclasses, enums, match/case, pathlib), tooling (ruff, mypy, pip/poetry/uv), and testing (pytest) come from `python-foundation`.
 
@@ -66,7 +66,7 @@ No extra database phase. No frontend aspect.
 
 ```bash
 /plugin marketplace add AratKruglik/claude-sdlc
-/plugin install python-plugin@sdlc-marketplace
+./scripts/install.sh python-plugin
 # sdlc and python-foundation install as dependencies
 ```
 

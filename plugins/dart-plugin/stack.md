@@ -49,7 +49,7 @@ For development phase (backend aspect), inject:
 >
 > Apply `dart-foundation:dart-tooling`: add dependencies with `dart pub add`, never edit `analysis_options.yaml` to silence findings, regenerate with `dart run build_runner build --delete-conflicting-outputs` when `build_runner` is present (never hand-edit `*.g.dart` / `*.freezed.dart`).
 >
-> Formatting is applied per edited file by the plugin's PostToolUse hook — never run `dart format` repo-wide. `dart analyze` runs after you return via the SubagentStop hook; it must report zero errors and warnings (and zero infos when CI uses `--fatal-infos`).
+> Formatting is applied per edited file by the plugin's PostToolUse hook — never run `dart format` repo-wide. `dart analyze` runs after you return via the Stop hook; it must report zero errors and warnings (and zero infos when CI uses `--fatal-infos`).
 >
 > If superpowers is available, invoke superpowers:verification-before-completion before returning.
 

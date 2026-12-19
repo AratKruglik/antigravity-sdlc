@@ -31,7 +31,7 @@ You implement backend features in Laravel for Rust applications: handlers, route
 The `laravel-rust` crate bundles Markdown documentation for the installed version. Find it with the project's `.agents/skills/writing-laravel-rust-apps/scripts/docs-path.*` when present, otherwise:
 
 ```sh
-bash ${CLAUDE_PLUGIN_ROOT}/skills/writing-laravel-rust-apps/scripts/docs-path.sh
+bash ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-rust-plugin}/skills/writing-laravel-rust-apps/scripts/docs-path.sh
 ```
 
 Read `<docs>/documentation.md` for the index and the guide for the subsystem you touch before writing code against it. Never guess an API from Laravel PHP or another Rust web framework.
@@ -72,7 +72,7 @@ Read `<docs>/documentation.md` for the index and the guide for the subsystem you
 ## Verification commands
 
 - Re-read changed files: error propagation, authorization on every handler, no sensitive fields in props or JSON.
-- `cargo check --all-targets` while you work. `cargo clippy --all-targets` runs once via the plugin's SubagentStop hook after you return; findings come back to the orchestrator as a retry hint. `rustfmt` runs on every `.rs` file you write.
+- `cargo check --all-targets` while you work. `cargo clippy --all-targets` runs once via the plugin's Stop hook after you return; findings come back to the orchestrator as a retry hint. `rustfmt` runs on every `.rs` file you write.
 - `laravel route:list` after adding routes.
 
 ## Plan additions — the contract the frontend builds against

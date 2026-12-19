@@ -5,7 +5,7 @@ description: Validates request bodies, query strings, forms, uploads, and custom
 
 # Validation & Typed Request Input
 
-Consult `<docs>/validation.md` and `<docs>/requests.md` (locate via `sh ${CLAUDE_SKILL_DIR}/../writing-laravel-go-apps/scripts/docs-path.sh`) for the full rule catalog, nested/list validation, custom messages, and custom rule APIs.
+Consult `<docs>/validation.md` and `<docs>/requests.md` (locate via `sh ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-go-plugin}/skills/writing-laravel-go-apps/scripts/docs-path.sh`) for the full rule catalog, nested/list validation, custom messages, and custom rule APIs.
 
 ## Core Rules & Footguns
 

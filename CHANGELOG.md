@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.3] - 2026-12-19
+
+### Fixed
+- **`/sdlc:security-init` native Antigravity output:** removed leftover Claude Code `security-guidance@claude-plugins-official` and `/reload-plugins` instructions; reports native `sdlc` `PreToolUse` `safety-guard.sh` enforcement (`.agents/sdlc-deny-rules.json`) and `security-analyst` context loading (`.agents/security-patterns.yaml` + `.agents/sdlc-security-guidance.md`).
+- **Runtime environment variables & tool names:** replaced leftover `${CLAUDE_PLUGIN_ROOT}`, `${CLAUDE_SKILL_DIR}`, and `${CLAUDE_PROJECT_DIR}` in `document-writer.md`, `laravel-rust-plugin`, `laravel-go-plugin`, `aspnet-core-plugin/hooks.json`, and `templates/cost-baseline.md` with Antigravity-native `${PLUGIN_ROOT:-...}` / workspace paths.
+- **Native Antigravity dispatch in `/sdlc:discover`, `/sdlc:audit`, `/sdlc:plan`:** updated `Agent` / `subagent_type` / `model: "opus"` to `invoke_subagent` / `TypeName` / `Model: "pro"`.
+- **Plugin docs & diagnostics cleanup:** updated `/sdlc:doctor`, `/sdlc:list-stacks`, `runtime-dependencies.json`, `plugins/sdlc/README.md`, and 80 markdown files across stack/foundation plugins to remove remaining Claude Code references (`SubagentStop`, `hooks/hooks.json`, `/plugin install ...@sdlc-marketplace`, `.claude/sdlc.local.yaml`, `band/` mod, `/sandbox`).
+
 ## [2.0.2] - 2026-12-19
 
 ### Changed

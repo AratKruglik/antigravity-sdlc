@@ -17,7 +17,7 @@ Adds a Vue-specific implementation agent (`vue-architect`) and 5 skills covering
 | `skills/vue-routing/` | Vue Router v4/v5, dynamic/nested routes, navigation guards, lazy loading, typed routes, file-based routing (built into v5; `unplugin-vue-router` on v4), v3 pointer. |
 | `skills/vue-forms/` | Native v-model + HTML5, vee-validate + zod (recommended), `defineModel` for custom inputs, field arrays, multi-step wizards, async validation. |
 | `skills/vue-testing/` | Vitest + `@vue/test-utils`, mount vs shallowMount, Pinia testing via `createTestingPinia`, msw for network mocks, Cypress component testing, Playwright e2e. |
-| `hooks/hooks.json` | Auto-format `.vue` / TS / JS via Prettier + ESLint after Edit/Write (silent if not installed). |
+| `hooks.json` | Auto-format `.vue` / TS / JS via Prettier + ESLint after edit_file/write_file (silent if not installed). |
 
 ## What it does NOT cover
 
@@ -31,7 +31,7 @@ Adds a Vue-specific implementation agent (`vue-architect`) and 5 skills covering
 
 ## Cross-plugin skill reuse
 
-`vue-plugin` declares `dependencies: ["sdlc", "js-foundation"]` in `plugin.json` — Claude Code auto-installs `js-foundation` when you install this. The stack profile references skills from both plugins:
+`vue-plugin` declares `dependencies: ["sdlc", "js-foundation"]` in `plugin.json` — scripts/install.sh auto-resolves and installs `js-foundation` when you install this. The stack profile references skills from both plugins:
 
 - `js-foundation:typescript-patterns` — strict TypeScript discipline.
 - `js-foundation:npm-patterns` — package manager detection, semver, lockfile hygiene.
@@ -45,7 +45,7 @@ Adds a Vue-specific implementation agent (`vue-architect`) and 5 skills covering
 
 ```
 /plugin marketplace add AratKruglik/claude-sdlc
-/plugin install vue-plugin@sdlc-marketplace
+./scripts/install.sh vue-plugin
 ```
 
 `sdlc` core and `js-foundation` install automatically as dependencies.
@@ -120,7 +120,7 @@ The `vue-architect` agent applies the same detection for any install/script invo
 
 ## Local override
 
-To customize per-project (e.g., Nx/Turborepo monorepo runners, custom test scripts, skip security phase if external SAST handles it), create `.claude/sdlc.local.yaml` in the project root and set `post_pipeline_checks` explicitly. Recognized top-level keys: `post_pipeline_checks` (replaces plugin defaults), `phase_command_overrides` (passed as context to agents), `extra_phase_prompts` (appends per-phase guidance), `skip_phases`, `convention_skills_extra`.
+To customize per-project (e.g., Nx/Turborepo monorepo runners, custom test scripts, skip security phase if external SAST handles it), create `.agents/sdlc.local.yaml` in the project root and set `post_pipeline_checks` explicitly. Recognized top-level keys: `post_pipeline_checks` (replaces plugin defaults), `phase_command_overrides` (passed as context to agents), `extra_phase_prompts` (appends per-phase guidance), `skip_phases`, `convention_skills_extra`.
 
 ## Coverage scope (v0.0.1)
 

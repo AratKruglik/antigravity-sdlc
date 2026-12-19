@@ -37,7 +37,7 @@ Matches any project with at least one of:
 ## Installation
 
 ```
-/plugin install java-plugin@sdlc-marketplace
+./scripts/install.sh java-plugin
 ```
 
 `sdlc` and `java-foundation` are pulled automatically as dependencies.

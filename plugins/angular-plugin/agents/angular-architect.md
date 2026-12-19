@@ -78,7 +78,7 @@ Read `package.json` first, then config files:
 - Re-read changed files: imports, decorator metadata, DI tokens, signal vs observable usage.
 - Run `npm run build` (or pnpm/yarn) — `ng build` does AOT compilation + template type-check + DI validation. Most valuable single check.
 - Run `npm test -- --watch=false` (Vitest / Karma) or `npm test` (Jest defaults single-run in CI). Tests serve as type-and-DI smoke check too.
-- The plugin's SubagentStop hook runs `tsc --noEmit -p tsconfig.json`; on a solution-style `tsconfig.json` (`"files": []` + `references`, the Angular CLI default) it checks nothing — run `tsc -b --noEmit` yourself for a TS-only check (templates are still covered only by `ng build`).
+- The plugin's Stop hook runs `tsc --noEmit -p tsconfig.json`; on a solution-style `tsconfig.json` (`"files": []` + `references`, the Angular CLI default) it checks nothing — run `tsc -b --noEmit` yourself for a TS-only check (templates are still covered only by `ng build`).
 - Run `npm run lint --if-present`.
 
 ## Angular conventions you must follow

@@ -36,6 +36,6 @@ Reused from `python-foundation`:
 ## Install
 
 ```bash
-/plugin install django-plugin@sdlc-marketplace
+./scripts/install.sh django-plugin
 # sdlc and python-foundation install as dependencies
 ```

@@ -68,7 +68,7 @@ For development phase (backend aspect), inject:
 > Apply `kotlin-plugin:kotlin-coroutines` for any suspend/Flow code: structured concurrency, no `GlobalScope`, `Dispatchers.IO` only around blocking calls, cancellation-safe `try/finally`.
 > Apply `java-foundation:build-tooling` for dependencies: add them through the version catalog when the project has one.
 >
-> Formatting runs per edit via the plugin's PostToolUse hook (Spotless or ktlintFormat when configured). `./gradlew -q compileKotlin compileTestKotlin` runs after you return via the SubagentStop hook and must be clean.
+> Formatting runs per edit via the plugin's PostToolUse hook (Spotless or ktlintFormat when configured). `./gradlew -q compileKotlin compileTestKotlin` runs after you return via the Stop hook and must be clean.
 >
 > If superpowers is available, invoke superpowers:verification-before-completion before returning.
 

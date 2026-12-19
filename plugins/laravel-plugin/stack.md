@@ -75,7 +75,7 @@ For development phase (backend aspect), inject:
 >
 > Run Artisan commands through Bash. If Laravel Boost MCP is available, use it for schema inspection (`database-schema`), read-only SQL (`database-query`) and version-specific docs (`search-docs`).
 >
-> Formatting and static analysis are hook-driven: the plugin's PostToolUse hook runs Pint on every file you write, and its SubagentStop hook runs `phpstan analyse` once after you return, relaying failures to the orchestrator as a retry hint. Do not run either yourself — a formatter pass per edit and a repo-wide phpstan from the agent are duplicate work paid in tokens.
+> Formatting and static analysis are hook-driven: the plugin's PostToolUse hook runs Pint on every file you write, and its Stop hook runs `phpstan analyse` once after you return, relaying failures to the orchestrator as a retry hint. Do not run either yourself — a formatter pass per edit and a repo-wide phpstan from the agent are duplicate work paid in tokens.
 
 For qa phase, inject:
 > Use Pest 4 (preferred) or PHPUnit. Use Laravel testing helpers:
@@ -110,6 +110,6 @@ These run after the documentation phase. They are advisory — failures are repo
 
 The `laravel-boost` MCP server provides application-aware tools (`mcp__laravel-boost__database-schema`, `mcp__laravel-boost__database-query`, `mcp__laravel-boost__search-docs`, `mcp__laravel-boost__tinker` when `boost.tinker_tool_enabled`). When wired, agents use it for schema inspection and docs lookup. It has no tool that runs Artisan — `make:*`, `migrate` and `route:list` always go through Bash.
 
-**Detection:** if `laravel/boost` appears in `composer.json` `require-dev`, the server is likely installed. Wiring is manual — see `mcp.json` for the fragment to merge into the project's `.mcp.json`.
+**Detection:** if `laravel/boost` appears in `composer.json` `require-dev`, the server is likely installed. Wiring is opt-in — see `mcp_config.json` (`"disabled": false` to enable in Antigravity).
 
 **Graceful degradation:** agents fall back to `php artisan db:show` / `db:table` / `tinker` (or the `docker compose exec -T app php artisan …` form) when Boost MCP tools are unavailable.

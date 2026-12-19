@@ -13,8 +13,8 @@ ASP.NET Core backend + database stack provider. Auto-detects ASP.NET Core projec
 | `agents/efcore-specialist.md` | Runs in the extra `database` phase after development. Finalizes EF Core entity configurations (Fluent API, column types, indexes, unique constraints, cascade rules), generates + reviews migrations, runs `dotnet ef database update`. (Sonnet) |
 | `skills/aspnet-conventions/SKILL.md` | Program.cs composition, Minimal API endpoint groups, DI lifetimes, Options pattern, FluentValidation, ProblemDetails error handling, structured logging, JWT authentication, HTTPS/HSTS, configuration layering, health checks. |
 | `skills/efcore-patterns/SKILL.md` | DbContext design, ApplyConfigurationsFromAssembly, Fluent API (column types, relations, indexes), AsNoTracking projections, avoiding N+1 (Include / AsSplitQuery), transactions, parameterized raw SQL (FromSql). |
-| `security-patterns.yaml` | ASP.NET Core security regex rules for `security-guidance` (via `/sdlc:security-init`). |
-| `hooks/hooks.json` | PostToolUse hook that runs `dotnet format` on each edited `.cs` file; SubagentStop hook that runs `dotnet build --no-restore` once after the architect. |
+| `security-patterns.yaml` | ASP.NET Core security regex rules materialized into `.agents/security-patterns.yaml` (via `/sdlc:security-init`). |
+| `hooks.json` | PostToolUse hook that runs `dotnet format` on each edited `.cs` file; Stop hook that runs `dotnet build --no-restore` once after the architect. |
 
 Shared C# conventions (nullable reference types, records, async/await, naming, dotnet CLI, NuGet, xUnit/Moq/FluentAssertions) come from `csharp-foundation`.
 
@@ -48,7 +48,7 @@ Post-pipeline:
 
 ```bash
 /plugin marketplace add AratKruglik/claude-sdlc
-/plugin install aspnet-core-plugin@sdlc-marketplace
+./scripts/install.sh aspnet-core-plugin
 # sdlc and csharp-foundation install as dependencies
 ```
 

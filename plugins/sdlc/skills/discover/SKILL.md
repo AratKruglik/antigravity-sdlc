@@ -85,12 +85,12 @@ Owner statements about themselves and their decisions are `[user]`. Owner claims
 
 ## Step 5 — Research
 
-One `Agent` call:
+One `invoke_subagent` call:
 
-- `subagent_type: "sdlc:product-researcher"`
-- `model: "opus"` — always pass it explicitly: without it the model-enforcement hook rewrites the call and logs the correction under the pipeline's plans directory in the owner's project.
-- `description: "Discovery: {slug} → product-researcher"`
-- prompt: the brief path, the output path `docs/discovery/{slug}/discovery.md`, `narrative_language`, whether this is an update run, and on an update run the line `Previous document: {snapshot path}`.
+- `TypeName: "product-researcher"`
+- `Model: "pro"` — always pass it explicitly: without it the model-enforcement hook rewrites the call and logs the correction under the pipeline's plans directory in the owner's project.
+- `Role: "Product Researcher"`
+- `Prompt`: the brief path, the output path `docs/discovery/{slug}/discovery.md`, `narrative_language`, whether this is an update run, and on an update run the line `Previous document: {snapshot path}` (include `dispatch_agent: product-researcher` and `dispatch_label: Discovery: {slug} → product-researcher` in the trailer).
 
 ## Step 6 — Report
 

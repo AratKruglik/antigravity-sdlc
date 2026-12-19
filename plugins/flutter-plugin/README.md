@@ -34,7 +34,7 @@ Matches when `pubspec.yaml` exists and contains `sdk: flutter`.
 
 - **PostToolUse** — `dart format` on every edited `.dart` file (generated `*.g.dart` / `*.freezed.dart` / `*.mocks.dart` skipped).
 - **PreToolUse** — blocks edits to `analysis_options.yaml` and `.editorconfig` while a pipeline run is active.
-- **SubagentStop** — `flutter analyze` once after `flutter-architect` finishes; failures go back to the orchestrator as a retry hint.
+- **Stop** — `flutter analyze` once after `flutter-architect` finishes; failures go back to the orchestrator as a retry hint.
 
 The pipeline never runs `flutter build` or `flutter run`: they need Xcode / Android SDK toolchains, devices and signing.
 **Formatter width.** The hook runs plain `dart format`, which reads `formatter: page_width:` from `analysis_options.yaml` only when the package's language version is 3.7 or newer. A project on an older language version that formats with a custom `--line-length` will see edited files rewrapped to 80 columns — move to 3.7+ with `page_width`, or disable this plugin's PostToolUse hook for that project.
@@ -49,7 +49,7 @@ The pipeline never runs `flutter build` or `flutter run`: they need Xcode / Andr
 ## Installation
 
 ```
-/plugin install flutter-plugin@sdlc-marketplace
+./scripts/install.sh flutter-plugin
 ```
 
 `sdlc` and `dart-foundation` are pulled automatically as dependencies. `dart-plugin` is not needed for Flutter projects; install it as well only if the repo also contains pure Dart packages or servers.

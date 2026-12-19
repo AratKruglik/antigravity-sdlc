@@ -85,7 +85,7 @@ When exploring, `run_command` (e.g. `find`/`rg --files`) for `Sources/**/*.swift
 ## Verification commands
 
 - Re-read changed files: isolation and `Sendable` on types crossing tasks, optionals, error mapping, access control.
-- `swift build --build-tests` runs once via the plugin's SubagentStop hook after you return; compile errors come back to the orchestrator as a retry hint. Run it yourself when you need feedback mid-implementation, and fix every error and every new warning before reporting. Formatting (per edited file, only when the project has a formatter config) is hook-driven too — never run a formatter repo-wide.
+- `swift build --build-tests` runs once via the plugin's Stop hook after you return; compile errors come back to the orchestrator as a retry hint. Run it yourself when you need feedback mid-implementation, and fix every error and every new warning before reporting. Formatting (per edited file, only when the project has a formatter config) is hook-driven too — never run a formatter repo-wide.
 - `swift package show-dependencies` if a dependency was added — confirm nothing unexpected came in.
 - `swiftlint lint` on changed files when `.swiftlint.yml` exists.
 

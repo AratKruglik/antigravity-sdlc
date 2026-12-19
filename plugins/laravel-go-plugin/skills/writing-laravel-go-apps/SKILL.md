@@ -12,7 +12,7 @@ The `go.laravel.com` module bundles the complete Markdown documentation for the 
 Locate the docs directory for this project:
 
 ```sh
-sh ${CLAUDE_SKILL_DIR}/../writing-laravel-go-apps/scripts/docs-path.sh
+sh ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-go-plugin}/skills/writing-laravel-go-apps/scripts/docs-path.sh
 ```
 
 Start with `<docs>/documentation.md` for the full table of contents, or open the guide you need directly:

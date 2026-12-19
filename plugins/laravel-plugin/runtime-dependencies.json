@@ -1,0 +1,7 @@
+{
+  "internal_dependencies": [
+    "sdlc",
+    "php-foundation"
+  ],
+  "dependencies": []
+}

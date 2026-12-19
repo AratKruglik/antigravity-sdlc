@@ -1,4 +1,4 @@
-# Antigravity SDLC Marketplace — Architecture
+# Claude SDLC Marketplace — Architecture
 
 > A Google Antigravity plugin marketplace for a complete AI-assisted SDLC that works on any technology stack (Laravel, Django, NestJS, .NET, …).
 >
@@ -16,9 +16,9 @@
 │  │                                                      │  │
 │  │  Phase 1: BA          → core's business-analyst      │  │
 │  │  Phase 2: Dev         → ⚡ DISPATCH to stack provider│  │
-│  │  Phase 3: QA          → core's qa-engineer           │  │
-│  │  Phase 4: Security    → core's security-analyst      │  │
-│  │  Phase 5: Docs/PR     → core's document-writer       │  │
+│  │  Phase 3: QA ∥ Sec    → qa-engineer ∥ security-analyst│  │
+│  │            (one step; both share Phase 3/4)           │  │
+│  │  Phase 4: Docs/PR     → core's document-writer       │  │
 │  └──────────────────────────────────────────────────────┘  │
 │                            ▲                                │
 │                            │ reads stack profiles           │
@@ -55,6 +55,8 @@
 
 ```
 sdlc-marketplace/
+├── .claude-plugin/
+│   └── marketplace.json                 ← v0.1.0: 12 entries (2 external + 10 local)
 ├── schemas/
 │   ├── plugin.schema.json               ← JSON schema for plugin.json
 │   └── stack.schema.json                ← JSON schema for stack.md frontmatter
@@ -62,51 +64,79 @@ sdlc-marketplace/
 ├── plugins/
 │   ├── sdlc/
 │   │   ├── plugin.json
-│   │   ├── commands/
-│   │   │   ├── start.md                 ← /sdlc:start "feature description"
-│   │   │   ├── batch.md                 ← /sdlc:batch (parallel execution)
-│   │   │   ├── list-stacks.md           ← /sdlc:list-stacks
-│   │   │   ├── doctor.md                ← /sdlc:doctor (preflight + dep check)
-│   │   │   └── security-init.md         ← /sdlc:security-init (security patterns)
 │   │   ├── skills/
+│   │   │   ├── start/SKILL.md           ← /sdlc:start "feature description"
+│   │   │   ├── plan/SKILL.md            ← /sdlc:plan (spec + plan, no code)
+│   │   │   ├── audit/SKILL.md           ← /sdlc:audit (security review only)
+│   │   │   ├── batch/SKILL.md           ← /sdlc:batch (parallel execution)
+│   │   │   ├── list-stacks/SKILL.md     ← /sdlc:list-stacks
+│   │   │   ├── doctor/SKILL.md          ← /sdlc:doctor (preflight + dep check)
+│   │   │   ├── security-init/SKILL.md   ← /sdlc:security-init (security patterns)
+│   │   │   ├── …                        ← discover, status, band: one directory per command
 │   │   │   └── pipeline-orchestrator/
-│   │   │       └── SKILL.md             ← SINGLE orchestrator (955 lines)
+│   │   │       ├── SKILL.md             ← SINGLE orchestrator (core, ~1100 lines)
+│   │   │       └── references/          ← read on demand: no-plan fallback, resume, parallel aspects, telemetry
 │   │   ├── agents/
 │   │   │   ├── business-analyst.md      ← opus + effort:high (critical reasoning)
-│   │   │   ├── developer.md             ← sonnet + effort:medium (vanilla fallback)
+│   │   │   ├── developer.md             ← sonnet + model_plan:opus (vanilla fallback)
 │   │   │   ├── qa-engineer.md           ← sonnet + effort:medium (with iteration cap)
-│   │   │   ├── security-analyst.md      ← opus + effort:high (critical reasoning)
+│   │   │   ├── security-analyst.md      ← opus + effort:xhigh (silent-failure risk)
 │   │   │   └── document-writer.md       ← haiku + effort:low (structured output)
 │   │   └── stack.md                     ← vanilla profile (priority: 0)
 │   │
 │   ├── js-foundation/                   ← shared TS/npm skills, no stack profile
 │   │   └── skills/                      ← typescript-patterns, npm-patterns
 │   ├── nodejs-plugin/                   ← Node.js/Express/Fastify (priority: 100)
-│   │   └── agents/node-architect.md     ← sonnet + effort:medium
+│   │   └── agents/node-architect.md     ← sonnet + model_plan:opus
 │   ├── nestjs-plugin/                   ← NestJS backend (priority: 200)
-│   │   └── agents/nest-architect.md     ← sonnet + effort:medium
+│   │   └── agents/nest-architect.md     ← sonnet + model_plan:opus
 │   ├── nextjs-plugin/                   ← Next.js full-stack (priority: 250)
-│   │   └── agents/nextjs-architect.md   ← sonnet + effort:medium
+│   │   └── agents/nextjs-architect.md   ← sonnet + model_plan:opus
 │   ├── react-plugin/                    ← React SPA frontend (priority: 150)
-│   │   └── agents/react-architect.md    ← sonnet + effort:medium
+│   │   └── agents/react-architect.md    ← sonnet + model_plan:opus
 │   ├── vue-plugin/                      ← Vue 3 SPA frontend (priority: 150)
-│   │   └── agents/vue-architect.md      ← sonnet + effort:medium
-│   ├── angular-plugin/                  ← Angular 18-21 frontend (priority: 200)
-│   │   └── agents/angular-architect.md  ← sonnet + effort:medium
+│   │   └── agents/vue-architect.md      ← sonnet + model_plan:opus
+│   ├── angular-plugin/                  ← Angular 18-22 frontend (priority: 200)
+│   │   └── agents/angular-architect.md  ← sonnet + model_plan:opus
 │   ├── react-native-plugin/             ← React Native mobile (priority: 300)
-│   │   └── agents/rn-architect.md       ← sonnet + effort:medium
+│   │   └── agents/rn-architect.md       ← sonnet + model_plan:opus
+│   ├── kotlin-plugin/                   ← Kotlin/JVM backend (priority: 120)
+│   │   └── agents/kotlin-architect.md   ← sonnet + model_plan:opus
+│   ├── dart-foundation/                 ← shared Dart skills, no stack profile
+│   │   └── skills/                      ← dart-conventions, dart-tooling, dart-testing
+│   ├── dart-plugin/                     ← plain Dart backend (priority: 100)
+│   │   └── agents/dart-architect.md     ← sonnet + model_plan:opus
+│   ├── flutter-plugin/                  ← Flutter, backend + frontend (priority: 300)
+│   │   └── agents/flutter-architect.md  ← sonnet + model_plan:opus
+│   ├── swift-foundation/                ← shared Swift skills, no stack profile
+│   │   └── skills/                      ← swift-conventions, swift-tooling, swift-testing
+│   ├── swift-plugin/                    ← plain Swift backend (priority: 100)
+│   │   └── agents/swift-architect.md    ← sonnet + model_plan:opus
+│   ├── apple-plugin/                    ← iOS/iPadOS/macOS/watchOS apps, backend + frontend (priority: 300)
+│   │   ├── agents/apple-architect.md    ← sonnet + model_plan:opus
+│   │   └── skills/                      ← swiftui-*, ios-ipados, macos-app, watchos-app, apple-testing
+│   ├── rust-foundation/                 ← shared Rust skills, no stack profile
+│   │   └── skills/                      ← rust-conventions, cargo-tooling, rust-testing
+│   ├── laravel-rust-plugin/             ← Laravel for Rust backend (priority: 100)
+│   │   ├── agents/laravel-rust-architect.md ← sonnet + model_plan:opus
+│   │   └── skills/                      ← the 8 laravel/rust starter skills (project copies win)
+│   ├── go-foundation/                   ← shared Go skills, no stack profile
+│   │   └── skills/                      ← go-conventions, go-tooling, go-testing
+│   ├── laravel-go-plugin/               ← Laravel for Go backend (priority: 100)
+│   │   ├── agents/laravel-go-architect.md ← sonnet + model_plan:opus
+│   │   └── skills/                      ← the 8 laravel/go starter skills (project copies win)
 │   │
 │   └── laravel-plugin/
-│       ├── plugin.json                  ← dependencies: sdlc
+│       ├── plugin.json   ← dependencies: sdlc
 │       ├── stack.md                     ← Laravel stack profile (priority: 100)
 │       ├── agents/
-│       │   ├── laravel-architect.md     ← Gemini 3.5 Flash, replaces developer for Laravel
-│       │   └── artisan-specialist.md    ← Gemini 3.5 Flash, for extra phase "database"
+│       │   ├── laravel-architect.md     ← Flash impl + Pro plan pass
+│       │   └── artisan-specialist.md    ← Flash, for extra phase "database"
 │       ├── skills/
 │       │   ├── laravel-conventions/SKILL.md
 │       │   └── eloquent-patterns/SKILL.md
 │       ├── .mcp.json                    ← laravel-boost, etc.
-│       └── hooks/hooks.json             ← pint auto-format on Stop
+│       └── hooks/hooks.json             ← pint per edited file (PostToolUse)
 ```
 
 > **Key Detail:** There is no `pipeline-orchestrator/` in `laravel-plugin`. Core files remain untouched. The Laravel plugin only adds `stack.md` + specialized agents + convention skills.
@@ -173,8 +203,8 @@ detect:
 - documentation: document-writer              # core agent
 
 ## Convention skills to apply
-- laravel:laravel-conventions
-- laravel:eloquent-patterns
+- laravel-plugin:laravel-conventions
+- laravel-plugin:eloquent-patterns
 
 ## Extra phases
 - name: database
@@ -187,7 +217,7 @@ detect:
 For development phase, inject:
   "Use Artisan commands for code generation: php artisan make:model -mfsc, etc.
    Follow PSR-12 and Laravel conventions.
-   Apply skills: laravel:laravel-conventions, laravel:eloquent-patterns"
+   Apply skills: laravel-plugin:laravel-conventions, laravel-plugin:eloquent-patterns"
 
 For qa phase, inject:
   "Use Pest/PHPUnit with Laravel testing helpers (RefreshDatabase, actingAs).
@@ -210,7 +240,7 @@ For security phase, inject:
 | `stack` | string | ✅ | Unique stack name (`laravel`, `django`, `nestjs`, `vanilla`). |
 | `priority` | int | ✅ | 0 — always-match fallback; 100+ — specific framework. Higher = winner. |
 | `detect.any` / `detect.all` | array | ✅ | Auto-detection rules. `["*"]` for vanilla. |
-| `detect.*.file_exists` | string | — | File that must exist in the project root. |
+| `detect.*.file_exists` | string | — | File that must exist in the project root. `**/name` searches up to 4 levels deep; any other glob (`*.xcodeproj`) is root-anchored and may match a directory. |
 | `detect.*.file_contains` | object | — | `{path, pattern}` — regex check of the file content. |
 
 ---
@@ -222,7 +252,7 @@ For security phase, inject:
 ### 4.1. Algorithm (8 Steps)
 
 ```
-Step 0a · Load declared external plugin dependencies (DEPENDENCIES.md)
+Step 0a · Load declared external plugin dependencies (runtime-dependencies.json)
 Step 0b · Detect stack profile via Glob ~/.gemini/config/plugins/**/stack.md
 Step 1  · Parse selected profile
 Step 2  · Determine phase order (baseline + extras)
@@ -246,7 +276,7 @@ business_analysis:
 
 development:
   > Implement based on: $CONTEXT.business_analysis_output
-  > Follow project conventions in GEMINI.md.
+  > Follow project conventions in AGENTS.md / GEMINI.md.
   > Apply convention skills: {convention_skills}
   > {INJECTED_PROMPT}
   > Return COMPACT summary: files changed (list) + key decisions (3–5 bullets) + blockers.
@@ -288,37 +318,28 @@ Skip-rules save 30–60% of the cost for minor tasks. Without them, running the 
 
 ## 5. Default Core Agents (5 Agents with Built-in Tiering)
 
-All 5 agents live in `sdlc/agents/`. The model and `effort` are selected based on the "cost of mistakes" principle — Gemini 3 Pro+high is used where errors would compound across the entire pipeline.
+All 5 agents live in `sdlc/agents/`. The model and `effort` are selected based on the "cost of mistakes" principle — Pro+high is used where errors would compound across the entire pipeline.
 
-### 5.0. Full model+effort Table (14 agents including stack providers)
+### 5.0. Model + effort assignment
 
-| Agent | Plugin | model | effort | Justification |
+The authoritative table covering all 29 agents lives in `README.md` → "Cost Optimization: model + effort", generated from agent frontmatter. It is not duplicated here. The rationale behind the assignment — including why the ratios that justified it changed, and what was deliberately left alone — is in `MODEL-ROUTING.md`.
+
+Core agents and their least-privilege tool sets:
+
+| Agent | model | model_plan | effort | Tools (least-privilege) |
 |---|---|---|---|---|
-| `business-analyst` | sdlc | `gemini-3-pro-high` | `high` | Requirements error cascades through 5 phases; small token volume, maximum leverage |
-| `security-analyst` | sdlc | `gemini-3-pro-high` | `high` | Non-obvious vulnerabilities (TOCTOU, JWT confusion) require deep reasoning |
-| `developer` | sdlc | `gemini-3.5-flash` | `medium` | Vanilla fallback — execution based on a clear spec |
-| `qa-engineer` | sdlc | `gemini-3.5-flash` | `medium` | Tests based on clear criteria; hard 3-attempt cap keeps cost down |
-| `document-writer` | sdlc | `gemini-3-flash` | `low` | Structured output from known facts; Gemini 3 Flash yields ~10× savings vs Gemini 3 Pro |
-| `laravel-architect` | laravel | `gemini-3.5-flash` | `medium` | Workhorse: Laravel idioms + Inertia frontend |
-| `artisan-specialist` | laravel | `gemini-3.5-flash` | `low` | Mechanical DB work: types/indexes/factories |
-| `node-architect` | nodejs | `gemini-3.5-flash` | `medium` | Express/Fastify — implementation following clear Node.js idioms |
-| `nest-architect` | nestjs | `gemini-3.5-flash` | `medium` | Convention skills (nest-data-layer, nest-advanced) carry per-domain depth |
-| `nextjs-architect` | nextjs | `gemini-3.5-flash` | `medium` | RSC/Client patterns well-defined by spec and convention skills |
-| `react-architect` | react | `gemini-3.5-flash` | `medium` | React conventions and state/routing skills cover variability |
-| `vue-architect` | vue | `gemini-3.5-flash` | `medium` | Vue 3/2 detection and convention skills cover library choice |
-| `angular-architect` | angular | `gemini-3.5-flash` | `medium` | Angular idioms (standalone, signals, NgRx) in convention skills |
-| `rn-architect` | react-native | `gemini-3.5-flash` | `medium` | Expo/bare, iOS/Android axes — convention skills (rn-platform-specific) |
+| `business-analyst` | **opus** | — | `high` | Read, Glob, Grep, Write, WebSearch, WebFetch |
+| `developer` (vanilla fallback) | **sonnet** | **opus** | `medium` | Read, Glob, Grep, Edit, Write, Bash |
+| `qa-engineer` | **sonnet** | — | `medium` | Read, Glob, Grep, Edit, Write, Bash |
+| `security-analyst` | **opus** | — | `xhigh` | Read, Glob, Grep, Edit, Write, WebSearch, WebFetch |
+| `document-writer` | **haiku** | — | `low` | Read, Glob, Grep, Write, Bash, mcp__github__* |
 
-> **About temperature and effort:**  
-> Google Antigravity does not support per-subagent `temperature` in frontmatter. Reasoning budget control is managed exclusively via the `effort` field (`low`/`medium`/`high`/`xhigh`/`max`), which overrides the session level. `effort: high` on Gemini 3 Pro is the most expensive path; hence only 2 leverage agents.
+Stack architects follow the same shape as `developer`: `flash` for implementation, `pro` for the planning pass. Database specialists are `flash`/`low` with no planning pass — they run in a separate phase.
 
-| Agent | model | effort | Tools (least-privilege) |
-|---|---|---|---|
-| `business-analyst` | **opus** | `high` | Read, Glob, Grep, WebSearch, WebFetch |
-| `developer` (vanilla fallback) | **sonnet** | `medium` | Read, Glob, Grep, Edit, Write, Bash |
-| `qa-engineer` | **sonnet** | `medium` | Read, Glob, Grep, Edit, Write, Bash |
-| `security-analyst` | **opus** | `high` | Read, Glob, Grep, WebSearch |
-| `document-writer` | **haiku** | `low` | Read, Glob, Grep, Bash, mcp__github__* |
+> **About temperature and effort:**
+> Google Antigravity does not support per-subagent `temperature` in frontmatter. Reasoning budget is controlled exclusively via `effort` (`low`/`medium`/`high`/`xhigh`/`max`), which overrides the session level.
+>
+> `model` and `effort` are not symmetric levers. `model` can be overridden per dispatch through the `Agent` tool's `model` parameter; `effort` cannot — it is read from frontmatter only. That is why the development phase varies the model between its planning and implementation passes but keeps one `effort` value across both.
 
 ### 5.1. Iteration Cap in QA (Runaway Costs Safeguard)
 
@@ -351,15 +372,22 @@ Without this cap, a single flaky test can burn $5 worth of tokens in a single ru
 
 ### 6.1. Run Budget
 
-Target budget for a medium-complexity feature (e.g., "Stripe billing module"):
+Target budget for a medium-complexity feature (e.g., "Stripe billing module"). Estimates, not measurements — `docs/cost-baseline.md` holds the measured figures once runs are aggregated.
+
+All rows below are **standard list pricing, before prompt-cache savings** — the same basis as the per-phase table in `README.md` → "Estimated cost for a medium feature", so the two documents report the same quantity. The bottom row is that table's total.
 
 | Scenario | Cost/run |
 |---|---|
-| All-Gemini 3 Pro (Rolique mandate — cancelled) | $4.05 |
-| Model tiering (opus/sonnet/haiku) | $2.66 |
-| + `effort: high` only for BA/Security | ~$2.80 (slightly more expensive, but justified reasoning) |
-| + prompt caching (60% hit) | $1.90 |
-| + compact handoffs | **~$1.50** ← our goal |
+| Uniform Pro across every phase | ~$3.20 |
+| Model tiering (opus / sonnet / haiku) | ~$1.84 |
+| + two-tier development phase (opus plans, sonnet implements) | ~$2.34 |
+| + `effort: xhigh` on security review | **~$2.40** ← current, matches README |
+
+Two further reductions apply on top and are not stacked into the ladder, because they vary per run rather than per configuration: the Flash introductory rate through 2026-08-31 brings the same configuration to **~$1.98**, and prompt caching reduces repeated input further (~60% hit rate on stable prefixes).
+
+The two-tier development phase and the security `effort` bump both move the number *up*. That is intentional and argued in `MODEL-ROUTING.md` §7: the target is cost per completed task, and a rework cycle on a medium feature costs more than the delta. The levers that move it down — skip-rules, the QA iteration cap, compact handoffs, prompt caching — are unchanged and still carry most of the savings.
+
+Note also that the ratio driving all of this shifted: Pro is now ~1.67× Flash per input token rather than 5×, which is why uniform-Pro is no longer the catastrophe the original table implied, and why tiering alone is no longer the dominant lever.
 
 ### 6.2. Four Hotspots Addressed by Design
 
@@ -378,12 +406,16 @@ Google Antigravity performs prompt caching automatically, but **only for stable 
 - Phase prompt injection goes at the very end of the prompt (to cache the prefix).
 - Skill content is NOT dynamically generated — it remains static markdown.
 
-Expected cache hit rate with stable prompts: 60% on Gemini 3.5 Flash, 40% on Gemini 3 Pro → ~30% input discount.
+Expected cache hit rate with stable prompts: 60% on Flash, 40% on Pro → ~30% input discount.
 
 ### 6.4. Skip-rules and Phase Parallelism
 
 - **Skip-rules** (§4.3) reduce the cost of trivial tasks by 2–3×.
-- **Security ∥ QA parallelism** (V2) — they have no interdependencies. Cuts wall-clock time in half. Implementation scheduled for Phase 6+.
+- **Security ∥ QA parallelism** — **implemented in v2.0.0.** They read the same finished diff
+  and write no common files, so a workflow recipe expresses them as one `{parallel: […]}`
+  group and the orchestrator dispatches both in a single assistant message. `Phase N/total`
+  counts groups from here on, so the two members share an `N`. Failure, retry and skip are
+  per member; the cost cap is checked once, after the group returns.
 
 ### 6.5. Telemetry for Cost Discipline
 
@@ -393,16 +425,19 @@ The orchestrator writes to `docs/plans/{slug}/_telemetry.json` after each pipeli
 {
   "stack": "laravel",
   "phases": [
-    { "phase": "ba", "model": "opus", "input_tokens": 35000, "output_tokens": 3000, "cost_usd": 0.25 },
+    { "phase": "ba", "model": "opus", "input_tokens": 35000, "output_tokens": 3000, "cost_usd": 0.16 },
     { "phase": "dev", "model": "sonnet", "input_tokens": 42000, "output_tokens": 8500, "cost_usd": 0.25 }
   ],
   "total_cost_usd": 1.42,
+  "cost_scope": "subagent_phases_only",
   "total_wall_clock_s": 187,
   "skip_rules_applied": ["security:diff<50loc"]
 }
 ```
 
 This tracks the cost-per-feature trend and answers "where are tokens being burned." If costs exceed the budget, telemetry isolates the specific phase.
+
+`cost_scope` is a warning label, not decoration: only subagent spawns are metered. The orchestrator's own consumption — this skill's body, profile globbing and parsing, workflow resolution, approval-gate exchanges — runs on the session model and cannot be measured from inside the skill. `total_cost_usd` is a floor, and the gap against an actual invoice is the orchestrator, not a metering bug.
 
 ---
 
@@ -420,6 +455,8 @@ Google Antigravity lacks native dependency resolution. Silent auto-install is **
 
 This is the **only** checkpoint in the new architecture. No 4-layer checks, project-level configurations, or runtime verifications inside individual agents.
 
+Every external entry in `catalog.json` is pinned to a commit `sha`, so installing this marketplace never pulls an upstream commit nobody here has read. Moving a pin is a reviewed change like any other: read the upstream diff, update the `sha` (from `git ls-remote <url> HEAD`), note it in the CHANGELOG.
+
 ### 7.2. Dependency Manifest in `plugin.json`
 
 ```jsonc
@@ -434,7 +471,7 @@ This is the **only** checkpoint in the new architecture. No 4-layer checks, proj
         "version": ">=1.0.0",
         "policy": "warn",
         "skills_used": [
-          "brainstorming",
+          "thinking-deeply",
           "test-driven-development",
           "verification-before-completion"
         ],
@@ -479,7 +516,8 @@ In headless mode (env SDLC_NONINTERACTIVE=true):
   - graceful-degrade → silent
 ```
 
-Implementation details + JSON Schema are in `DEPENDENCIES.md`. The short version is in v1.0.
+Implementation details live in `plugins/sdlc/runtime-dependencies.json` and Step 0a of
+`pipeline-orchestrator/SKILL.md`.
 
 ### 7.5. What We Do NOT Do Regarding Dependencies
 
@@ -494,8 +532,8 @@ Implementation details + JSON Schema are in `DEPENDENCIES.md`. The short version
 
 ```bash
 # Installation (one-time)
-agy plugin install your-org/sdlc-marketplace
-agy plugin install laravel-plugin@sdlc-marketplace
+/plugin marketplace add your-org/sdlc-marketplace
+/plugin install laravel-plugin@sdlc-marketplace
 # sdlc will be pulled in as a dependency
 
 # Status check
@@ -512,12 +550,12 @@ agy plugin install laravel-plugin@sdlc-marketplace
 # Pipeline run (one command for all stacks)
 /sdlc:start "Add subscription billing with Stripe"
 # → Detected stack: laravel (from laravel-plugin/stack.md)
-# → Phase 1/6: business_analysis (Gemini 3 Pro)
-# → Phase 2/6: development → laravel-architect (Gemini 3.5 Flash)
-# → Phase 3/6: database → artisan-specialist (Gemini 3.5 Flash) [extra phase]
-# → Phase 4/6: qa (Gemini 3.5 Flash)
-# → Phase 5/6: security (Gemini 3 Pro)
-# → Phase 6/6: documentation (Gemini 3 Flash)
+# → Phase 1/6: business_analysis (Pro)
+# → Phase 2/6: development → laravel-architect (Flash)
+# → Phase 3/6: database → artisan-specialist (Flash) [extra phase]
+# → Phase 4/6: qa (Flash)
+# → Phase 5/6: security (Pro)
+# → Phase 6/6: documentation (Flash-Lite)
 # → Post-pipeline: pint --test, php artisan test, route:list
 # → ✅ Completed in 187s, $1.42 spent, PR #142
 
@@ -534,11 +572,11 @@ Without any core changes. Example for Django:
 
 ```
 django-plugin/
-├── plugin.json                         ← dependencies: sdlc
+├── plugin.json     ← dependencies: sdlc
 ├── stack.md                        ← detect: manage.py + django in requirements.txt
 ├── agents/
-│   ├── django-architect.md        ← Gemini 3.5 Flash
-│   └── drf-specialist.md          ← Gemini 3.5 Flash (extra phase: api-layer)
+│   ├── django-architect.md        ← Flash
+│   └── drf-specialist.md          ← Flash (extra phase: api-layer)
 ├── skills/
 │   ├── django-conventions/SKILL.md
 │   └── orm-patterns/SKILL.md
@@ -591,7 +629,7 @@ That's it. On the next `/sdlc:start` run, the core orchestrator will find the ne
 
 ---
 
-## 10.5. Profile Composition for Multi-Aspect Projects (Phase 4-5 Evolution)
+## 10.5. Profile Composition for Multi-Aspect Projects (implemented)
 
 > **Current Limitation:** The orchestrator on Step 0b selects a **single** profile (the one with the highest priority among matches). This works for single-stack projects but **breaks on a typical Laravel project** that has both a backend (`composer.json`) and a frontend (`package.json` with Vue/React/Livewire). Currently, the `laravel-plugin` conceals this limitation via a monolithic `laravel-architect` ("Full-stack Laravel + Inertia + Vue"). This is a silent issue for other frontend options.
 
@@ -607,15 +645,24 @@ Examples (post-Phase 5):
 | Laravel API-only | `laravel-plugin` only (frontend slot empty) |
 | Pure Next.js (no PHP) | `nextjs-plugin` only |
 
-**`laravel-plugin` will be split** in Phase 5: backend and database aspects will remain, while frontend (Inertia+Vue) will move to a dedicated `inertia-vue-plugin`. The current `laravel-architect` will become backend-only; Inertia/Vue domain knowledge will live in the new `inertia-vue-architect`.
+**`laravel-plugin` was split** as planned: it owns the backend and database aspects, while
+the frontend moved to `inertia-vue-plugin` and `inertia-react-plugin`. `laravel-architect`
+is backend-only and fixes the Inertia props contract at plan time, in the "Contract for
+frontend" section of its plan, which the Inertia architect reads.
 
-**Current Workaround (v0.0.1) for non-Vue Laravel projects:** via `<project>/.agents/sdlc.local.yaml` `extra_phase_prompts` or `GEMINI.md` — see details in `PROJECT_INTEGRATION.md` §8.
+**Non-Vue, non-React Laravel projects** (Livewire, Blade-only) match `laravel-plugin` alone
+with the frontend aspect left empty. Add per-phase guidance through
+`<project>/.agents/sdlc.local.yaml` `extra_phase_prompts` until a Livewire profile exists.
 
-**Full architecture, alternatives considered, and migration path:** [`docs/decisions/ADR-014-aspect-tagged-profiles.md`](./docs/decisions/ADR-014-aspect-tagged-profiles.md).
+**Full architecture, alternatives considered, and migration path:** ADR-014 (aspect-tagged profiles), summarised in §10.5 above.
 
 ---
 
-## 11. Conscious Limitations of v1.0
+## 11. Conscious Limitations (reviewed at v2.0.0)
+
+Two of the rows below were deliberate v1.0 deferrals that v2.0.0 closed; they are struck
+through rather than deleted, because what was deferred and why it was reconsidered is part
+of the record. The rest still stand.
 
 | What We Avoid | Why |
 |---|---|
@@ -625,7 +672,7 @@ Examples (post-Phase 5):
 | Override mechanisms in framework plugins | Profile composition covers all use cases. Overrides lead to a cascade of pain. |
 | Project-level config for dep-policy | Manifest is sufficient. |
 | Custom CLI installer | Native `/plugin install` provides necessary leverage. |
-| Security ∥ QA Parallelism | V2 — complex orchestration. In v1.0, sequential execution is more reliable. |
+| Security ∥ QA Parallelism | ~~V2~~ **Shipped in v2.0.0** — see §6.4. The orchestration turned out to be small: a group is several foreground `Agent` calls in one message. |
 | 4-layer dep check (lint/doctor/preflight/runtime) | One-shot preflight check in the orchestrator. The rest is overengineering. |
 
 ---
@@ -659,5 +706,6 @@ All of these systems have scaled for decades because the contract of "registrati
 
 > **Framework plugins do not override the core. They register themselves via a declarative profile (`stack.md`) and provide specialized agents/skills. The core pipeline reads the profiles and composes execution. Cost discipline is built into the design, not optimized post-factum.**
 
-Step-by-step implementation details — `IMPLEMENTATION_PLAN.md`.  
-External dependencies (superpowers, etc.) — `DEPENDENCIES.md` (requires simplification for this architecture).
+Contributing a stack plugin — [`CONTRIBUTING.md`](CONTRIBUTING.md).  
+External dependencies — `plugins/sdlc/runtime-dependencies.json`.  
+Model routing and the cost model — [`MODEL-ROUTING.md`](MODEL-ROUTING.md).

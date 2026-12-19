@@ -10,10 +10,11 @@ description: |
   - Test Server Actions and Route Handlers as pure functions.
   - Set up Playwright for e2e and integration of RSC.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General Next.js conventions (see nextjs-conventions).
   - RSC vs Client model (see server-component-patterns).
   - Plain Node.js test patterns (see nodejs-plugin equivalents).
+paths: ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}", "e2e/**"]
 ---
 
 # Next.js Testing Patterns
@@ -231,7 +232,7 @@ import { GET } from './[id]/route';
 const res = await GET(new NextRequest('...'), { params: Promise.resolve({ id: '123' }) });
 ```
 
-(In Next.js 15+ params is Promise; otherwise plain object.)
+(`params` is a Promise since 15; plain object on ≤14.)
 
 ## Network mocking with msw
 
@@ -294,7 +295,7 @@ Target ≥80% on services, route handlers, server actions, and Client Components
 
 - Pure presentational components (snapshot churn outweighs value).
 - Layouts (mostly composition).
-- `next.config.js`, `middleware.ts` config bodies (test the behavior end-to-end).
+- `next.config.js`, `proxy.ts` (`middleware.ts` on ≤15) config bodies (test the behavior end-to-end).
 
 Configure exclusions:
 
@@ -308,6 +309,7 @@ test: {
       'app/**/error.tsx',
       'app/**/not-found.tsx',
       '**/*.config.{js,ts,mjs}',
+      'proxy.ts',
       'middleware.ts',
     ],
   },

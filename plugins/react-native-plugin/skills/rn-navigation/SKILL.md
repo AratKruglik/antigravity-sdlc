@@ -10,11 +10,12 @@ description: |
   - Build authentication flow with conditional navigators.
   - Use modal presentation correctly.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Project structure (see rn-conventions).
   - Platform-specific differences (see rn-platform-specific).
   - State / storage (see rn-state-and-storage).
   - Testing navigation (see rn-testing).
+paths: ["**/*.tsx", "**/*.ts"]
 ---
 
 # React Native Navigation
@@ -61,7 +62,7 @@ export default function App() {
 }
 ```
 
-`react-native-gesture-handler` MUST be imported first in `App.tsx` (or `index.js`) for swipe gestures to work.
+`react-native-gesture-handler` must be imported first in `App.tsx` (or `index.js`) for swipe gestures to work.
 
 ### Native Stack vs JS Stack
 
@@ -358,7 +359,7 @@ Enable in `app.json`:
 { "expo": { "experiments": { "typedRoutes": true } } }
 ```
 
-Generates `expo-router/types.ts` — `Link href`, `router.push` paths are type-checked. Wrong path = compile error.
+Generates route types referenced from `expo-env.d.ts` — `Link href`, `router.push` paths are type-checked. Wrong path = compile error.
 
 ## Deep linking comparison
 

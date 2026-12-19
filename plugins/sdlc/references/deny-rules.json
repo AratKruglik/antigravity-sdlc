@@ -1,0 +1,19 @@
+[
+  "read_file(.env)",
+  "read_file(.env.local)",
+  "read_file(.env.*.local)",
+  "read_file(.env.production)",
+  "read_file(.env.development)",
+  "read_file(.env.staging)",
+  "command(git reset --hard)",
+  "command(git checkout --)",
+  "command(git checkout .)",
+  "command(git stash drop)",
+  "command(git stash clear)",
+  "command(git clean)",
+  "command(git restore)",
+  "command(git push --force)",
+  "command(git push -f)",
+  "command(gh pr merge)",
+  "command(regex:gh api .*/merge)"
+]

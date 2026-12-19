@@ -1,18 +1,22 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/ROLIQUE/antigravity-plugins/schemas/plugin.schema.json",
-  "title": "Google Antigravity Plugin Manifest",
-  "description": "Schema for plugins/<name>/plugin.json files in the SDLC marketplace.",
+  "$id": "https://github.com/AratKruglik/antigravity-sdlc/schemas/plugin.schema.json",
+  "title": "Antigravity Plugin Manifest",
+  "description": "Strict schema for plugins/<name>/plugin.json manifests in antigravity-sdlc (matches Google Antigravity plugin loader top-level fields).",
   "type": "object",
   "required": ["name", "version", "description"],
-  "additionalProperties": true,
+  "additionalProperties": false,
   "properties": {
     "name": {
       "type": "string",
-      "description": "Unique plugin name. Lowercase, alphanumeric + hyphens.",
+      "description": "Unique plugin name. Lowercase kebab-case.",
       "pattern": "^[a-z][a-z0-9-]*$",
       "minLength": 2,
       "maxLength": 60
+    },
+    "displayName": {
+      "type": "string",
+      "description": "Human-readable presentation title shown in Antigravity UI cards."
     },
     "version": {
       "type": "string",
@@ -21,39 +25,52 @@
     },
     "description": {
       "type": "string",
-      "description": "One-paragraph description shown in marketplace listings.",
+      "description": "Concise description shown in plugin listings and marketplace search.",
       "minLength": 20,
-      "maxLength": 600
+      "maxLength": 800
+    },
+    "logo": {
+      "type": "string",
+      "description": "Relative path to square plugin logo (.svg, .png, .jpg, .jpeg, .webp).",
+      "pattern": "^[^/].*\\.(svg|png|jpg|jpeg|webp)$"
+    },
+    "suggestedPrompts": {
+      "type": "array",
+      "maxItems": 3,
+      "items": { "type": "string", "minLength": 1 }
     },
     "author": {
-      "type": "object",
-      "properties": {
-        "name": { "type": "string" },
-        "email": { "type": "string", "format": "email" },
-        "url": { "type": "string", "format": "uri" }
-      },
-      "required": ["name"]
-    },
-    "license": {
-      "type": "string",
-      "description": "SPDX license identifier."
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "url": { "type": "string", "format": "uri" }
+          },
+          "required": ["name"]
+        }
+      ]
     },
     "homepage": {
       "type": "string",
       "format": "uri"
     },
-    "keywords": {
-      "type": "array",
-      "items": { "type": "string" }
+    "repository": {
+      "oneOf": [
+        { "type": "string", "format": "uri" },
+        {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string" },
+            "url": { "type": "string", "format": "uri" }
+          },
+          "required": ["type", "url"]
+        }
+      ]
     },
-    "dependencies": {
-      "type": "array",
-      "description": "Native Google Antigravity dependencies — array of plugin names from the same marketplace, resolved at install time.",
-      "items": {
-        "type": "string",
-        "pattern": "^[a-z][a-z0-9-]*$"
-      },
-      "uniqueItems": true
+    "disabled": {
+      "type": "boolean"
     }
   }
 }

@@ -9,15 +9,16 @@ description: |
   - Cut constructor boilerplate with property promotion and express optionality with typed nullable returns.
   - Keep code PSR-12 compliant with declare(strict_types=1) in every file.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Framework-specific idioms (Eloquent, Doctrine, Symfony services, Laravel facades — those live in framework plugin skills).
   - Composer / autoloading / dependency management — see php-foundation:composer-tooling.
   - Testing patterns — see php-foundation:php-testing.
+paths: ["**/*.php"]
 ---
 
 # PHP Conventions (stack-agnostic, PHP 8.1+)
 
-This skill encodes idioms that reduce bugs and improve readability in any PHP codebase. Apply alongside the active framework plugin's conventions skill (e.g., `laravel:laravel-conventions`, `symfony:symfony-conventions`).
+This skill encodes idioms that reduce bugs and improve readability in any PHP codebase. Apply alongside the active framework plugin's conventions skill (e.g., `laravel-plugin:laravel-conventions`, `symfony-plugin:symfony-conventions`).
 
 ## Detection
 
@@ -190,7 +191,7 @@ Use named arguments to clarify boolean/optional parameters at the call site. Do 
 
 ```php
 $names = array_map(strtoupper(...), $words);
-$ids = array_map($user->id(...), $users);
+$labels = array_map($formatter->format(...), $users);
 ```
 
 Prefer `$callable(...)` over string callable names or array `[$obj, 'method']` forms.
@@ -201,7 +202,7 @@ Prefer `$callable(...)` over string callable names or array `[$obj, 'method']` f
 - `final` by default; open for extension only when designed for it.
 - Single quotes for strings without interpolation.
 - One blank line between methods; trailing comma in multi-line arrays/arguments.
-- Run a formatter (the active framework plugin provides a Stop hook — Laravel Pint or PHP-CS-Fixer with the `@PSR12` / `@Symfony` ruleset). Do not hand-tune whitespace the formatter owns.
+- Run a formatter (the active framework plugin provides a per-edit formatter hook — Laravel Pint or PHP-CS-Fixer with the `@PSR12` / `@Symfony` ruleset). Do not hand-tune whitespace the formatter owns.
 
 ## Class design rules
 

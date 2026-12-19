@@ -21,11 +21,11 @@ This is a **pure skill library** — no agent, no stack profile. It ships stack-
 This plugin is pulled automatically as a dependency of `aspnet-core-plugin`:
 
 ```
-agy plugin install aspnet-core-plugin@sdlc-marketplace
+/plugin install aspnet-core-plugin@sdlc-marketplace
 ```
 
 To install standalone (if you want C# skills without a stack provider):
 
 ```
-agy plugin install csharp-foundation@sdlc-marketplace
+/plugin install csharp-foundation@sdlc-marketplace
 ```

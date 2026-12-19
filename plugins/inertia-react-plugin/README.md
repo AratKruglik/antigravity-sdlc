@@ -37,7 +37,7 @@ Post-pipeline (laravel-plugin):
   php artisan route:list
 ```
 
-`laravel-architect` documents the Inertia props contract in `docs/plans/{task_slug}/02-development-backend.md`. `inertia-react-architect` reads that contract and implements the matching React pages.
+`laravel-architect` fixes the Inertia props contract at plan time, in the "Contract for frontend" section of `docs/plans/{task_slug}/02-development-plan-backend.md`. `inertia-react-architect` reads that contract and implements the matching React pages.
 
 ## Prerequisites
 
@@ -48,8 +48,8 @@ Post-pipeline (laravel-plugin):
 ## Installation
 
 ```bash
-agy plugin install AratKruglik/antigravity-sdlc
-agy plugin install inertia-react-plugin@sdlc-marketplace
+/plugin marketplace add AratKruglik/claude-sdlc
+/plugin install inertia-react-plugin@sdlc-marketplace
 # sdlc, js-foundation, react-plugin install as dependencies
 ```
 
@@ -83,6 +83,10 @@ If `package.json` contains both `@inertiajs/vue3` and `@inertiajs/react` (a vueâ
 /sdlc:start --stack=react "Quick prototype without Inertia"
 # Uses generic react-architect instead of inertia-react-architect.
 ```
+
+## Security patterns
+
+This plugin intentionally ships no `security-patterns.yaml`. The frontend code it produces is plain React, so the patterns from [`react-plugin/security-patterns.yaml`](../react-plugin/security-patterns.yaml) apply as-is (XSS via `dangerouslySetInnerHTML`, direct `innerHTML` mutation). Install `react-plugin` alongside to get them.
 
 ## License
 

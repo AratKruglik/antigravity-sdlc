@@ -10,11 +10,12 @@ description: |
   - Handle permissions across platforms.
   - Configure status bar and safe area correctly.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General project structure (see rn-conventions).
   - Navigation (see rn-navigation).
   - Storage (see rn-state-and-storage).
   - Testing (see rn-testing).
+paths: ["**/*.ios.*", "**/*.android.*", "ios/**", "android/**"]
 ---
 
 # Platform-Specific Patterns
@@ -92,7 +93,7 @@ src/
 │   ├── DatePicker.tsx              # default for all platforms
 │   ├── DatePicker.ios.tsx          # iOS-only override
 │   ├── DatePicker.android.tsx      # Android-only override
-│   ├── DatePicker.native.tsx       # native (iOS + Android, NOT web)
+│   ├── DatePicker.native.tsx       # native (iOS + Android, not web)
 │   └── DatePicker.web.tsx          # web (RN Web)
 ```
 
@@ -134,7 +135,7 @@ cd ios && pod install                          # iOS only — install CocoaPods 
 
 After install:
 - Run `npm run ios` / `npm run android` to rebuild with new native module.
-- Restart Metro (`npm start --reset-cache` if cached).
+- Restart Metro (`npm start -- --reset-cache` if cached).
 
 Some packages need additional native config (manifest entries, Info.plist keys). Check package README.
 

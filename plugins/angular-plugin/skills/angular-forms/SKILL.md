@@ -5,17 +5,18 @@ description: |
 
   Use this skill to:
   - Build Reactive Forms with typed FormGroup/FormControl.
-  - Use FormBuilder для concise syntax.
+  - Use FormBuilder for concise syntax.
   - Implement custom synchronous and async validators.
   - Wire FormArray for dynamic field lists.
   - Map server errors back to form fields.
   - Pick Reactive vs Template-driven (prefer Reactive).
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General conventions (see angular-conventions).
   - State management beyond forms (see angular-state-and-rx).
   - Routing (see angular-routing).
   - Testing forms (see angular-testing).
+paths: ["src/**/*.ts", "src/**/*.html"]
 ---
 
 # Angular Forms

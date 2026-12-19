@@ -10,11 +10,12 @@ description: |
   - Implement auth guards via route meta + functional guards.
   - Read params/queries via `inject(ActivatedRoute)` + signals or RxJS.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General conventions (see angular-conventions).
   - State management (see angular-state-and-rx).
   - Forms (see angular-forms).
   - Testing routes (see angular-testing).
+paths: ["src/**/*.ts"]
 ---
 
 # Angular Routing

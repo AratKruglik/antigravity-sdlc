@@ -10,10 +10,11 @@ description: |
   - Handle cross-cutting errors uniformly with ProblemDetails.
   - Configure structured logging and health checks for production readiness.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - EF Core entity configuration and migrations — see aspnet-core-plugin:efcore-patterns.
   - C# language idioms — see csharp-foundation:csharp-conventions.
   - Testing — see csharp-foundation:dotnet-testing.
+paths: ["**/*.cs", "**/*.csproj", "appsettings*.json"]
 ---
 
 # ASP.NET Core Conventions
@@ -23,7 +24,7 @@ description: |
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Configuration (auto-loaded: appsettings.json → appsettings.{Env}.json → env vars → User Secrets in dev)
+// 1. Configuration (auto-loaded: appsettings.json → appsettings.{Env}.json → User Secrets in dev → env vars → command line)
 // Override or extend:
 builder.Configuration.AddEnvironmentVariables(prefix: "MYAPP_");
 
@@ -306,8 +307,8 @@ ASP.NET Core reads configuration in this order (later sources override earlier o
 
 1. `appsettings.json`
 2. `appsettings.{Environment}.json` (e.g., `appsettings.Production.json`)
-3. Environment variables (use `__` for nesting: `Jwt__Secret`)
-4. User Secrets (development only — `dotnet user-secrets set "Jwt:Secret" "..."`)
+3. User Secrets (development only — `dotnet user-secrets set "Jwt:Secret" "..."`)
+4. Environment variables (use `__` for nesting: `Jwt__Secret`)
 5. Command-line arguments
 
 **Never commit secrets** — `appsettings.Development.json` is for non-sensitive dev overrides only. Use User Secrets locally, environment variables in CI, and Key Vault / Secrets Manager in production.

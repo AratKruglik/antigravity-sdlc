@@ -10,11 +10,12 @@ description: |
   - Handle async validation (e.g., username availability).
   - Integrate forms with TanStack Query mutations.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General state management (see react-state-management).
   - Routing (see react-routing).
   - Component conventions (see react-conventions).
   - Testing forms (see react-testing).
+paths: ["src/**/*.tsx", "src/**/*.jsx"]
 ---
 
 # React Form Patterns

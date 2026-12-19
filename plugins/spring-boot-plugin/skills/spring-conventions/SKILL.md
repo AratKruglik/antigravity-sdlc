@@ -9,10 +9,11 @@ description: |
   - Write @Service classes with transactional boundaries at the right layer.
   - Handle errors consistently with @RestControllerAdvice and ProblemDetail (RFC 9457).
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - JPA entity and repository patterns — see spring-boot-plugin:spring-data-jpa.
   - Spring Security configuration — see the security phase injection in stack.md.
   - Build tool configuration — see java-foundation:build-tooling.
+paths: ["src/main/java/**", "src/main/resources/**"]
 ---
 
 # Spring Boot Conventions

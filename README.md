@@ -1,255 +1,453 @@
-# SDLC Marketplace for Google Antigravity
+<p align="center">
+  <img src="assets/banner.svg" width="100%" alt="antigravity-sdlc: one SDLC pipeline for every stack on Google Antigravity, from a feature request to a reviewed pull request">
+</p>
 
-Multi-stack AI-assisted SDLC pipelines built on the **Stack Provider Pattern**: a single core orchestrator runs the pipeline, framework plugins register themselves via declarative `stack.md` profiles. No core overrides, no slot registries, no copy-paste between stacks.
+<p align="center">
+  <b>A feature request in, a reviewed pull request out — natively built for Google Antigravity.</b><br>
+  One orchestrator runs BA → Plan → Tests → Code → QA ∥ Security → Docs → Checks via Antigravity subagents &amp; hooks,<br>
+  with an approval gate before any code is written, failing acceptance tests before the code,<br>
+  deny rules + Terminal Sandbox for what cannot be undone, Stop-guarded checks, and the right Gemini model tier for each phase.
+</p>
 
-A monorepo containing the core SDLC pipeline orchestrator along with 23 shared foundation and stack provider plugins. Cost-optimized: model tiering + custom agent parameters (temperature, max output tokens). Dynamic workflow recipes + guaranteed per-agent model enforcement.
+<p align="center">
+  <img src="https://img.shields.io/badge/Google%20Antigravity-native%20plugins-4A8BF5" alt="Google Antigravity native plugins">
+  <img src="https://img.shields.io/badge/version-3.0.0-4A8BF5" alt="Version 3.0.0">
+  <img src="https://img.shields.io/badge/stacks-25-9B7BF0" alt="25 stack plugins">
+  <img src="https://img.shields.io/badge/agents-37-2BB3A6" alt="37 agents">
+  <img src="https://img.shields.io/badge/models-Pro%20%C2%B7%20Flash%20%C2%B7%20Flash--Lite-9B7BF0" alt="Pro, Flash and Flash-Lite">
+  <a href="#safety-setup-for-unattended-runs"><img src="https://img.shields.io/badge/safety-deny%20rules%20%C2%B7%20sandbox%20%C2%B7%20tests%20first-E5534B" alt="Deny rules, sandbox, tests first, enforced checks"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3DBE6B" alt="MIT license"></a>
+</p>
 
----
+<p align="center">
+  <a href="#installation-step-by-step"><b>Installation</b></a> ·
+  <a href="#quickstart"><b>Quickstart</b></a> ·
+  <a href="#how-it-works-stack-provider-pattern"><b>How it works</b></a> ·
+  <a href="#pipeline-phases"><b>Pipeline</b></a> ·
+  <a href="#safety-setup-for-unattended-runs">Safety</a> ·
+  <a href="#cost-optimization-model--effort">Costs &amp; Routing</a> ·
+  <a href="HARNESS-DIFF.md">Claude → Antigravity Diff</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
-## Installation
+Multi-stack AI-assisted SDLC pipelines for **Google Antigravity** (App, CLI `agy`, IDE & Extensions), ported from [`claude-sdlc` v3.0.0](https://github.com/AratKruglik/claude-sdlc) and re-engineered natively for Antigravity's plugin loader, protojson lifecycle hooks, reactive subagent runtime, progressive skill disclosure, and Gemini 4 model tiering.
 
-We provide a streamlined installation script that automatically resolves plugin dependencies (e.g., automatically installing `php-foundation` when you install `laravel-plugin`).
+**v3.0.0** — **35 native Antigravity plugins** (all validated with `agy plugin validate --strict`): 1 core orchestrator (`sdlc`) + 9 shared foundation libraries + 25 stack providers covering JS/TS, PHP/Laravel/Symfony, Laravel for Rust/Go, JVM/.NET, Python, Dart/Flutter, and Swift/Apple.
 
-### Option A: One-Liner Installation (from GitHub)
+**Safe to leave running (v3.0.0):** irreversible commands (`.env` reads, `git reset --hard`, `git push --force`, `gh pr merge`) are denied deterministically via Antigravity `PreToolUse` (`safety-guard.sh`) + `.agents/settings.json` on top of Antigravity's native Terminal Sandbox; QA writes failing acceptance tests from the spec before the architect writes production code; a `Stop` hook will not let a run end before its post-pipeline checks write `05-post-checks.md`; and a human always merges the PR.
 
-You don't need to clone the repository manually. You can install the core orchestrator directly:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/AratKruglik/antigravity-sdlc/main/plugins/sdlc/install.sh | bash -s -- sdlc
-```
-
-To install the orchestrator along with specific stack plugins in one command:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/AratKruglik/antigravity-sdlc/main/plugins/sdlc/install.sh | bash -s -- sdlc,laravel-plugin,nextjs-plugin
-```
-
-### Option B: Local Clone Installation
-
-If you prefer to clone the repository first:
-
-1. **Clone this repository:**
-   ```bash
-   git clone https://github.com/AratKruglik/antigravity-sdlc.git
-   cd antigravity-sdlc
-   ```
-
-2. **Run the local installer:**
-   ```bash
-   # Installs the core orchestrator:
-   ./install.sh sdlc
-   
-   # Or install with specific stack plugins:
-   ./install.sh sdlc,laravel-plugin
-   ```
-
-### Option C: Local Development (via Symlinks)
-
-If you are developing custom stack plugins or want to edit and test changes without running the installer every time:
-
-```bash
-# Symlink plugins directly into your global Antigravity config directory:
-mkdir -p ~/.gemini/config/plugins
-
-# Link the core orchestrator:
-ln -s ~/Projects/antigravity-sdlc/plugins/sdlc ~/.gemini/config/plugins/sdlc
-
-# Link any stack providers you want to test (e.g., nodejs-plugin and its foundation js-foundation):
-ln -s ~/Projects/antigravity-sdlc/plugins/js-foundation ~/.gemini/config/plugins/js-foundation
-ln -s ~/Projects/antigravity-sdlc/plugins/nodejs-plugin ~/.gemini/config/plugins/nodejs-plugin
-```
-
-Alternatively, for workspace-isolated testing, symlink them to your target project's `.agents/plugins/` folder.
+**Quota & limit efficient:** two-tier development phase (`pro` plans, `flash` implements), two-layer model enforcement (`invoke_subagent` + `PreToolUse` `overwrite`), optional **Precision Thinking-Effort Routing** (`Gemini Neon (XHigh)` / `Gemini Neon (High)` / `Gemini Hydrogen (Medium)` / `Gemini Helium (Low)`), progressive disclosure under Antigravity's 24 KB skill cap, `PreInvocation` fast-path run planning, skip-rules, and measured `transcript.jsonl` (`PLANNER_RESPONSE`) telemetry. See [MODEL-ROUTING.md](MODEL-ROUTING.md) and [HARNESS-DIFF.md](HARNESS-DIFF.md).
 
 ---
 
-## Installing Additional Plugins Later
+## Quickstart
 
-Once the core `sdlc` plugin is installed, you can easily add more stack plugins directly from your active Antigravity session using the `/sdlc:install` slash command.
+```bash
+# 1. Clone the repository
+git clone https://github.com/AratKruglik/antigravity-sdlc.git ~/antigravity-sdlc
 
-```
-/sdlc:install nextjs-plugin
-/sdlc:install django-plugin,python-plugin
-```
+# 2. Auto-detect your project's stack & install ONLY the needed plugins (+ dependencies)
+~/antigravity-sdlc/scripts/install.sh --auto /path/to/your-project
 
-This command automatically downloads the selected plugins, resolves their dependencies, and runs `agy plugin install` under the hood.
+# 3. Inside Antigravity (opened in your project), initialize the safety net (once per project)
+/sdlc:security-init   # .agents/settings.json deny rules + safety-guard.sh + security patterns
+/sdlc:check-init      # .agents/sdlc-check.sh: every post-pipeline check in one script for CI
 
----
+# 4. Verify your installation
+/sdlc:doctor          # plugins, stack detection, git flow, routing mode, safety audit
+/sdlc:list-stacks     # matched stack profiles and priorities
 
-## Verifying the Setup
-
-Verify that all plugins were correctly loaded:
-
-```
-/sdlc:doctor
-/sdlc:list-stacks
-```
-
-Once verified, you can run the pipeline on any project:
-
-```
+# 5. Run the pipeline
 /sdlc:start "Add subscription billing with Stripe"
 ```
 
----
-
-## Available Plugins & Installation Reference
-
-The following table lists all 24 plugins available in the marketplace. You can install any plugin:
-1. **Via one-liner:** `curl -fsSL https://raw.githubusercontent.com/AratKruglik/antigravity-sdlc/main/plugins/sdlc/install.sh | bash -s -- <plugin-name>`
-2. **Via active session command:** `/sdlc:install <plugin-name>`
-
-*Note: Dependencies (such as foundation libraries) are resolved and installed automatically.*
-
-| Plugin Name | Category | Description | One-Liner Installer Argument | Slash Command |
-|---|---|---|---|---|
-| **`sdlc`** | Core Orchestrator | Core SDLC pipeline orchestrator and 5 cost-tiered base agents. | `sdlc` | `/sdlc:install sdlc` |
-| **`js-foundation`** | Shared Foundation | Shared JavaScript/TypeScript standards and npm package tooling. | `js-foundation` | `/sdlc:install js-foundation` |
-| **`php-foundation`** | Shared Foundation | Shared PHP PSR standards, Composer tooling, and PHPUnit/Pest testing. | `php-foundation` | `/sdlc:install php-foundation` |
-| **`csharp-foundation`**| Shared Foundation | Shared C# conventions, dotnet CLI tooling, NuGet, and testing. | `csharp-foundation` | `/sdlc:install csharp-foundation`|
-| **`java-foundation`** | Shared Foundation | Shared Java standards, Maven/Gradle wrappers, and JUnit/Mockito. | `java-foundation` | `/sdlc:install java-foundation` |
-| **`python-foundation`**| Shared Foundation | Shared Python PEP 8 standards, dependency management, and pytest. | `python-foundation` | `/sdlc:install python-foundation`|
-| **`nodejs-plugin`** | Backend Stack | Express, Fastify, and Koa backend stack. | `nodejs-plugin` | `/sdlc:install nodejs-plugin` |
-| **`nestjs-plugin`** | Backend Stack | Opinionated NestJS REST, ORM, GraphQL, and Microservices. | `nestjs-plugin` | `/sdlc:install nestjs-plugin` |
-| **`nextjs-plugin`** | Full-Stack | Next.js App Router, Server Actions, and React components. | `nextjs-plugin` | `/sdlc:install nextjs-plugin` |
-| **`react-plugin`** | Frontend Stack | React SPA layouts, routing, custom hooks, and RTL testing. | `react-plugin` | `/sdlc:install react-plugin` |
-| **`vue-plugin`** | Frontend Stack | Vue 3 Composition API, Pinia state management, and Vitest. | `vue-plugin` | `/sdlc:install vue-plugin` |
-| **`angular-plugin`** | Frontend Stack | Angular signals, standalones, NgRx state, and router. | `angular-plugin` | `/sdlc:install angular-plugin` |
-| **`react-native-plugin`**| Mobile Stack | Expo and bare React Native mobile layouts, router, and navigation. | `react-native-plugin` | `/sdlc:install react-native-plugin`|
-| **`laravel-plugin`** | Backend + DB | Laravel framework, Artisan migrations, and Eloquent models. | `laravel-plugin` | `/sdlc:install laravel-plugin` |
-| **`symfony-plugin`** | Backend + DB | Symfony framework, Doctrine ORM mappings, and migrations. | `symfony-plugin` | `/sdlc:install symfony-plugin` |
-| **`inertia-vue-plugin`**| Frontend Aspect | Inertia.js Vue 3 adapter for server-driven Laravel frontends. | `inertia-vue-plugin` | `/sdlc:install inertia-vue-plugin`|
-| **`inertia-react-plugin`**| Frontend Aspect | Inertia.js React adapter for server-driven Laravel frontends. | `inertia-react-plugin` | `/sdlc:install inertia-react-plugin`|
-| **`aspnet-core-plugin`**| Backend + DB | ASP.NET Core Minimal APIs and Entity Framework Core migrations. | `aspnet-core-plugin` | `/sdlc:install aspnet-core-plugin`|
-| **`java-plugin`** | Backend Stack | Plain Java libraries, CLI tools, and non-framework services. | `java-plugin` | `/sdlc:install java-plugin` |
-| **`spring-boot-plugin`**| Backend + DB | Spring Boot REST services, Spring Data JPA, and Flyway/Liquibase. | `spring-boot-plugin` | `/sdlc:install spring-boot-plugin`|
-| **`python-plugin`** | Backend Stack | Plain Python libraries, console scripts, and data pipelines. | `python-plugin` | `/sdlc:install python-plugin` |
-| **`django-plugin`** | Backend + DB | Django framework, Django REST Framework APIs, and migrations. | `django-plugin` | `/sdlc:install django-plugin` |
-| **`fastapi-plugin`** | Backend + DB | FastAPI async API endpoints and Alembic migrations. | `fastapi-plugin` | `/sdlc:install fastapi-plugin` |
-| **`flask-plugin`** | Backend + DB | Flask app blueprints, SQLAlchemy, and Flask-Migrate database. | `flask-plugin` | `/sdlc:install flask-plugin` |
+> **Execution model:** `/sdlc:start` orchestrates subagents via Antigravity's reactive `invoke_subagent` runtime while keeping you in control at key gates: the **branch gate** (Step 0b-git), the **development plan approval gate** (`approve`, a pick like `3b`, free-text changes, or `abort`), and final PR merge. Progress is shown live via Antigravity's native `update_steps` checklist and `update_focus` status bar.
 
 ---
 
+## Installation (step-by-step)
+
+Antigravity supports installing plugins globally (`~/.gemini/config/plugins/`), registering them zero-copy via `plugins.json`, or sharing them per-project via `.agents/plugins.json`. Pick the workflow that fits you best:
+
+### Option A — Automatic Stack Detection (Recommended)
+
+Point `scripts/install.sh --auto` at your project repository. It runs `detect-stack.sh` across all 25 stack profiles, automatically resolves every required foundation library (`js-foundation`, `php-foundation`, `python-foundation`, etc.) plus `sdlc` core, and installs only what your project actually uses:
+
+```bash
+git clone https://github.com/AratKruglik/antigravity-sdlc.git ~/antigravity-sdlc
+
+# Preview what will be installed (no changes made)
+~/antigravity-sdlc/scripts/install.sh --auto /path/to/your-project --dry-run
+
+# Install via `agy plugin install` (or copy to ~/.gemini/config/plugins/)
+~/antigravity-sdlc/scripts/install.sh --auto /path/to/your-project
+```
+
+### Option B — Zero-Copy Link via `~/.gemini/config/plugins.json` (Best for `git pull` updates)
+
+Instead of copying plugin folders, register your clone directly in Antigravity's global `~/.gemini/config/plugins.json` with an `include_only` filter. Running `git pull` inside `~/antigravity-sdlc` updates every plugin immediately:
+
+```bash
+# Auto-detect and link only your project's stacks
+~/antigravity-sdlc/scripts/install.sh --auto /path/to/your-project --mode link
+
+# Or specify stacks explicitly (dependencies like sdlc + php-foundation + js-foundation are added automatically)
+~/antigravity-sdlc/scripts/install.sh laravel-plugin inertia-react-plugin --mode link
+
+# Or link all 35 plugins (Antigravity uses progressive disclosure so unused stack skills don't bloat context)
+~/antigravity-sdlc/scripts/install.sh --all --mode link
+```
+
+### Option C — Explicit Stack Install via `scripts/install.sh` or `agy plugin install`
+
+List all available plugins and their dependencies:
+
+```bash
+~/antigravity-sdlc/scripts/install.sh --list
+```
+
+Install specific stacks with automatic dependency resolution:
+
+```bash
+# Examples:
+~/antigravity-sdlc/scripts/install.sh laravel-plugin inertia-vue-plugin
+~/antigravity-sdlc/scripts/install.sh nextjs-plugin
+~/antigravity-sdlc/scripts/install.sh nestjs-plugin angular-plugin
+~/antigravity-sdlc/scripts/install.sh fastapi-plugin react-plugin
+~/antigravity-sdlc/scripts/install.sh spring-boot-plugin
+~/antigravity-sdlc/scripts/install.sh flutter-plugin
+~/antigravity-sdlc/scripts/install.sh apple-plugin
+~/antigravity-sdlc/scripts/install.sh laravel-rust-plugin inertia-react-plugin
+~/antigravity-sdlc/scripts/install.sh laravel-go-plugin inertia-react-plugin
+```
+
+Or install manually using Antigravity's native CLI (`agy`):
+
+```bash
+# Always install core first, plus the matching *-foundation if required by your stack:
+agy plugin install ~/antigravity-sdlc/plugins/sdlc
+agy plugin install ~/antigravity-sdlc/plugins/php-foundation
+agy plugin install ~/antigravity-sdlc/plugins/laravel-plugin
+
+# Verify installed plugins
+agy plugin list
+```
+
+### Option D — Team Sharing via Workspace `.agents/plugins.json`
+
+Commit `.agents/plugins.json` in a project repository (pointing to a shared checkout or submodule) so every teammate gets the exact same stack plugins automatically:
+
+```bash
+~/antigravity-sdlc/scripts/install.sh --auto /path/to/your-project --mode workspace
+```
+
+### Post-Install Verification (Once per Project)
+
+Open your project in Antigravity (App, IDE, or `agy` CLI) and run:
+
+```text
+/sdlc:security-init --dry-run   # preview deny rules & security patterns first
+/sdlc:security-init             # writes .agents/settings.json, .agents/sdlc-deny-rules.json, .agents/security-patterns.yaml
+/sdlc:check-init                # writes .agents/sdlc-check.sh — make it a required CI job
+/sdlc:doctor                    # verifies plugins, stack detection, git flow, routing mode, safety
+/sdlc:list-stacks               # lists every matched stack profile and priority
+```
+
+> **Desktop UI note:** Newly installed plugins are picked up by Antigravity's language server on the very next turn. If you open the **Customizations → Plugins** page in the desktop app and don't see a newly installed plugin yet, refresh the UI or restart the desktop app.
+
+---
 
 ## How It Works: Stack Provider Pattern
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    sdlc (core)                               │
-│  ┌──────────────────────────────────────────────────────┐  │
-│  │  pipeline-orchestrator (skill) — NEVER CHANGES        │  │
-│  │                                                       │  │
-│  │  Phase 1: BA          → core's business-analyst       │  │
-│  │  Phase 2: Dev         → ⚡ DISPATCH to stack provider │  │
-│  │  Phase X: extra       → ⚡ stack-specific phases      │  │
-│  │  Phase N-2: QA        → core's qa-engineer            │  │
-│  │  Phase N-1: Security  → core's security-analyst       │  │
-│  │  Phase N: Docs/PR     → core's document-writer        │  │
-│  └──────────────────────────────────────────────────────┘  │
-│                            ▲                                │
-│                            │ reads stack.md profiles        │
-└────────────────────────────┼────────────────────────────────┘
-                             │
-    ┌────────────────────────┼───────────────────────────┐
-    │            │           │             │             │
-┌───▼───┐  ┌────▼────┐ ┌────▼────┐  ┌────▼────┐  ┌────▼────┐
-│laravel│  │ nodejs  │ │  nestjs │  │ nextjs  │  │  react  │
-│plugin │  │ plugin  │ │  plugin │  │ plugin  │  │  plugin │
-│stack.md│ │ stack.md│ │stack.md │  │stack.md │  │stack.md │
-└───────┘  └─────────┘ └─────────┘  └─────────┘  └─────────┘
+```text
+┌───────────────────────────────────────────────────────────────────────┐
+│                              sdlc (core)                              │
+│  ┌─────────────────────────────────────────────────────────────────┐  │
+│  │ pipeline-orchestrator (skill ≤20KB + progressive references/)   │  │
+│  │                                                                 │  │
+│  │ 1  BA                 -> business-analyst (pro / high)          │  │
+│  │ 2  Dev  plan          => stack provider's architect (pro)       │  │
+│  │         approval gate    you approve, pick (3b) or change       │  │
+│  │         tests first   -> qa-engineer [pass:acceptance] (flash)  │  │
+│  │         implement     => stack provider's architect (flash)     │  │
+│  │ X  extra phases       => stack-specific (e.g. database)         │  │
+│  │ 3  QA ∥ Security      -> qa-engineer (flash) ∥ security (pro)   │  │
+│  │ 4  Docs / PR          -> document-writer (flash_lite, human PR) │  │
+│  │    post-checks        -> stack's checks; Stop hook enforces     │  │
+│  └─────────────────────────────────────────────────────────────────┘  │
+│  root hooks.json: PreInvocation · PreToolUse · PostToolUse · Stop     │
+│  safety: safety-guard.sh + .agents/settings.json + Terminal Sandbox   │
+│                                  ▲                                    │
+│                                  │ reads stack.md profiles            │
+└──────────────────────────────────┬────────────────────────────────────┘
+                                   │
+     ┌──────────────┬──────────────┼──────────────┬──────────────┐
+     │              │              │              │              │
+┌────▼─────┐   ┌────▼─────┐   ┌────▼─────┐   ┌────▼─────┐   ┌────▼─────┐
+│ laravel  │   │  nodejs  │   │  nestjs  │   │  nextjs  │   │  react   │
+│  plugin  │   │  plugin  │   │  plugin  │   │  plugin  │   │  plugin  │
+│ stack.md │   │ stack.md │   │ stack.md │   │ stack.md │   │ stack.md │
+└──────────┘   └──────────┘   └──────────┘   └──────────┘   └──────────┘
+   … and 20 more stack plugins, each with its own stack.md & hooks.json
 ```
 
 **Key principles:**
 
-1. **Core never changes.** Pipeline logic lives exclusively in `pipeline-orchestrator/SKILL.md`.
-2. **Plugins register themselves** via `stack.md` frontmatter — they declare auto-detection rules, priority, agents per phase, and convention skills.
-3. **Per-aspect dispatch.** A project can have multiple aspects (backend + frontend + database). Each aspect gets its own specialist.
-4. **Priority wins.** When multiple profiles match, the highest priority takes over.
+1. **Core never changes.** Pipeline logic lives exclusively in `plugins/sdlc/skills/pipeline-orchestrator/`.
+2. **Plugins register themselves** via `stack.md` frontmatter — declaring auto-detection rules, priority, aspects, agents per phase, and convention skills.
+3. **Per-aspect dispatch.** Multi-stack projects get specialist agents per aspect (`database → backend → frontend → testing`).
+4. **Priority wins.** Higher priority numbers encode framework specialization (`nextjs` 250 > `react` 150 > `nodejs` 100 > `vanilla` 0).
+5. **Enforced, not suggested.** Irreversible commands are blocked by `safety-guard.sh` + `.agents/settings.json` + Antigravity's Terminal Sandbox; config edits are blocked by `config-protection.sh`; end-of-run checks are enforced by `post-check-guard.sh` (`Stop`).
 
-### How Stack Selection Works
+### Stack Priority Table
 
-When `/sdlc:start` runs, the orchestrator needs to decide which agent handles development. The priority system is how it picks.
-
-Each plugin has a `stack.md` file where it describes itself: *"I handle projects that have X, and my priority is Y."* The orchestrator scans all installed plugins, runs their detection rules against the current project, and picks the highest-priority match.
-
-**Step by step:**
-
-1. Scan `~/.gemini/config/plugins/**/stack.md` — collect all registered profiles.
-2. Each profile checks its `detect` rules: is there a `package.json`? Does it contain `react`? Is there a `manage.py`? And so on.
-3. From those that matched — the profile with the **highest priority number wins**.
-
-**Example — Laravel + React (Inertia.js) project:**
-
-| Plugin | Priority | Matched? |
-|---|---|---|
-| `vanilla` (sdlc) | 0 | ✅ always |
-| `laravel-plugin` | 100 | ✅ `composer.json` + laravel |
-| `react-plugin` | 150 | ✅ `package.json` + react |
-| `inertia-react-plugin` | 175 | ✅ `package.json` + `@inertiajs/react` |
-
-Result: **backend** → `laravel-architect`, **frontend** → `inertia-react-architect` (beats plain react at 175 vs 150).
+| Priority | Plugin | Aspects | Detect |
+|---|---|---|---|
+| 0 | `vanilla` (sdlc) | — | `*` (always matches) |
+| 100 | `nodejs-plugin` | backend | `package.json` + express/fastify/koa/hapi/hono (framework-less Node: `--stack=nodejs`) |
+| 100 | `laravel-plugin` | backend, database | `composer.json` + `laravel/framework` |
+| 100 | `symfony-plugin` | backend, database | `composer.json` + `symfony/framework-bundle` |
+| 100 | `java-plugin` | backend | `pom.xml` or `build.gradle` or `build.gradle.kts` |
+| 100 | `aspnet-core-plugin` | backend, database | `appsettings.json` in the root or up to 4 levels deep |
+| 100 | `python-plugin` | backend | `pyproject.toml` or `requirements.txt` or `setup.py` or `Pipfile` |
+| 100 | `dart-plugin` | backend | `pubspec.yaml` |
+| 100 | `swift-plugin` | backend | `Package.swift` |
+| 100 | `laravel-rust-plugin` | backend | `Cargo.toml` + `laravel-rust` crate |
+| 100 | `laravel-go-plugin` | backend | `go.mod` + `go.laravel.com` |
+| 120 | `kotlin-plugin` | backend | Kotlin JVM plugin in `build.gradle(.kts)` / `libs.versions.toml` / `pom.xml` |
+| 150 | `react-plugin` | frontend | `package.json` + `react` (without `next`, `react-native`) |
+| 150 | `vue-plugin` | frontend | `package.json` + `vue` |
+| 150 | `spring-boot-plugin` | backend | any build file or `gradle/libs.versions.toml` + `spring-boot` marker |
+| 150 | `django-plugin` | backend, database | Django `manage.py`, or Django in `pyproject.toml`/`requirements.txt`/`Pipfile`/`setup.py` |
+| 150 | `fastapi-plugin` | backend, database | `fastapi` in `pyproject.toml`/`requirements.txt`/`Pipfile`/`setup.py` |
+| 150 | `flask-plugin` | backend, database | `Flask` in `pyproject.toml`/`requirements.txt`/`Pipfile`/`setup.py` |
+| 175 | `inertia-vue-plugin` | frontend | `package.json` + `@inertiajs/vue3` |
+| 175 | `inertia-react-plugin` | frontend | `package.json` + `@inertiajs/react` |
+| 200 | `nestjs-plugin` | backend, database | `package.json` + `@nestjs/core` |
+| 200 | `angular-plugin` | frontend | `package.json` + `@angular/core` |
+| 250 | `nextjs-plugin` | backend, frontend | `package.json` + `next` |
+| 300 | `react-native-plugin` | frontend | `package.json` + `react-native` |
+| 300 | `flutter-plugin` | backend, frontend | `pubspec.yaml` + `sdk: flutter` |
+| 300 | `apple-plugin` | backend, frontend | `*.xcodeproj` / `*.xcworkspace` / `Project.swift` / `Tuist.swift` / XcodeGen `project.yml` in root |
 
 ---
 
-## Model Enforcement
+## Pipeline Phases
 
-Every agent in the SDLC pipeline declares its `model:` in frontmatter. The pipeline guarantees that model is actually used — regardless of the session-level default model.
+```text
+Phase 1: BA → business-analyst (pro / high)
+          ↓ output: docs/plans/{slug}/01-business-analysis.md
+Phase 2: Dev → [stack agent] (pro plan → approval gate → flash implement)
+          ↓ between the gate and the code:
+            qa [pass:acceptance] → failing tests, one per BA acceptance criterion
+          ↓ output: docs/plans/{slug}/02-development-plan.md, 03-qa-acceptance.md, 02-development.md
+Phase 3: QA ∥ Security → qa-engineer (flash / medium, max 3 attempts)
+                       ∥ security-analyst (pro / xhigh, report-only)
+          ↓ output: docs/plans/{slug}/03-qa.md, 04-security.md
+          ↓ then, only if Critical/High were found:
+            security [pass:fix]  → the development architect applies minimal-diff fixes
+            qa [pass:verify]     → the existing suite is re-run
+Phase 4: Docs → document-writer (flash_lite / low)
+          ↓ output: PR on GitHub (decisions, risk, revert plan; a human merges)
+Then:    post-pipeline checks → 05-post-checks.md (Stop hook enforces completion)
+```
 
-**Two enforcement layers:**
+- **Tests before code:** After you approve the plan, `qa-engineer` writes one failing acceptance test per BA criterion before the architect writes production code.
+- **Short-answer approval gate:** Plans arrive as numbered proposals with alternatives in `02-development-plan.md`. Reply `approve`, `3b`, `2a 5c`, free text, or `abort`.
+- **Report-only Security:** `security-analyst` has no `edit_file` tool. Critical/High findings are applied by the development architect in `[pass:fix]`, then verified by `qa-engineer` in `[pass:verify]`.
+- **OpenSpec support:** When `openspec/` exists at the repo root, BA/Dev/Docs keep OpenSpec change specs in sync automatically.
 
-1. **Orchestrator (Layer 1)** — Step 3b-3 in the pipeline explicitly reads the agent's `.md` frontmatter, resolves the tier or model ID, and passes it in the `Agent()` dispatch call.
-2. **PreToolUse hook (Layer 2)** — `plugins/sdlc/hooks/enforce-agent-model.sh` intercepts every `Agent` tool call at the harness level. It reads the agent's declared `model:`, compares it with the requested model, and corrects it via `updatedInput` if they differ. This fires even if the orchestrator misses the step.
+---
 
-The hook is registered in `plugins/sdlc/hooks/hooks.json` and activates automatically when the plugin is installed — no manual `settings.json` changes needed.
+## Commands
 
-**Model ID / Tier mapping:**
-
-| Tier / Shorthand | Model ID |
+| Command | Purpose |
 |---|---|
-| `pro-high` | `gemini-3-pro-high` |
-| `flash-med` | `gemini-3.5-flash` |
-| `flash-low` | `gemini-3-flash` |
+| `/sdlc:start "feature"` | Run the full pipeline (5 phases, acceptance tests before code, parallel QA ∥ Security, Stop-guarded post-checks) |
+| `/sdlc:batch "task1" "task2"` | Run isolated parallel pipelines for multiple tasks using Antigravity `Workspace: "branch"` subagents |
+| `/sdlc:discover "idea"` | Desk research on a new-service idea: alternatives, first segment, kill-level hypotheses, verdict (`docs/discovery/{slug}/`) |
+| `/sdlc:plan "feature"` | Specification and implementation plan only (BA + Architect proposals in `docs/plans/{slug}/`). No code, branch, or PR |
+| `/sdlc:audit [path ...]` | Security review only: OWASP Top 10 report on branch diff or given paths (`docs/plans/audit-…/04-security.md`) |
+| `/sdlc:list-stacks` | Show detected stack profiles and their priorities |
+| `/sdlc:doctor` | Preflight audit: installed plugins, stack detection, git flow, routing mode, safety rules, check script, cost baseline |
+| `/sdlc:status` | Active run snapshot: task, branch, per-phase status, cost/tokens so far |
+| `/sdlc:security-init` | Materialize `.agents/security-patterns.yaml`, `.agents/sdlc-security-guidance.md`, `.agents/settings.json` deny rules, and `.agents/sdlc-deny-rules.json` |
+| `/sdlc:check-init` | Write `.agents/sdlc-check.sh`: every post-pipeline check of the active stacks in one script for pre-push and CI |
 
-*Note: You can also specify the direct model ID (e.g. `model: gemini-3.5-flash`) in the agent frontmatter.*
+### `/sdlc:start` flags
+
+| Flag | Effect |
+|---|---|
+| `--stack=NAME` | Force a stack profile instead of auto-detecting |
+| `--type=NAME` | Force task type (`feature`, `fix`, `bugfix`, `hotfix`, `release`, `refactor`, `docs`, `chore`) |
+| `--workflow=NAME` | Force a workflow recipe (`default`, `bugfix`, `hotfix`, `refactor`, `docs-only`, or custom in `.agents/sdlc-recipes/`) |
+| `--redetect-git-flow` | Ignore cached `.agents/.sdlc-git-flow.json` and re-detect |
+| `--redetect-stack` | Ignore `SessionStart` stack cache and re-scan |
+| `--force-preflight` | Ignore cached dependency preflight |
+| `--resume` | Resume an active/interrupted run from `.agents/.sdlc-run-active.json` |
 
 ---
 
-## Agent Configuration: temperature + max_output_tokens
+## Dynamic Workflow Recipes & Git Flow Awareness
 
-We configure agent behavior and token budgets directly using `model`, `temperature`, and `max_output_tokens` in the frontmatter of each agent. This ensures high determinism for code generation and sufficient creativity for requirements analysis.
+Recipes live in `plugins/sdlc/recipes/*.yaml` (or project-local `.agents/sdlc-recipes/*.yaml`):
 
-### Standard Configuration Table
+| Recipe | Phases | Auto-selects when |
+|---|---|---|
+| `default` | BA → Dev → (QA ∥ Security) → Docs | any task |
+| `bugfix` | Dev → (QA ∥ Security) → Docs | task type is `fix` or `bugfix`; ≤500 LOC |
+| `hotfix` | Dev → (QA ∥ Security) → Docs | task type is `hotfix`; ≤200 LOC; runaway cost cap |
+| `refactor` | Dev → (QA ∥ Security) → Docs | task type is `refactor` |
+| `docs-only` | Docs | task type is `docs`; config-only diff; runaway cost cap |
 
-| Agent | Plugin | model | temperature | max_output_tokens | Rationale |
+**Git Flow Awareness:** Before Phase 1, `scripts/detect-git-flow.sh` detects `git-flow` vs `github-flow`, learns your branch naming convention (`{prefix}/{TICKET}-{slug}`) from repo history and `AGENTS.md`/`GEMINI.md`/`CONTRIBUTING.md`, proposes the branch via `ask_question`, and sets the correct `--base` for PR creation (with back-merge reminders on `hotfix` and `release`). See [`plugins/sdlc/references/GIT-FLOW.md`](plugins/sdlc/references/GIT-FLOW.md).
+
+---
+
+## Safety Setup for Unattended Runs
+
+Antigravity gives you three layered, deterministic safety boundaries:
+
+1. **Antigravity Terminal Sandbox (OS-level, ON by default):** Every subagent with `run_command` ships with `commandExecutionPolicy: sandbox` so shell commands are contained by macOS `sandbox-exec` / Linux namespaces with no unauthorized network or host-filesystem writes.
+2. **Deterministic Deny Rules (`safety-guard.sh` + `.agents/settings.json`):** `/sdlc:security-init` writes Antigravity-format deny rules (`read_file(.env)`, `command(git reset --hard)`, `command(git push --force)`, `command(gh pr merge)`, etc.) into `.agents/settings.json` **and** arms `plugins/sdlc/hooks/safety-guard.sh` (`PreToolUse` on `run_command|read_file`) via `.agents/sdlc-deny-rules.json` — blocking irreversible actions even in Auto or Turbo modes.
+3. **Run-Scoped Guards & Enforced Post-Checks:**
+   - `pre-commit-guard.sh` (`PreToolUse(run_command)`): blocks `git commit --no-verify` and staged secrets (naming `file:line`).
+   - `config-protection.sh` (`PreToolUse(edit_file|write_file)`): blocks edits to stack linter/typecheck configs and `.agents/sdlc*` unless `task_type == chore`.
+   - `phase-output-guard.sh` (`Stop` on subagents): enforces deliverable files, compact summary labels, security fact-forcing, and the 3000-token handoff budget in place (`{"decision":"continue"}`).
+   - `post-check-guard.sh` (`Stop` on parent): prevents the run from ending until Step 4 writes `docs/plans/{slug}/05-post-checks.md`.
+   - `/sdlc:check-init`: generates `.agents/sdlc-check.sh` so humans and CI run the exact same checks.
+
+---
+
+## Hook Fast Path & Measured Telemetry
+
+Every static check is computed in bash + `jq` outside the model via Antigravity's protojson hooks (`plugins/sdlc/hooks.json` + stack `hooks.json`):
+
+| Lifecycle Hook | Script | Role |
+|---|---|---|
+| `SessionStart` | `session-start-stack-cache.sh` | Precomputes stack detection into `$PLUGIN_DATA/stack-cache/` silently (`{}`) |
+| `SessionStart` | `dispatch-log.sh` | Correlates subagent `conversationId` with `dispatch_label` / `dispatch_agent` |
+| `SessionStart` | `session-start-run-context.sh` | Injects a one-line resume reminder when `.agents/.sdlc-run-active.json` is fresh |
+| `PreInvocation` (`invocationNum==0`) | `user-prompt-run-plan.sh` | Precomputes Steps 0a–1c + task slug for `/sdlc:start` (debounced via `artifactDirectoryPath/scratch/`) |
+| `PreInvocation` (parent wakeup) | `agent-result-context.sh` | Injects newly completed subagent telemetry, running totals, `💸` cost-cap block, and stack `post_check` findings |
+| `PreToolUse(invoke_subagent)` | `enforce-agent-model.sh` | Enforces run roster + declared `model` / `model_plan` tier via `overwrite: {"Model": "..."}` |
+| `PreToolUse(run_command\|read_file)` | `safety-guard.sh`, `pre-commit-guard.sh` | Blocks `.env` reads, destructive git/gh commands, `--no-verify`, and staged secrets |
+| `PreToolUse(edit_file\|write_file)` | `config-protection.sh` | Protects `.agents/sdlc*` and stack linter configs during non-`chore` runs |
+| `PostToolUse(edit_file\|write_file)` | Stack `hooks.json` → `run-tool.sh` | Runs file-scoped stack formatters (`pint`, `prettier`, `ruff`, `gofmt`, `rustfmt`, …) local-first, Docker-second |
+| `Stop` (subagent) | `subagent-usage.sh`, `phase-output-guard.sh`, `post-implement-check.sh` | Measures `PLANNER_RESPONSE` tokens from `transcriptPath`, enforces handoff contract once, and runs batched stack lint/typecheck |
+| `Stop` (parent) | `post-check-guard.sh` | Blocks stopping once if all phases finished without writing `05-post-checks.md` |
+
+---
+
+## Cost Optimization: model + effort
+
+### Two Routing Modes (Portable vs. Precision)
+
+1. **`portable` (default — works on ALL Antigravity plans: Free, Plus, Pro, Ultra, Team, Enterprise):**
+   Uses Antigravity's universal tier aliases: `pro` (high-leverage planning, BA, security), `flash` (bulk implementation, QA, migrations), and `flash_lite` (PR documentation).
+2. **`precision` (opt-in for Pro / Ultra / Team / Enterprise plans):**
+   Set `routing_mode: precision` in `.agents/sdlc.local.yaml` (or `export SDLC_ROUTING_MODE=precision`). Unlike Claude Code (where `effort` could not vary per dispatch), Antigravity's `invoke_subagent` supports per-dispatch thinking-effort models! `enforce-agent-model.sh` automatically maps each dispatch to its exact effort tier:
+   - `pro` + `xhigh` (`security-analyst`) → `Gemini Neon (XHigh)`
+   - `pro` + `high` / `[pass:plan]` (`business-analyst`, `product-researcher`, all architects' plan pass) → `Gemini Neon (High)`
+   - `flash` + `medium` (all architects' implement pass, `qa-engineer`) → `Gemini Hydrogen (Medium)`
+   - `flash` + `low` (database specialists) → `Gemini Hydrogen (Low)`
+   - `flash_lite` + `low` (`document-writer`) → `Gemini Helium (Low)`
+
+### model+effort table for all agents
+
+Development-phase agents carry a second tier in `model_plan` — resolved for the planning pass only, with `model` used for implementation.
+
+| Agent | Plugin | model | model_plan | effort | Rationale |
 |---|---|---|---|---|---|
-| `business-analyst` | sdlc | `gemini-3-pro-high` | `0.7` | `4096` | Allows creative exploration of edge cases and trial periods |
-| `security-analyst` | sdlc | `gemini-3-pro-high` | `0.3` | `4096` | Logic-oriented threat modeling and vulnerability scanning |
-| `developer` | sdlc | `gemini-3.5-flash` | `0.1` | `8192` | Highly deterministic, correct code generation with large output space |
-| `qa-engineer` | sdlc | `gemini-3.5-flash` | `0.1` | `4096` | Deterministic test execution and verification |
-| `document-writer` | sdlc | `gemini-3-flash` | `0.2` | `4096` | Factual, structured documentation generation |
-| `laravel-architect` | laravel | `gemini-3.5-flash` | `0.1` | `8192` | Laravel idioms + Inertia/Vue code generation |
-| `artisan-specialist` | laravel | `gemini-3.5-flash` | `0.1` | `4096` | Database schemas, factories, and migrations |
-| `symfony-architect` | symfony | `gemini-3.5-flash` | `0.1` | `8192` | Symfony REST controllers and dependency injection |
-| `doctrine-specialist` | symfony | `gemini-3.5-flash` | `0.1` | `4096` | Doctrine entity mappings and migrations |
-| `node-architect` | nodejs | `gemini-3.5-flash` | `0.1` | `8192` | Express/Fastify backend code generation |
-| `nest-architect` | nestjs | `gemini-3.5-flash` | `0.1` | `8192` | NestJS controllers and module wiring |
-| `nextjs-architect` | nextjs | `gemini-3.5-flash` | `0.1` | `8192` | React Server Components and App Router |
-| `react-architect` | react | `gemini-3.5-flash` | `0.1` | `8192` | React SPA layouts and custom hooks |
-| `vue-architect` | vue | `gemini-3.5-flash` | `0.1` | `8192` | Vue 3 Composition API code generation |
-| `angular-architect` | angular | `gemini-3.5-flash` | `0.1` | `8192` | Angular standalone components and signals |
-| `rn-architect` | react-native | `gemini-3.5-flash` | `0.1` | `8192` | Expo mobile layouts and mobile navigation |
-| `java-architect` | java | `gemini-3.5-flash` | `0.1` | `8192` | Plain Java core domain classes |
-| `spring-boot-architect` | spring-boot | `gemini-3.5-flash` | `0.1` | `8192` | Spring Boot controllers and REST API bindings |
-| `aspnet-core-architect` | aspnet-core | `gemini-3.5-flash` | `0.1` | `8192` | Minimal APIs and dependency injection |
-| `efcore-specialist` | aspnet-core | `gemini-3.5-flash` | `0.1` | `4096` | EF Core Fluent API column mappings |
+| `business-analyst` | sdlc | `pro` | — | `high` | Requirement errors cascade through every later phase; small token volume, maximum leverage |
+| `security-analyst` | sdlc | `pro` | — | `xhigh` | Non-obvious vulnerabilities (TOCTOU, JWT confusion, SSRF) need deep reasoning, and a miss here is silent |
+| `developer` | sdlc | `flash` | `pro` | `medium` | Vanilla fallback — Pro plans, Flash executes against the approved plan |
+| `qa-engineer` | sdlc | `flash` | — | `medium` | Writes failing acceptance tests before code, then tests against them; 3-attempt cap keeps quota bounded |
+| `document-writer` | sdlc | `flash_lite` | — | `low` | Structured PR & release notes from known artifacts; lowest quota footprint |
+| `product-researcher` | sdlc | `pro` | — | `high` | Desk research for `/sdlc:discover`; runs once per idea, outside the pipeline |
+| `angular-architect` | angular | `flash` | `pro` | `medium` | Angular standalone/NgModule, signals, NgRx |
+| `apple-architect` | apple | `flash` | `pro` | `medium` | iOS / iPadOS / macOS / watchOS apps — SwiftUI, Observation, SwiftData |
+| `dart-architect` | dart | `flash` | `pro` | `medium` | Plain Dart — packages, CLIs, shelf/dart_frog servers |
+| `aspnet-core-architect` | aspnet-core | `flash` | `pro` | `medium` | Minimal API / MVC, DTOs, FluentValidation, DI, authorization, HTTPS/HSTS |
+| `django-architect` | django | `flash` | `pro` | `medium` | Django views, DRF ViewSets/serializers, URLconf, models |
+| `fastapi-architect` | fastapi | `flash` | `pro` | `medium` | APIRouter, Pydantic v2, Depends, async SQLAlchemy, OAuth2/JWT |
+| `flutter-architect` | flutter | `flash` | `pro` | `medium` | Flutter data layer + UI; follows installed state/router packages |
+| `flask-architect` | flask | `flash` | `pro` | `medium` | App factory, Blueprints, Flask-Login/JWT, Marshmallow/WTForms |
+| `inertia-react-architect` | inertia-react | `flash` | `pro` | `medium` | Inertia.js + React server-driven pages, no React Router |
+| `inertia-vue-architect` | inertia-vue | `flash` | `pro` | `medium` | Inertia.js + Vue 3 server-driven pages, no client-side router |
+| `java-architect` | java | `flash` | `pro` | `medium` | Plain Java — records, domain objects, build tooling |
+| `kotlin-architect` | kotlin | `flash` | `pro` | `medium` | Kotlin/JVM — Ktor, coroutines, null-safe domain types |
+| `laravel-architect` | laravel | `flash` | `pro` | `medium` | Laravel idioms + Inertia props contract |
+| `laravel-go-architect` | laravel-go | `flash` | `pro` | `medium` | Laravel for Go — handlers, models, migrations, policies, jobs + Inertia props contract |
+| `laravel-rust-architect` | laravel-rust | `flash` | `pro` | `medium` | Laravel for Rust — handlers, models, migrations, policies, jobs + Inertia props contract |
+| `nest-architect` | nestjs | `flash` | `pro` | `medium` | Convention skills carry per-domain depth |
+| `nextjs-architect` | nextjs | `flash` | `pro` | `medium` | RSC/Client patterns well-defined by spec and convention skills |
+| `node-architect` | nodejs | `flash` | `pro` | `medium` | Express/Fastify — implementation driven by clear Node.js idioms |
+| `python-architect` | python | `flash` | `pro` | `medium` | Plain Python — CLI tools, pipelines, API clients |
+| `react-architect` | react | `flash` | `pro` | `medium` | React conventions and state/routing skills |
+| `rn-architect` | react-native | `flash` | `pro` | `medium` | Expo/bare + iOS/Android axes |
+| `spring-boot-architect` | spring-boot | `flash` | `pro` | `medium` | Spring Boot — controllers, JPA, migrations, Spring Security |
+| `swift-architect` | swift | `flash` | `pro` | `medium` | Plain Swift — SwiftPM packages, CLIs, Vapor/Hummingbird servers |
+| `symfony-architect` | symfony | `flash` | `pro` | `medium` | Attribute routing, controllers-as-services, DI, Voters, Serializer, Messenger, Twig |
+| `vue-architect` | vue | `flash` | `pro` | `medium` | Vue 3/2 detection + convention skills |
+| `efcore-specialist` | aspnet-core | `flash` | — | `low` | EF Core Fluent API config, indexes, migration generation and verification |
+| `django-migrations-specialist` | django | `flash` | — | `low` | Model fields/Meta indexes, makemigrations/sqlmigrate/migrate, migrate --check |
+| `alembic-specialist` | fastapi | `flash` | — | `low` | SQLAlchemy 2.0 mapped classes, autogenerated Alembic revisions, upgrade + verify |
+| `flask-migrate-specialist` | flask | `flash` | — | `low` | Flask-Migrate revision, upgrade, schema check |
+| `artisan-specialist` | laravel | `flash` | — | `low` | Mechanical DB work: column types, indexes, factories |
+| `doctrine-specialist` | symfony | `flash` | — | `low` | Doctrine entity mappings, generated migrations, fixtures, schema verification |
 
 ---
 
-## Local Overrides
+## Available Plugins (35 Native Antigravity Plugins)
 
-A `.agents/sdlc.local.yaml` file at the project root (not inside the plugin) lets you adapt the pipeline without modifying any plugin:
+| Plugin | Type | Stack / Technology |
+|---|---|---|
+| `sdlc` | Core | Pipeline orchestrator + 6 core agents (`/sdlc:start`, `/sdlc:plan`, `/sdlc:audit`, `/sdlc:discover`, `/sdlc:batch`, `/sdlc:doctor`, `/sdlc:list-stacks`, `/sdlc:status`, `/sdlc:security-init`, `/sdlc:check-init`) |
+| `js-foundation` | Shared lib | TypeScript + npm patterns |
+| `php-foundation` | Shared lib | PHP 8 conventions + Composer + PHPUnit/Pest |
+| `java-foundation` | Shared lib | Java conventions + Maven/Gradle + JVM testing |
+| `csharp-foundation` | Shared lib | C# conventions + dotnet CLI/NuGet + xUnit/Moq/FluentAssertions |
+| `python-foundation` | Shared lib | Python conventions + pyproject/uv/ruff/mypy + pytest |
+| `dart-foundation` | Shared lib | Dart 3 conventions + pub/lints + package:test |
+| `swift-foundation` | Shared lib | Swift 6 conventions + SwiftPM/xcodebuild + Swift Testing/XCTest |
+| `rust-foundation` | Shared lib | Rust conventions + Cargo/rustfmt/clippy + cargo test |
+| `go-foundation` | Shared lib | Go conventions + modules/gofmt/vet/golangci-lint + table-driven tests |
+| `nodejs-plugin` | Stack provider | Express / Fastify / Koa / Hapi / Hono / plain Node.js |
+| `nestjs-plugin` | Stack provider | NestJS + TypeORM/Prisma/Mongoose |
+| `nextjs-plugin` | Stack provider | Next.js App Router (full-stack) |
+| `react-plugin` | Stack provider | React SPA (Vite/Webpack) |
+| `vue-plugin` | Stack provider | Vue 3 SPA |
+| `angular-plugin` | Stack provider | Angular 18-22 |
+| `react-native-plugin` | Stack provider | React Native / Expo |
+| `flutter-plugin` | Stack provider | Flutter (mobile / web / desktop) |
+| `dart-plugin` | Stack provider | Plain Dart (CLI / package / shelf / dart_frog) |
+| `apple-plugin` | Stack provider | Apple apps — iOS / iPadOS / macOS / watchOS (Swift + SwiftUI) |
+| `swift-plugin` | Stack provider | Plain Swift (SwiftPM package / CLI / Vapor / Hummingbird) |
+| `laravel-rust-plugin` | Stack provider | Laravel for Rust (`laravel-rust` crate) + bundled starter skills |
+| `laravel-go-plugin` | Stack provider | Laravel for Go (`go.laravel.com`) + bundled starter skills |
+| `inertia-vue-plugin` | Stack provider | Inertia.js + Vue 3 |
+| `inertia-react-plugin` | Stack provider | Inertia.js + React |
+| `laravel-plugin` | Stack provider | Laravel + Eloquent + Artisan + Boost MCP (`mcp_config.json`) |
+| `symfony-plugin` | Stack provider | Symfony + Doctrine ORM + Twig / API Platform |
+| `java-plugin` | Stack provider | Plain Java (Maven/Gradle) |
+| `spring-boot-plugin` | Stack provider | Spring Boot REST + Spring Data JPA + Flyway/Liquibase |
+| `kotlin-plugin` | Stack provider | Kotlin/JVM (Ktor / CLI / library) |
+| `aspnet-core-plugin` | Stack provider | ASP.NET Core Web API + EF Core (.NET 6+) |
+| `python-plugin` | Stack provider | Plain Python (CLI / library / scripts) |
+| `django-plugin` | Stack provider | Django + DRF + migrations specialist |
+| `fastapi-plugin` | Stack provider | FastAPI + SQLAlchemy 2.0 + Alembic specialist |
+| `flask-plugin` | Stack provider | Flask + Flask-Migrate specialist |
+
+---
+
+## Local Overrides (`.agents/sdlc.local.yaml`)
+
+Place `.agents/sdlc.local.yaml` at your project root to customize any pipeline setting without touching installed plugins:
 
 ```yaml
+routing_mode: portable         # portable (pro/flash/flash_lite) or precision (Gemini Neon/Hydrogen/Helium)
+
 post_pipeline_checks:
   - "composer test"
   - "php artisan route:list --json"
@@ -260,81 +458,48 @@ phase_command_overrides:
 convention_skills_extra:
   - "local:custom-coding-standards"
 
+aspect_execution: sequential   # or parallel-implement (experimental)
+post_check_fix_attempts: 0     # 1 allows one minimal-diff fix pass after a failed post-check
+
 skip_phases:
-  - security  # for internal hotfix branches
+  - security
 
 extra_phase_prompts:
   development: "Follow our internal-styleguide.md"
+
+git:
+  model: git-flow
+  develop_branch: develop
 ```
 
 ---
 
-## Adding a New Stack Plugin
+## Validation & Contributing
 
-Contract for a new framework provider:
-
-```
-plugins/your-framework-plugin/
-├── plugin.json              # { "name": "...", "dependencies": ["sdlc"] }
-├── stack.md                 # YAML frontmatter: stack, priority, aspects, detect
-├── agents/
-│   └── your-architect.md    # frontmatter: name, model, temperature, max_output_tokens
-├── skills/
-│   └── your-conventions/
-│       └── SKILL.md
-└── README.md
-```
-
-### `stack.md` example
-
-```yaml
----
-stack: django
-priority: 150
-aspects: [backend, database]
-detect:
-  any:
-    - file_exists: manage.py
-    - file_contains:
-        path: pyproject.toml
-        pattern: "[Dd]jango"
-    - file_contains:
-        path: requirements.txt
-        pattern: "[Dd]jango"
----
-# Django Stack Profile
-
-## Agents per phase
-# business_analysis: business-analyst
-# development.backend: django-architect
-# database: django-migrations-specialist
-# qa: qa-engineer / security: security-analyst / documentation: document-writer
-
-## Convention skills to apply
-# python-foundation:python-conventions
-# python-foundation:python-tooling
-# python-foundation:pytest-testing
-# django-plugin:django-conventions
-# django-plugin:django-orm-patterns
-```
-
-### Schema validation
+Every plugin in this repository is verified against Antigravity's official strict validator and deterministic CI checks:
 
 ```bash
-# Validate plugin.json
-npx check-jsonschema --schemafile schemas/plugin.schema.json plugin.json
+# Validate all 35 Antigravity plugins strictly (0 errors, 0 warnings)
+for d in plugins/*/; do agy plugin validate "$d" --strict; done
 
-# Validate stack.md frontmatter
-npx check-jsonschema --schemafile schemas/stack.schema.json <(yq '.frontmatter' stack.md)
+# Run Antigravity lifecycle hook tests & runner tests
+bash plugins/sdlc/hooks/test-antigravity-hooks.sh
+bash plugins/sdlc/hooks/test-run-tool.sh
+
+# Validate schemas, README drift, markdown links, and skill references
+bash scripts/ci/validate-schemas.sh
+bash scripts/ci/check-readme-drift.sh
+bash scripts/ci/check-links.sh
+bash scripts/ci/check-skill-refs.sh
 ```
 
----
+See [ARCHITECTURE.md](ARCHITECTURE.md), [MODEL-ROUTING.md](MODEL-ROUTING.md), [HARNESS-DIFF.md](HARNESS-DIFF.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Requirements
 
-- Google Antigravity CLI (`agy`) or Antigravity IDE (latest)
-- Gemini API key / Vertex model permissions for `gemini-3-pro-high`, `gemini-3.5-flash`, and `gemini-3-flash`
-- A Git repository for `document-writer` (PR creation).
+- **Google Antigravity** (App, IDE, Extensions, or `agy` CLI ≥ 1.5)
+- `jq` — required for hook fast path, measured `transcript.jsonl` telemetry, stack caching, and run-scoped guards (falls back gracefully when absent)
+- Git + GitHub CLI (`gh`) for PR creation in the `documentation` phase
 
 ## License
 

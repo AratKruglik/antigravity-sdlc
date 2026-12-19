@@ -10,10 +10,11 @@ description: |
   - Use transactions correctly for multi-entity operations.
   - Write parameterized raw SQL safely when LINQ is not expressive enough.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Migration generation commands (that is efcore-specialist's job in the database extra phase).
   - ASP.NET Core middleware, DI, or validation — see aspnet-core-plugin:aspnet-conventions.
   - C# language idioms — see csharp-foundation:csharp-conventions.
+paths: ["**/*.cs", "**/Migrations/**"]
 ---
 
 # EF Core Patterns
@@ -144,13 +145,7 @@ var orders = await _db.Orders
 
 **Use `AsSplitQuery()`** when loading multiple collection navigations to avoid a Cartesian explosion (rows = A × B × C).
 
-**Never use lazy loading** in web applications — it is a hidden N+1 footgun. Disable it explicitly:
-
-```csharp
-// DbContextOptions — disable lazy loading proxies
-options.UseSqlServer(connectionString)
-       .UseLazyLoadingProxies(false);  // false is the default; explicit for clarity
-```
+**Never use lazy loading** in web applications — it is a hidden N+1 footgun. It is off by default and only turns on when the `Microsoft.EntityFrameworkCore.Proxies` package is referenced and `UseLazyLoadingProxies()` is called — do not add either. There is nothing to disable: `UseLazyLoadingProxies(false)` does not even compile without that package.
 
 ## Repositories — thin wrapper pattern
 
@@ -234,7 +229,7 @@ var users = await _db.Users
     .ToListAsync(ct);
 
 // UNSAFE — string concatenation / interpolation into FromSqlRaw
-// NEVER DO THIS:
+// Don't do this:
 var users = await _db.Users
     .FromSqlRaw($"SELECT * FROM users WHERE id = {userId}")  // SQL injection risk
     .ToListAsync(ct);

@@ -54,7 +54,7 @@ For development phase, inject:
 
 For qa phase, inject:
   "NestJS testing uses Test.createTestingModule({ imports, providers, controllers }).compile() to build an isolated test container.
-   Mock providers via .overrideProvider(Token).useValue({...}) or .useFactory(() => ...). For TypeORM repositories, use getRepositoryToken(Entity) as the override token. For Prisma, deepMockProxy<PrismaClient>() from jest-mock-extended.
+   Mock providers via .overrideProvider(Token).useValue({...}) or .useFactory(() => ...). For TypeORM repositories, use getRepositoryToken(Entity) as the override token. For Prisma, mockDeep<PrismaClient>() from jest-mock-extended.
    E2E tests: build INestApplication via testing module, app.init(), then supertest(app.getHttpServer()). Place under test/*.e2e-spec.ts (Nest convention). Run with `npm run test:e2e` if defined in scripts.
    Coverage target ≥80% for services and controllers. Modules and decorator definitions are configuration — exclude from coverage requirements.
    Apply skill: nestjs-plugin:nest-testing."
@@ -62,7 +62,7 @@ For qa phase, inject:
 For security phase, inject:
   "NestJS-specific security checks:
    - Auth guards: passport strategies (JwtStrategy, LocalStrategy) or custom @UseGuards. Verify guards on every protected route; no public-by-default endpoints in authenticated zones.
-   - ValidationPipe MUST be global with whitelist: true, forbidNonWhitelisted: true. Without these, extra payload fields silently pass through.
+   - ValidationPipe must be global with whitelist: true, forbidNonWhitelisted: true. Without these, extra payload fields silently pass through.
    - Helmet middleware in main.ts (`app.use(helmet())`) for security headers.
    - Rate limiting via @nestjs/throttler — apply globally, override per-route only when justified.
    - CORS: app.enableCors() with explicit origin allowlist. Never `origin: true` in production.
@@ -76,7 +76,7 @@ For security phase, inject:
 
 ## Post-pipeline checks
 
-The plugin auto-detects the package manager from the lockfile (`pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn, otherwise npm) and runs the equivalent commands. Override per-project via `.agents/sdlc.local.yaml` `post_pipeline_checks` for monorepo runners (Nx, Turborepo, Lerna).
+The plugin auto-detects the package manager from the lockfile (`pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn, otherwise npm) and runs the equivalent commands. Override per-project via `.claude/sdlc.local.yaml` `post_pipeline_checks` for monorepo runners (Nx, Turborepo, Lerna).
 
 - sh -c 'if [ -f pnpm-lock.yaml ]; then pnpm test; elif [ -f yarn.lock ]; then yarn test; else npm test; fi'
 - sh -c 'if [ -f pnpm-lock.yaml ]; then pnpm run lint 2>/dev/null || true; elif [ -f yarn.lock ]; then yarn run lint 2>/dev/null || true; else npm run lint --if-present; fi'

@@ -1,0 +1,107 @@
+{
+  "sdlc-model-enforcement": {
+    "PreToolUse": [
+      {
+        "matcher": "invoke_subagent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./hooks/enforce-agent-model.sh",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "./hooks/dispatch-log.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "sdlc-safety-and-commit-guards": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|read_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./hooks/safety-guard.sh",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./hooks/pre-commit-guard.sh",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./hooks/config-protection.sh '.agents/sdlc.local.yaml' '.agents/sdlc-check.sh' '.agents/sdlc-deny-rules.json' '.agents/hooks.json' '.agents/settings.json'",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "sdlc-session-start": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "./hooks/session-start-stack-cache.sh",
+        "timeout": 20
+      },
+      {
+        "type": "command",
+        "command": "./hooks/dispatch-log.sh",
+        "timeout": 5
+      },
+      {
+        "type": "command",
+        "command": "./hooks/session-start-run-context.sh",
+        "timeout": 10
+      }
+    ]
+  },
+  "sdlc-pre-invocation": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "./hooks/user-prompt-run-plan.sh",
+        "timeout": 25
+      },
+      {
+        "type": "command",
+        "command": "./hooks/agent-result-context.sh",
+        "timeout": 15
+      }
+    ]
+  },
+  "sdlc-stop-guards": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "./hooks/subagent-usage.sh",
+        "timeout": 15
+      },
+      {
+        "type": "command",
+        "command": "./hooks/phase-output-guard.sh",
+        "timeout": 15
+      },
+      {
+        "type": "command",
+        "command": "./hooks/post-check-guard.sh",
+        "timeout": 10
+      }
+    ]
+  }
+}

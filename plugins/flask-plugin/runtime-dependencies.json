@@ -1,4 +1,8 @@
 {
   "_comment": "Runtime plugin dependencies for flask-plugin. Currently empty.",
-  "dependencies": []
+  "dependencies": [],
+  "internal_dependencies": [
+    "sdlc",
+    "python-foundation"
+  ]
 }

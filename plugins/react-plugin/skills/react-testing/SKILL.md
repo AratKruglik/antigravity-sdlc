@@ -10,10 +10,11 @@ description: |
   - Mock network with msw at the boundary.
   - Set up Playwright or Cypress for end-to-end coverage.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General React conventions (see react-conventions).
   - State management testing patterns specific to a store lib (see react-state-management).
   - Form-specific testing (apply react-forms patterns inside test).
+paths: ["**/*.test.{ts,tsx,js,jsx}", "src/**/__tests__/**"]
 ---
 
 # React Testing Patterns
@@ -76,7 +77,7 @@ import type { Config } from 'jest';
 const config: Config = {
   preset: 'ts-jest',
   testEnvironment: 'jsdom',
-  setupFilesAfterEach: ['<rootDir>/jest.setup.ts'],
+  setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
     '\\.(css|scss|less)$': 'identity-obj-proxy',
@@ -135,7 +136,7 @@ expect(screen.queryByText('Loading...')).not.toBeInTheDocument(); // assert abse
 expect(await screen.findByText('Loaded')).toBeInTheDocument();    // wait for async
 ```
 
-### User events (ALWAYS prefer over fireEvent)
+### User events (Always prefer over fireEvent)
 
 ```ts
 import userEvent from '@testing-library/user-event';
@@ -238,7 +239,7 @@ it('shows users from API', async () => {
 ## Testing routing (React Router)
 
 ```tsx
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { MemoryRouter, Routes, Route } from 'react-router';
 
 it('navigates to user detail', async () => {
   const user = userEvent.setup();

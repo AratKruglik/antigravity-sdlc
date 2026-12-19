@@ -27,7 +27,7 @@ security: security-analyst            # core agent
 documentation: document-writer        # core agent
 ```
 
-Note: this plugin does NOT declare `development.frontend` and does NOT have an extra database phase. Framework plugins (django/fastapi/flask) at priority 150 supersede this profile entirely when present.
+Note: this plugin does not declare `development.frontend` and does not have an extra database phase. Framework plugins (django/fastapi/flask) at priority 150 supersede this profile entirely when present.
 
 ## Convention skills to apply
 
@@ -53,7 +53,7 @@ For development phase (backend aspect), inject:
 >
 > Apply `python-foundation:python-tooling`:
 > - Detect the package manager from the lockfile: `poetry.lock` → Poetry, `uv.lock` → uv, else pip.
-> - Run `ruff format .` (or `ruff check --fix . && ruff format .`) after writing — never hand-tune whitespace.
+> - Never hand-tune whitespace: the plugin's PostToolUse hook runs `ruff format` on every file you write.
 > - Run `mypy src/` or `mypy .` as advisory (report failures but do not block on projects that have no mypy config).
 >
 > Apply `python-plugin:python-app-conventions`:
@@ -63,8 +63,7 @@ For development phase (backend aspect), inject:
 > - CLI via `argparse`, `click`, or `typer` — match the tool already in use; register entry points in `[project.scripts]`.
 >
 > After writing code, run:
-> - `ruff format .` — auto-formats; do not iterate on style manually.
-> - `ruff check --fix .` — auto-fixes lint violations where safe.
+> - Formatting (`ruff format`, per file) and `ruff check .` (once, after you return) are hook-driven — do not run them yourself; lint findings reach the orchestrator as a retry hint.
 > - `mypy src/` or `mypy .` — advisory; report result.
 > - `python -c "import <package>"` — smoke-test for import errors.
 > - `python -m pytest` — run the full test suite (advisory; qa-engineer fills in missing tests).
@@ -73,7 +72,7 @@ For qa phase, inject:
 > Apply `python-foundation:pytest-testing`:
 > - **Unit tests:** pure functions with no I/O — no mocking needed. Cover happy path, edge cases, and error conditions.
 > - **Integration tests:** involve real I/O (DB, filesystem, external API). Use pytest fixtures to set up and tear down state. Parametrize for multiple inputs with `@pytest.mark.parametrize`.
-> - **Mock external I/O:** HTTP via `responses` or `httpx` mock transport, filesystem via `monkeypatch` and `tmp_path`, time via `monkeypatch.setattr(datetime, 'now', ...)`.
+> - **Mock external I/O:** HTTP via `responses` or `httpx` mock transport, filesystem via `monkeypatch` and `tmp_path`, time via `time-machine` / `freezegun` or an injected clock (`datetime.datetime` is immutable — `monkeypatch.setattr(datetime, 'now', ...)` raises `TypeError`).
 > - **Coverage:** run `pytest --cov=src --cov-report=term-missing` (or `pytest --cov=. --cov-report=term-missing` for flat layouts). Aim for ≥ 80 % coverage on new code.
 >
 > Run: `pytest` or `python -m pytest`.

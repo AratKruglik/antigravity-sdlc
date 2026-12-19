@@ -1,6 +1,5 @@
 .DS_Store
-.antigravity
-.agents
+.claude
 .idea
 .vscode
 node_modules
@@ -9,3 +8,4 @@ build
 memory_assets
 .ai
 docs
+__pycache__

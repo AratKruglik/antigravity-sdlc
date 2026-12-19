@@ -1,4 +1,8 @@
 {
-  "_comment": "Runtime plugin dependencies for python-plugin. Currently empty — python-plugin does not require external superpowers skills directly. The core sdlc plugin's runtime-dependencies.json declares cross-cutting dependencies (e.g., superpowers).",
-  "dependencies": []
+  "_comment": "Runtime plugin dependencies for python-plugin. Currently empty \u2014 python-plugin does not require external superpowers skills directly. The core sdlc plugin's runtime-dependencies.json declares cross-cutting dependencies (e.g., superpowers).",
+  "dependencies": [],
+  "internal_dependencies": [
+    "sdlc",
+    "python-foundation"
+  ]
 }

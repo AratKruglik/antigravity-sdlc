@@ -1,0 +1,76 @@
+{
+  "schema_version": 2,
+  "description": "Single source of truth for per-model reference prices used by hooks/subagent-usage.sh to price measured token usage from Antigravity transcript.jsonl (PLANNER_RESPONSE rows). Prices are USD per million tokens (API/PAYG reference rates; subscription plans meter quota rather than per-token bills). `match` is evaluated top to bottom against the lowercased model id; first regex hit selects the tier.",
+  "updated": "2026-12-19",
+  "tiers": {
+    "carbon": {
+      "input": 4.0,
+      "output": 20.0,
+      "cache_write_multiplier": 1.0,
+      "cache_read_multiplier": 0.10
+    },
+    "neon": {
+      "input": 2.5,
+      "output": 15.0,
+      "cache_write_multiplier": 1.0,
+      "cache_read_multiplier": 0.10
+    },
+    "hydrogen": {
+      "input": 0.6,
+      "output": 3.0,
+      "cache_write_multiplier": 1.0,
+      "cache_read_multiplier": 0.10
+    },
+    "helium": {
+      "input": 0.15,
+      "output": 0.60,
+      "cache_write_multiplier": 1.0,
+      "cache_read_multiplier": 0.10
+    },
+    "pro": {
+      "input": 2.5,
+      "output": 15.0,
+      "cache_write_multiplier": 1.0,
+      "cache_read_multiplier": 0.10
+    },
+    "flash": {
+      "input": 0.6,
+      "output": 3.0,
+      "cache_write_multiplier": 1.0,
+      "cache_read_multiplier": 0.10
+    },
+    "flash_lite": {
+      "input": 0.15,
+      "output": 0.60,
+      "cache_write_multiplier": 1.0,
+      "cache_read_multiplier": 0.10
+    }
+  },
+  "match": [
+    {
+      "pattern": "carbon",
+      "tier": "carbon"
+    },
+    {
+      "pattern": "neon",
+      "tier": "neon"
+    },
+    {
+      "pattern": "hydrogen",
+      "tier": "hydrogen"
+    },
+    {
+      "pattern": "helium|flash[-_]?lite",
+      "tier": "helium"
+    },
+    {
+      "pattern": "flash",
+      "tier": "flash"
+    },
+    {
+      "pattern": "pro",
+      "tier": "pro"
+    }
+  ],
+  "_comment": "Reference USD/MTok pricing for Gemini 4 / Antigravity model tiers (Carbon, Neon, Hydrogen, Helium, and portable pro/flash/flash_lite aliases). On fixed-quota plans (Free, Plus, Pro, Ultra, Team), these figures serve as a consistent relative cost-weight index for telemetry and runaway cost caps."
+}

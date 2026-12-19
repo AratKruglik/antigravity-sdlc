@@ -1,0 +1,13 @@
+{
+  "name": "apple-plugin",
+  "displayName": "Apple Platforms SDLC",
+  "version": "2.4.1",
+  "description": "Apple platforms stack provider for the SDLC marketplace (priority=300). Detects an Xcode project or workspace, or a Tuist / XcodeGen manifest, in the project root and claims both backend and frontend aspects, so it wins over swift-plugin on Apple app projects. Native iOS, iPadOS, macOS and watchOS apps in Swift and SwiftUI: Observation, SwiftData, navigation, per-platform skills, widgets and App Intents, Swift Testing / XCUITest. Adds apple-architect agent (flash/medium). Reuses swift-foundation skills.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "Oleksii Kruhlyk",
+    "url": "https://github.com/AratKruglik"
+  },
+  "homepage": "https://github.com/AratKruglik/antigravity-sdlc",
+  "repository": "https://github.com/AratKruglik/antigravity-sdlc"
+}

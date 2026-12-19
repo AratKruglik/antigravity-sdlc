@@ -1,25 +1,13 @@
 {
   "name": "nextjs-plugin",
-  "version": "1.0.0",
-  "description": "Next.js full-stack React framework stack provider for SDLC marketplace. Multi-aspect ownership (backend + frontend). App Router, Server Components, Server Actions, Route Handlers, ISR/SSG/SSR. Reuses TypeScript and npm skills from nodejs-plugin.",
+  "displayName": "Next.js SDLC",
+  "version": "2.1.2",
+  "description": "Next.js full-stack React framework stack provider for SDLC marketplace. Multi-aspect ownership (backend + frontend). App Router, Server Components, Server Actions, Route Handlers, ISR/SSG/SSR. Reuses TypeScript and npm skills from js-foundation.",
+  "logo": "assets/logo.svg",
   "author": {
     "name": "Oleksii Kruhlyk",
     "url": "https://github.com/AratKruglik"
   },
-  "license": "MIT",
   "homepage": "https://github.com/AratKruglik/antigravity-sdlc",
-  "keywords": [
-    "nextjs",
-    "react",
-    "typescript",
-    "fullstack",
-    "ssr",
-    "rsc",
-    "sdlc",
-    "stack-provider"
-  ],
-  "dependencies": [
-    "sdlc",
-    "js-foundation"
-  ]
+  "repository": "https://github.com/AratKruglik/antigravity-sdlc"
 }

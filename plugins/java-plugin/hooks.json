@@ -1,0 +1,44 @@
+{
+  "java-plugin-formatter": {
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "payload=$(cat 2>/dev/null || true); f=$(printf '%s' \"$payload\" | jq -r '.toolCall.args.Path // .toolCall.args.path // empty' 2>/dev/null || printf '%s' \"$payload\" | python3 -c 'import json,sys; d=json.load(sys.stdin).get(\"toolCall\",{}).get(\"args\",{}); print(d.get(\"Path\") or d.get(\"path\") or \"\")' 2>/dev/null || true); w=$(printf '%s' \"$payload\" | jq -r '.cwd // .workspacePaths[0] // empty' 2>/dev/null || true); [ -n \"$w\" ] || w=\"$PWD\"; case \"$f\" in *.java) n=run-tool.sh; s=\"\"; for c in \"${PLUGIN_ROOT:-}/../sdlc/hooks/$n\" \"${HOME}/.gemini/config/plugins/sdlc/hooks/$n\" \"${PWD}/.agents/plugins/sdlc/hooks/$n\" \"${PWD}/plugins/sdlc/hooks/$n\"; do if [ -f \"$c\" ]; then s=\"$c\"; break; fi; done; [ -n \"$s\" ] || exit 0; [ -f pom.xml ] && grep -q 'spotless' pom.xml 2>/dev/null && bash \"$s\" --cwd \"$w\" --lang java --quiet -- ./mvnw -q spotless:apply -Dspotless.check.skip=true; [ -f build.gradle.kts ] && grep -q 'spotless' build.gradle.kts 2>/dev/null && bash \"$s\" --cwd \"$w\" --lang java --quiet -- ./gradlew -q spotlessApply; [ -f build.gradle ] && grep -q 'spotless' build.gradle 2>/dev/null && bash \"$s\" --cwd \"$w\" --lang java --quiet -- ./gradlew -q spotlessApply; exit 0;; esac; printf \"{}\\n\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  },
+  "java-plugin-config-protection": {
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'n=config-protection.sh; s=\"\"; for c in \"${PLUGIN_ROOT:-}/../sdlc/hooks/$n\" \"${HOME}/.gemini/config/plugins/sdlc/hooks/$n\" \"${PWD}/.agents/plugins/sdlc/hooks/$n\" \"${PWD}/plugins/sdlc/hooks/$n\"; do if [ -f \"$c\" ]; then s=\"$c\"; break; fi; done; if [ -n \"$s\" ]; then exec bash \"$s\" 'checkstyle.xml' '.editorconfig'; fi; printf \"{\\\"decision\\\":\\\"allow\\\"}\\n\"'",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "java-plugin-post-implement-check": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "bash -c 'n=post-implement-check.sh; s=\"\"; for c in \"${PLUGIN_ROOT:-}/../sdlc/hooks/$n\" \"${HOME}/.gemini/config/plugins/sdlc/hooks/$n\" \"${PWD}/.agents/plugins/sdlc/hooks/$n\" \"${PWD}/plugins/sdlc/hooks/$n\"; do if [ -f \"$c\" ]; then s=\"$c\"; break; fi; done; if [ -n \"$s\" ]; then exec bash \"$s\" --agents \"java-architect\" --lang java -- ./mvnw -q compile; fi; printf \"{\\\"decision\\\":\\\"allow\\\"}\\n\"'",
+        "timeout": 60
+      },
+      {
+        "type": "command",
+        "command": "bash -c 'n=post-implement-check.sh; s=\"\"; for c in \"${PLUGIN_ROOT:-}/../sdlc/hooks/$n\" \"${HOME}/.gemini/config/plugins/sdlc/hooks/$n\" \"${PWD}/.agents/plugins/sdlc/hooks/$n\" \"${PWD}/plugins/sdlc/hooks/$n\"; do if [ -f \"$c\" ]; then s=\"$c\"; break; fi; done; if [ -n \"$s\" ]; then exec bash \"$s\" --agents \"java-architect\" --lang java -- ./gradlew -q compileJava; fi; printf \"{\\\"decision\\\":\\\"allow\\\"}\\n\"'",
+        "timeout": 60
+      }
+    ]
+  }
+}

@@ -10,11 +10,12 @@ description: |
   - Write effects only when needed (and avoid common misuses).
   - Pick performance escape hatches (memo, useMemo, useCallback) when justified.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - State management lib choice (see react-state-management).
   - Routing primitives (see react-routing).
   - Form patterns (see react-forms).
   - Testing (see react-testing).
+paths: ["src/**/*.tsx", "src/**/*.jsx", "src/**/*.ts", "src/**/*.js"]
 ---
 
 # React Conventions
@@ -243,7 +244,7 @@ Match the React major version's idiom.
 
 ## Effects: when (and when not)
 
-`useEffect` is for synchronizing with external systems. NOT for:
+`useEffect` is for synchronizing with external systems. not for:
 
 ```tsx
 // ❌ Don't use effect to derive state

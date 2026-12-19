@@ -12,7 +12,7 @@ detect:
 
 # Vue Stack Profile
 
-Vue 3 SPA frontend stack provider. Triggers when `package.json` contains `"vue"`. Priority=150 — equal to `react-plugin` (frontend tie on Vue+React migration projects → orchestrator HALT с error → use `--stack=NAME`).
+Vue 3 SPA frontend stack provider. Triggers when `package.json` contains `"vue"`. Priority=150 — equal to `react-plugin` (frontend tie on Vue+React migration projects → orchestrator HALT with error → use `--stack=NAME`).
 
 **Vue 3 primary**, Vue 2 fallback notes for legacy projects. Nuxt projects also match (Nuxt has `vue` in deps); without `nuxt-plugin` (Phase 11+ roadmap) this plugin is acceptable fallback. Future `nuxt-plugin` priority=250 will override.
 
@@ -35,6 +35,7 @@ Composes naturally with backend plugins (nodejs / nestjs / laravel) on full-stac
 - vue-plugin:vue-testing
 - js-foundation:typescript-patterns
 - js-foundation:npm-patterns
+- frontend-design:frontend-design  # optional external; skipped automatically when absent
 
 ## Extra phases
 
@@ -49,7 +50,7 @@ For development phase, inject:
    Detect state: `pinia` (Vue 3 default store), `vuex` (Vue 2 legacy — recommend Pinia for new code if Vue 3).
    Detect forms: `vee-validate` (most common), `@vueuse/core` for VueUse forms helpers, native v-model patterns.
    Detect validation: `zod`, `yup`, `valibot`.
-   Detect UI library (use what's installed; do not introduce new): Vuetify, Quasar, PrimeVue, Naive UI, Element Plus, shadcn-vue (radix-vue), HeadlessUI Vue. Mirror its component import patterns.
+   Detect UI library (use what's installed; do not introduce new): Vuetify, Quasar, PrimeVue, Naive UI, Element Plus, shadcn-vue (reka-ui, or legacy radix-vue), HeadlessUI Vue. Mirror its component import patterns.
    Detect styling: scoped <style scoped>, CSS Modules, Tailwind, UnoCSS.
    For Vue 3: prefer `<script setup lang=\"ts\">` over plain `<script>`. Composition API over Options API.
    `ref` for primitives AND objects (works everywhere, no destructure footgun); `reactive` only when team convention says so. Don't destructure `reactive()` — loses reactivity (use `toRefs()`).
@@ -73,8 +74,8 @@ For qa phase, inject:
 
 For security phase, inject:
   "Vue-specific security checks:
-   - `v-html`: bypasses Vue's reactive escaping. Any usage MUST be paired with sanitization (DOMPurify). Flag every occurrence.
-   - Auth tokens: NEVER in localStorage/sessionStorage (XSS-readable). Use httpOnly cookies (server-set) or in-memory (Pinia store reset on logout).
+   - `v-html`: bypasses Vue's reactive escaping. Any usage must be paired with sanitization (DOMPurify). Flag every occurrence.
+   - Auth tokens: Never in localStorage/sessionStorage (XSS-readable). Use httpOnly cookies (server-set) or in-memory (Pinia store reset on logout).
    - Env vars build-time: Vite exposes `import.meta.env.VITE_*` — PUBLIC by definition (bundled into JS shipped to browser). Never put secrets there.
    - SSR/SSG: out of scope for SPA-only vue-plugin. Nuxt territory.
    - Open redirects: validate URL from query params before `router.push(userInput)`.
@@ -88,7 +89,7 @@ For security phase, inject:
 
 ## Post-pipeline checks
 
-Plugin auto-detects package manager from lockfile (`pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn, otherwise npm). `vue-tsc` understands `.vue` SFC TypeScript; falls back to plain `tsc` if not installed. Override per-project via `.agents/sdlc.local.yaml` `post_pipeline_checks` for monorepo runners (Nx, Turborepo).
+Plugin auto-detects package manager from lockfile (`pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn, otherwise npm). `vue-tsc` understands `.vue` SFC TypeScript; falls back to plain `tsc` if not installed. Override per-project via `.claude/sdlc.local.yaml` `post_pipeline_checks` for monorepo runners (Nx, Turborepo).
 
 - sh -c 'if [ -f pnpm-lock.yaml ]; then pnpm test; elif [ -f yarn.lock ]; then yarn test; else npm test; fi'
 - sh -c 'if [ -f pnpm-lock.yaml ]; then pnpm run lint 2>/dev/null || true; elif [ -f yarn.lock ]; then yarn run lint 2>/dev/null || true; else npm run lint --if-present; fi'

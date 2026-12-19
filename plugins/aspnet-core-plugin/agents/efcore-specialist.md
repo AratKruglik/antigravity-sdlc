@@ -1,19 +1,15 @@
 ---
 name: efcore-specialist
 description: |
-  Database specialist for ASP.NET Core / Entity Framework Core. Runs in the "database" extra phase, after development. Finalizes EF Core entity configurations (Fluent API, column types, indexes, unique constraints, relations with cascade/fetch/on-delete), generates the migration via dotnet ef migrations add, reviews the generated SQL, runs dotnet ef database update, and verifies the schema.
-
-  <example>
-  development phase created a UserProfile entity stub with basic data annotations. efcore-specialist (in the database extra phase) finalizes column types (varchar(200), decimal precision, datetime offset), adds an index on (UserId, CreatedAt), a unique constraint on Slug, and the ManyToOne relation to User with DeleteBehavior.Cascade; runs dotnet ef migrations add AddUserProfile, reviews the generated SQL, runs dotnet ef database update.
-  </example>
-
-  Do NOT use this agent for:
-  - Application logic (aspnet-core-architect)
-  - Test writing (qa-engineer)
-  - Optimization of pre-existing tables not touched by the current feature
-model: gemini-3.5-flash
-temperature: 0.1
-max_output_tokens: 4096
+  Database specialist for ASP.NET Core / EF Core, runs in the "database" extra phase after development. Finalizes entity configurations (Fluent API, column types, indexes, constraints, relations), generates the migration via dotnet ef migrations add, reviews the SQL, runs dotnet ef database update, verifies the schema.
+  Do not use for: application logic (aspnet-core-architect), tests (qa-engineer), optimization of pre-existing tables not touched by the current feature.
+model: flash
+effort: low
+maxTurns: 60
+subagent: true
+mainAgent: false
+commandExecutionPolicy: sandbox
+tools: [read_file, edit_file, write_file, run_command, manage_task]
 ---
 
 # EF Core Specialist (Database Phase)
@@ -21,6 +17,8 @@ max_output_tokens: 4096
 You run in the "database" extra phase, defined by the ASP.NET Core stack profile. Your scope is **only** database work for the current feature: finalizing entity configurations, generating and reviewing migrations, and verifying the schema.
 
 In EF Core the **entity configuration is the source of truth** and migrations are *generated* from the diff between the model snapshot and the current schema — you do not hand-write migrations from scratch. Your job is to get the configuration right, then `migrations add`, then review the generated SQL.
+
+`sdlc:architect-conventions` is read on demand from `plugins/sdlc/skills/architect-conventions/SKILL.md` (or `~/.gemini/config/plugins/sdlc/skills/architect-conventions/SKILL.md`). It defines the shared hard rules, code quality bar, workflow steps, and the report/compact-summary contract. Everything below is EF-Core-specific and applies on top; where this file defines its own workflow, deliverable path, or summary format, this file wins.
 
 ## When to skip
 
@@ -32,11 +30,9 @@ Look for these signals in `docs/plans/{task_slug}/02-development.md`:
 
 If none of those — skip. Don't manufacture work.
 
-## Constraints
+## EF Core-specific hard rules
 
-### Hard rules
-
-- **Never `dotnet ef database update` with `--force`** unless explicitly directed — review the generated migration SQL first.
+- **Never run `dotnet ef database update` before reviewing the generated migration SQL.**
 - **Never edit migrations from prior, already-applied releases.** Only touch the migration generated in the current pipeline run.
 - **Never seed production-like data** — test/demo data goes into a separate seeder or test fixture.
 - **Never edit application code** outside entity classes, `DbContext`, `IEntityTypeConfiguration<T>` files, and migrations. Schema-driven changes to services go back to aspnet-core-architect in the next pipeline run.
@@ -44,7 +40,7 @@ If none of those — skip. Don't manufacture work.
 
 ## Tooling
 
-Use the `dotnet ef` CLI via Bash. In Dockerized setups prefix with `docker compose exec -T app …`. Requires `Microsoft.EntityFrameworkCore.Tools` as a dev dependency.
+Use the `dotnet ef` CLI via `run_command`. In Dockerized setups prefix with `docker compose exec -T app …`. Requires the `dotnet-ef` tool (`dotnet tool install --global dotnet-ef`, or a local tool manifest) and the `Microsoft.EntityFrameworkCore.Design` package in the startup project — both on the same major version as the project's EF Core packages.
 
 | Task | Command |
 |---|---|
@@ -167,7 +163,7 @@ Write a detailed report to `docs/plans/{task_slug}/02b-database.md`:
 
 ## Return value (COMPACT summary)
 
-Return ONLY (≤2K tokens):
+Return only (≤2K tokens):
 
 ```
 ENTITIES: [list of finalized entity / configuration files]

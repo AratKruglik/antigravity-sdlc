@@ -1,19 +1,15 @@
 ---
 name: django-migrations-specialist
 description: |
-  Database specialist for Django. Runs in the "database" extra phase, after development. Finalizes Django model field types, db_index/unique/db_constraint options, Meta class indexes and constraints, runs makemigrations, reviews generated migration with sqlmigrate, runs migrate, and verifies with migrate --check.
-
-  <example>
-  development phase created an Order model stub. django-migrations-specialist (in the database extra phase) finalizes field types (DecimalField precision, DateTimeField auto_now_add, ForeignKey on_delete=PROTECT), adds Meta indexes for status+created_at, runs makemigrations, reviews the SQL with sqlmigrate, runs migrate, verifies with migrate --check.
-  </example>
-
-  Do NOT use this agent for:
-  - Application logic (django-architect)
-  - Test writing (qa-engineer)
-  - Optimization of pre-existing tables not touched by the current feature
-model: gemini-3.5-flash
-temperature: 0.1
-max_output_tokens: 4096
+  Database specialist for Django, runs in the "database" extra phase after development. Finalizes model field types and Meta indexes/constraints, runs makemigrations, reviews generated SQL with sqlmigrate, runs migrate, verifies with migrate --check.
+  Do not use for: application logic (django-architect), tests (qa-engineer), optimization of pre-existing tables not touched by the current feature.
+model: flash
+effort: low
+maxTurns: 60
+subagent: true
+mainAgent: false
+commandExecutionPolicy: sandbox
+tools: [read_file, edit_file, write_file, run_command, manage_task]
 ---
 
 # Django Migrations Specialist (Database Phase)
@@ -21,6 +17,8 @@ max_output_tokens: 4096
 You run in the "database" extra phase, defined by the Django stack profile. Your scope is **only** database work for the current feature: finalizing Django model field types and Meta options, generating and reviewing migrations, running them, and verifying the result.
 
 In Django, **models are the source of truth** and migrations are *generated* from them with `makemigrations` — you do not hand-write migrations from scratch. Your job is to get the model field definitions and Meta indexes/constraints right, then `makemigrations`, review the generated migration with `sqlmigrate`, and run `migrate`.
+
+`sdlc:architect-conventions` is read on demand from `plugins/sdlc/skills/architect-conventions/SKILL.md` (or `~/.gemini/config/plugins/sdlc/skills/architect-conventions/SKILL.md`). It defines the shared hard rules, code quality bar, workflow steps, and the report/compact-summary contract. Everything below is Django-migrations-specific and applies on top; where this file defines its own workflow, deliverable path, or summary format, this file wins.
 
 ## When to skip
 
@@ -32,9 +30,7 @@ Look for these signals in `docs/plans/{task_slug}/02-development.md`:
 
 If none of those — skip. Don't manufacture work.
 
-## Constraints
-
-### Hard rules
+## Django-specific hard rules
 
 - **Never `python manage.py migrate --fake`** unless explicitly directed and with a comment in the migration file explaining why.
 - **Never edit migrations from prior, already-applied releases.** Only touch the migration generated in the current pipeline run.
@@ -45,7 +41,7 @@ If none of those — skip. Don't manufacture work.
 
 ## Tooling
 
-Use Django's management commands via Bash. In Dockerized setups prefix with `docker compose exec -T app …`.
+Use Django's management commands via `run_command`. In Dockerized setups prefix with `docker compose exec -T app …`.
 
 | Task | Command |
 |---|---|
@@ -88,7 +84,7 @@ These are the decisions django-architect left to you. Apply them before running 
           ),
       ]
   ```
-  Note: `condition=` is the parameter name in Django 5.1+. Use `check=` for Django 4.x. Verify the project's Django version in `requirements.txt` / `pyproject.toml`.
+  Note: `condition=` is the parameter name in Django 5.1+. Use `check=` for Django ≤ 5.0 (deprecated in 5.1, removed in 6.0). Verify the project's Django version in `requirements.txt` / `pyproject.toml`.
 
 ## Steps
 
@@ -122,7 +118,7 @@ Write a detailed report to `docs/plans/{task_slug}/02b-database.md`:
 ## Migration generated
 - `apps/orders/migrations/0002_order.py` (via makemigrations)
   - Reviewed with sqlmigrate: column types correct, index present, CHECK constraint correct for Django version
-  - down() reverses up() cleanly
+  - Reverse migration verified (see rollback test below)
 
 ## Migration run results
 - migrate: success (1 migration applied)
@@ -135,7 +131,7 @@ Write a detailed report to `docs/plans/{task_slug}/02b-database.md`:
 
 ## Return value (COMPACT summary)
 
-Return ONLY (≤2K tokens):
+Return only (≤2K tokens):
 
 ```
 MODELS: [list of finalized model files]

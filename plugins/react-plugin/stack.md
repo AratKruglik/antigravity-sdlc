@@ -24,7 +24,7 @@ If `vue-plugin` AND `react-plugin` both match (gradual migration project) — bo
 
 - business_analysis: business-analyst        # core agent
 - development: react-architect               # ⚡ React-specific
-- qa: qa-engineer                            # core agent
+- qa: qa-engineer                            # core agent; on full-stack runs (multiple active profiles) the orchestrator fans QA out per aspect, so this profile's QA pass covers only the frontend aspect with the React qa injection below
 - security: security-analyst                 # core agent
 - documentation: document-writer             # core agent
 
@@ -37,6 +37,7 @@ If `vue-plugin` AND `react-plugin` both match (gradual migration project) — bo
 - react-plugin:react-testing
 - js-foundation:typescript-patterns
 - js-foundation:npm-patterns
+- frontend-design:frontend-design  # optional external; skipped automatically when absent
 
 ## Extra phases
 
@@ -46,7 +47,7 @@ If `vue-plugin` AND `react-plugin` both match (gradual migration project) — bo
 
 For development phase, inject:
   "React SPA. Detect bundler from devDependencies + config files: Vite (vite.config.{ts,js}), Webpack (webpack.config.js), Parcel (no config or package.json scripts), CRA (react-scripts in deps — legacy, mostly unmaintained as of 2024).
-   Detect routing library: react-router-dom → React Router v6/v7 (most common); @tanstack/react-router → TanStack Router (typed, modern).
+   Detect routing library: react-router (v7+; the only package from v8) or react-router-dom (v6) → React Router (most common) — read the installed major from package.json and import from the package the project already uses; @tanstack/react-router → TanStack Router (typed, modern).
    Detect state management: Zustand (zustand), Jotai (jotai), Redux Toolkit (@reduxjs/toolkit), TanStack Query (@tanstack/react-query) for server state, Context API patterns. Match what's installed; never introduce a new state lib without BA approval.
    Detect form library: react-hook-form (most common), Formik (legacy but stable), TanStack Form (newer). Pair with zod or yup resolver for validation.
    File naming: PascalCase.tsx for components; useFooBar.ts for custom hooks; kebab-case.ts for non-component utilities. Mirror existing patterns.
@@ -67,8 +68,8 @@ For qa phase, inject:
 
 For security phase, inject:
   "React-specific security checks:
-   - XSS via dangerouslySetInnerHTML: any usage MUST be paired with sanitization (DOMPurify). Flag every occurrence.
-   - Auth tokens: store in memory (React state, useRef) or httpOnly cookies — NEVER localStorage / sessionStorage (XSS-readable).
+   - XSS via dangerouslySetInnerHTML: any usage must be paired with sanitization (DOMPurify). Flag every occurrence.
+   - Auth tokens: store in memory (React state, useRef) or httpOnly cookies — never localStorage / sessionStorage (XSS-readable).
    - Env vars at build time: Vite exposes import.meta.env.VITE_*; CRA exposes process.env.REACT_APP_*. Treat as PUBLIC (bundled into JS shipped to browser). Never put secrets there.
    - Third-party scripts: prefer self-hosted; if external, verify SRI hash; CSP <script-src> allowlist.
    - Open redirects: validate any URL from query params before navigating (router.push(userInput) is dangerous).
@@ -81,7 +82,7 @@ For security phase, inject:
 
 ## Post-pipeline checks
 
-The plugin auto-detects the package manager from the lockfile (`pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn, otherwise npm) and runs the equivalent commands. Override per-project via `.agents/sdlc.local.yaml` `post_pipeline_checks` for monorepo runners (Nx, Turborepo, Lerna).
+The plugin auto-detects the package manager from the lockfile (`pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn, otherwise npm) and runs the equivalent commands. Override per-project via `.claude/sdlc.local.yaml` `post_pipeline_checks` for monorepo runners (Nx, Turborepo, Lerna).
 
 - sh -c 'if [ -f pnpm-lock.yaml ]; then pnpm test; elif [ -f yarn.lock ]; then yarn test; else npm test; fi'
 - sh -c 'if [ -f pnpm-lock.yaml ]; then pnpm run lint 2>/dev/null || true; elif [ -f yarn.lock ]; then yarn run lint 2>/dev/null || true; else npm run lint --if-present; fi'

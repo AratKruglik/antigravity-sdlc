@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/ROLIQUE/antigravity-plugins/schemas/stack.schema.json",
+  "$id": "https://github.com/ROLIQUE/claude-plugins/schemas/stack.schema.json",
   "title": "Stack Profile Frontmatter",
   "description": "Schema for the YAML frontmatter of plugins/<name>/stack.md files. The frontmatter is extracted from between the first --- markers and validated as a JSON object.",
   "type": "object",
@@ -65,7 +65,7 @@
           "properties": {
             "file_exists": {
               "type": "string",
-              "description": "Path (relative to project root) that must exist."
+              "description": "Path (relative to project root) that must exist. A glob starting with **/ matches a file by name up to 4 levels deep; any other glob (*.xcodeproj) matches a file or directory in the root only."
             }
           },
           "required": ["file_exists"],

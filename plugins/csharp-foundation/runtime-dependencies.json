@@ -1,4 +1,7 @@
 {
-  "_comment": "Runtime plugin dependencies for csharp-foundation. Currently empty — csharp-foundation does not require external superpowers skills directly. The core sdlc plugin's runtime-dependencies.json declares cross-cutting dependencies (e.g., superpowers).",
-  "dependencies": []
+  "_comment": "Runtime plugin dependencies for csharp-foundation. Currently empty \u2014 csharp-foundation does not require external superpowers skills directly. The core sdlc plugin's runtime-dependencies.json declares cross-cutting dependencies (e.g., superpowers).",
+  "dependencies": [],
+  "internal_dependencies": [
+    "sdlc"
+  ]
 }

@@ -10,10 +10,11 @@ description: |
   - Use transactions for atomic operations.
   - Define Meta indexes and constraints (for django-migrations-specialist to finalize).
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Creating actual migrations (makemigrations) — that is django-migrations-specialist.
   - Web view / API patterns — see django-plugin:django-conventions.
   - Python idioms — see python-foundation:python-conventions.
+paths: ["**/*.py", "**/migrations/**"]
 ---
 
 # Django ORM Patterns
@@ -26,7 +27,7 @@ This skill covers Django ORM model definitions, query patterns, and database-lev
 
 ## 1. Detection
 
-Check the Django version in `requirements.txt` or `pyproject.toml` before writing constraint code — `Meta.constraints` using `CheckConstraint` uses `condition=` in Django 5.1+ and `check=` in Django 4.x. When uncertain, check the installed version with `python manage.py --version` or read the pinned version from the dependency file.
+Check the Django version in `requirements.txt` or `pyproject.toml` before writing constraint code — `Meta.constraints` using `CheckConstraint` uses `condition=` in Django 5.1+ and `check=` in Django ≤ 5.0 (`check=` is deprecated in 5.1 and removed in 6.0). When uncertain, check the installed version with `python manage.py --version` or read the pinned version from the dependency file.
 
 ## 2. Model definition patterns
 
@@ -47,6 +48,7 @@ class Order(models.Model):
         CANCELLED = 'cancelled', 'Cancelled'
 
     user = models.ForeignKey(User, on_delete=models.PROTECT, related_name='orders')
+    reference = models.CharField(max_length=64)
     product = models.CharField(max_length=255)
     qty = models.PositiveIntegerField()
     unit_price = models.DecimalField(max_digits=10, decimal_places=2)
@@ -62,7 +64,7 @@ class Order(models.Model):
         ]
         constraints = [
             models.UniqueConstraint(fields=['user', 'reference'], name='unique_user_reference'),
-            # Django 5.1+: condition=; Django 4.x: check=
+            # Django 5.1+: condition=; Django ≤ 5.0: check=
             models.CheckConstraint(condition=models.Q(qty__gt=0), name='orders_order_qty_positive'),
         ]
 
@@ -175,7 +177,7 @@ from django.db.models import Q
 # OR
 Order.objects.filter(Q(status='pending') | Q(status='processing'))
 
-# NOT
+# not
 Order.objects.filter(~Q(status='cancelled'))
 
 # AND + OR combined
@@ -247,7 +249,7 @@ class Meta:
             fields=['user', 'reference'],
             name='unique_order_reference_per_user',
         ),
-        # Django 5.1+: condition=  |  Django 4.x: check=
+        # Django 5.1+: condition=  |  Django ≤ 5.0: check=
         models.CheckConstraint(
             condition=models.Q(qty__gt=0),
             name='orders_order_qty_must_be_positive',

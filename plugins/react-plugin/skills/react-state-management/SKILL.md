@@ -10,11 +10,12 @@ description: |
   - Set up TanStack Query for server state with caching, pagination, mutations.
   - Avoid common mistakes (overusing Redux, prop drilling, forgetting query invalidation).
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General hook conventions (see react-conventions).
   - Form state specifically (see react-forms).
   - Routing state (see react-routing).
   - Testing stores/queries (see react-testing).
+paths: ["src/**/*.tsx", "src/**/*.ts"]
 ---
 
 # React State Management Patterns
@@ -142,7 +143,7 @@ export const useUserStore = create(
 );
 ```
 
-NEVER persist auth tokens to localStorage / sessionStorage — XSS risk.
+Never persist auth tokens to localStorage / sessionStorage — XSS risk.
 
 ## Jotai
 
@@ -337,7 +338,7 @@ Simpler API than TanStack Query, slightly less feature-rich. Match the project.
 For state that should be shareable / bookmarkable / browser-back-compatible:
 
 ```tsx
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 
 function FilteredList() {
   const [params, setParams] = useSearchParams();

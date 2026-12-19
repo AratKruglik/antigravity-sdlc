@@ -10,11 +10,12 @@ description: |
   - Persist Zustand store across app restarts.
   - Avoid storing secrets in plaintext storage.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General project conventions (see rn-conventions).
   - Platform-specific code (see rn-platform-specific).
   - Navigation (see rn-navigation).
   - Testing state/storage (see rn-testing).
+paths: ["**/*.tsx", "**/*.ts"]
 ---
 
 # State Management and Storage in RN
@@ -36,7 +37,7 @@ Same decision tree as web — see `react-plugin:react-state-management` skill fo
 
 ### Context in RN
 
-Context survives Fast Refresh ONLY if values are not held in module-level closure. Store provider state in `useState` / `useReducer` inside the provider component, not in a top-level `let`.
+Context survives Fast Refresh only if values are not held in module-level closure. Store provider state in `useState` / `useReducer` inside the provider component, not in a top-level `let`.
 
 ```tsx
 // ✅ Survives Fast Refresh
@@ -110,7 +111,7 @@ The RN-specific decision. Each has a place.
 
 ### AsyncStorage (`@react-native-async-storage/async-storage`)
 
-Async key-value, plaintext on disk. Most common, but **NOT secure**.
+Async key-value, plaintext on disk. Most common, but **not secure**.
 
 ```ts
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -127,7 +128,7 @@ await AsyncStorage.multiSet([['@a', '1'], ['@b', '2']]);
 - Onboarding flags ("user has seen welcome").
 - Cached non-sensitive responses.
 
-**NEVER**:
+**Never**:
 - Auth tokens.
 - PII / health / financial data.
 - Anything regulated (GDPR-sensitive).
@@ -137,12 +138,12 @@ await AsyncStorage.multiSet([['@a', '1'], ['@b', '2']]);
 Synchronous, fast (~30x faster than AsyncStorage), encrypted optional. Modern preferred for non-secrets.
 
 ```ts
-import { MMKV } from 'react-native-mmkv';
+import { createMMKV } from 'react-native-mmkv';
 
-const storage = new MMKV();
+const storage = createMMKV();
 storage.set('theme', 'dark');                   // sync, no await needed
 const theme = storage.getString('theme');        // 'dark' or undefined
-storage.delete('theme');
+storage.remove('theme');
 storage.contains('theme');                       // boolean
 storage.getAllKeys();                            // string[]
 ```
@@ -150,18 +151,20 @@ storage.getAllKeys();                            // string[]
 Optional encryption:
 
 ```ts
-const storage = new MMKV({
+const storage = createMMKV({
   id: 'user-storage',
   encryptionKey: 'a-secret-key-from-secure-store',
 });
 ```
+
+react-native-mmkv v2–3 use `new MMKV()` / `storage.delete()` — read the installed major from `package.json`.
 
 **Use for**:
 - User preferences (faster than AsyncStorage).
 - Frequently-read state (synchronous).
 - Encrypted-at-rest data (when paired with key from SecureStore).
 
-**Caveat**: requires JSI / native build — works in dev-client, EAS Build, bare. NOT in Expo Go (managed without dev client).
+**Caveat**: requires JSI / native build — works in dev-client, EAS Build, bare. not in Expo Go (managed without dev client).
 
 ### SecureStore (`expo-secure-store`)
 
@@ -262,8 +265,7 @@ export default function RootLayout() {
 Zustand `persist` middleware exposes `hasHydrated`:
 
 ```tsx
-const { isHydrated } = useUserStore.persist;
-if (!isHydrated()) return <SplashScreen />;
+if (!useUserStore.persist.hasHydrated()) return <SplashScreen />;
 ```
 
 Or subscribe via `useStore` selector:

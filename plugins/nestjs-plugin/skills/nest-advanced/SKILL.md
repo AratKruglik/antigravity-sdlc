@@ -8,10 +8,11 @@ description: |
   - Build a WebSocket gateway with auth and room management.
   - Set up a microservice transport (TCP/RabbitMQ/NATS/Redis/Kafka) and message handlers.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - REST controllers (see nest-conventions + decorator-patterns).
   - ORM (see nest-data-layer).
   - Auth strategies (see security-analyst phase guidance).
+paths: ["src/**/*.ts"]
 ---
 
 # NestJS Advanced Surfaces
@@ -32,7 +33,7 @@ import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
       driver: ApolloDriver,
       autoSchemaFile: 'schema.gql',         // or `true` for in-memory
       sortSchema: true,
-      playground: process.env.NODE_ENV !== 'production',
+      graphiql: process.env.NODE_ENV !== 'production',   // @nestjs/graphql ≥14 (Nest 12); on ≤13 the option is `playground`
       context: ({ req }) => ({ req }),
     }),
   ],
@@ -194,7 +195,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
 ### Auth on connection
 
-WebSocket auth is NOT covered by HTTP guards by default. Pattern:
+WebSocket auth is not covered by HTTP guards by default. Pattern:
 
 1. Client sends token in `handshake.auth.token` (Socket.io) or `Sec-WebSocket-Protocol` (raw WS).
 2. Gateway's `handleConnection(client)` validates synchronously; on failure, `client.disconnect(true)`.

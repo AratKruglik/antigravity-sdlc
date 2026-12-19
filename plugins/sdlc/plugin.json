@@ -1,17 +1,18 @@
 {
   "name": "sdlc",
-  "version": "1.0.0",
-  "description": "Universal SDLC orchestrator with stack provider auto-discovery. Owns the pipeline; framework plugins register themselves via stack.md profiles. Includes 5 cost-tiered default agents (BA Gemini 3 Pro, Dev Gemini 3.5 Flash, QA Gemini 3.5 Flash with iteration cap, Sec Gemini 3 Pro, Docs Gemini 3 Flash). Slash command: /sdlc:start \"<feature>\".",
+  "displayName": "Antigravity SDLC",
+  "version": "3.0.0",
+  "description": "Universal SDLC orchestrator with stack provider auto-discovery. Owns the pipeline; framework plugins register themselves via stack.md profiles. Git-flow aware: detects the project's branching model and branch-naming convention, classifies the task type, proposes a branch, and targets the PR at the right base. Includes 5 cost-tiered pipeline agents (BA pro, Dev flash, QA flash with iteration cap, Sec pro, Docs flash_lite). Slash commands: /sdlc:start \"<feature>\", /sdlc:plan (spec and plan, no code), /sdlc:audit (security review only), /sdlc:discover \"<idea>\" (desk research on a new service).",
+  "logo": "assets/logo.svg",
   "author": {
     "name": "Oleksii Kruhlyk",
     "url": "https://github.com/AratKruglik"
   },
-  "license": "MIT",
   "homepage": "https://github.com/AratKruglik/antigravity-sdlc",
-  "keywords": [
-    "sdlc",
-    "orchestrator",
-    "pipeline",
-    "ai-assisted-engineering"
+  "repository": "https://github.com/AratKruglik/antigravity-sdlc",
+  "suggestedPrompts": [
+    "/sdlc:doctor",
+    "/sdlc:list-stacks",
+    "/sdlc:start \"Add health check endpoint\""
   ]
 }

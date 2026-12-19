@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.0.1] - 2026-12-19
+
+### Fixed
+- **Live Antigravity model lineup alignment:** aligned `precision` routing (`enforce-agent-model.sh`, `pipeline-orchestrator/SKILL.md`), `references/pricing.json`, `MODEL-ROUTING.md`, `HARNESS-DIFF.md`, `README.md`, and `assets/banner.svg` with Google Antigravity's live model catalog (`Gemini Neon` flagship + `Gemini Helium` latest fast subagent model + `flash_lite`, plus `Gemini Carbon`, `Gemini Hydrogen`, `Gemini Argon`, and partner `Claude Opus 5.5` / `Sonnet 5.5`).
+- **README header badges:** removed duplicate static `version` badge in favor of the dynamic GitHub `release` badge.
+
 ## [2.0.0] - 2026-12-19
 
 Complete native port of `claude-sdlc` v3.0.0 to **Google Antigravity** (App, IDE, Extensions & `agy` CLI).

@@ -1,7 +1,7 @@
 {
   "name": "sdlc",
   "displayName": "Antigravity SDLC",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Universal SDLC orchestrator with stack provider auto-discovery. Owns the pipeline; framework plugins register themselves via stack.md profiles. Git-flow aware: detects the project's branching model and branch-naming convention, classifies the task type, proposes a branch, and targets the PR at the right base. Includes 5 cost-tiered pipeline agents (BA pro, Dev flash, QA flash with iteration cap, Sec pro, Docs flash_lite). Slash commands: /sdlc:start \"<feature>\", /sdlc:plan (spec and plan, no code), /sdlc:audit (security review only), /sdlc:discover \"<idea>\" (desk research on a new service).",
   "logo": "assets/logo.svg",
   "author": {

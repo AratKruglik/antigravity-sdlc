@@ -1,12 +1,12 @@
 # Claude Code vs. Google Antigravity — Harness Differences & Port Architecture
 
-This document records every technical difference between the **Claude Code** harness (`AratKruglik/claude-sdlc` v3.0.0) and the **Google Antigravity** harness (`antigravity-sdlc` v3.0.0), and explains how each capability was ported idiomatically to Antigravity without losing orchestration rigor, safety guarantees, or token/quota efficiency.
+This document records every technical difference between the **Claude Code** harness (`AratKruglik/claude-sdlc` v3.0.0) and the **Google Antigravity** harness (`antigravity-sdlc` v2.0.0), and explains how each capability was ported idiomatically to Antigravity without losing orchestration rigor, safety guarantees, or token/quota efficiency.
 
 ---
 
 ## 1. Executive Summary Matrix
 
-| Capability | Claude Code (`claude-sdlc` v3.0.0) | Google Antigravity (`antigravity-sdlc` v3.0.0) | Impact / Design Decision |
+| Capability | Claude Code (`claude-sdlc` v3.0.0) | Google Antigravity (`antigravity-sdlc` v2.0.0) | Impact / Design Decision |
 |---|---|---|---|
 | **Plugin manifest** | `.claude-plugin/plugin.json` (allows `dependencies`, `userConfig`, `hooks`, `keywords`, `experimental`) | Root `plugin.json` (strict schema: `name`, `displayName`, `version`, `description`, `logo`, `suggestedPrompts`, `author`, `homepage`, `repository`, `disabled`; unknown fields silently dropped) | Moved all 35 manifests to root `plugin.json` with SVG logos (`assets/logo.svg`). Stored intra-repo dependency graph in root `catalog.json` + `runtime-dependencies.json` (`internal_dependencies`). Verified with `agy plugin validate --strict`. |
 | **Plugin discovery & install** | `/plugin marketplace add` → `~/.claude/plugins/cache/` | 1) `~/.gemini/config/plugins/<name>/` (`agy plugin install <dir>`)<br>2) Declarative `~/.gemini/config/plugins.json` & `.agents/plugins.json` (`entries[].path`, `include_only`, `exclude`)<br>3) Workspace `.agents/plugins/` | Built `scripts/install.sh` with `--auto` (auto-detects project stack & resolves foundation dependencies), explicit plugin selection, `--all`, and 4 modes (`agy`, `copy`, `link`, `workspace`). Upgraded `detect-stack.sh` to discover across all 3 Antigravity roots + `plugins.json`. |

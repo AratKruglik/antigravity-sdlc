@@ -1,6 +1,6 @@
 {
   "name": "antigravity-sdlc",
-  "version": "3.0.0",
+  "version": "2.0.0",
   "description": "Multi-stack AI-assisted SDLC pipelines for Google Antigravity. Stack Provider Pattern: core owns the pipeline, framework plugins register themselves via stack.md profiles.",
   "repository": "https://github.com/AratKruglik/antigravity-sdlc",
   "owner": {
@@ -492,7 +492,7 @@
       "name": "sdlc",
       "displayName": "Antigravity SDLC",
       "type": "core",
-      "version": "3.0.0",
+      "version": "2.0.0",
       "path": "./plugins/sdlc",
       "dependencies": [],
       "stack": "vanilla",

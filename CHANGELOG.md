@@ -1,6 +1,6 @@
 # Changelog
 
-## [3.0.0-antigravity] - 2026-12-19
+## [2.0.0] - 2026-12-19
 
 Complete native port of `claude-sdlc` v3.0.0 to **Google Antigravity** (App, IDE, Extensions & `agy` CLI).
 

@@ -10,8 +10,9 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/AratKruglik/antigravity-sdlc/releases/latest"><img src="https://img.shields.io/github/v/release/AratKruglik/antigravity-sdlc?label=release&color=4A8BF5" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/Google%20Antigravity-native%20plugins-4A8BF5" alt="Google Antigravity native plugins">
-  <img src="https://img.shields.io/badge/version-3.0.0-4A8BF5" alt="Version 3.0.0">
+  <img src="https://img.shields.io/badge/version-2.0.0-4A8BF5" alt="Version 2.0.0">
   <img src="https://img.shields.io/badge/stacks-25-9B7BF0" alt="25 stack plugins">
   <img src="https://img.shields.io/badge/agents-37-2BB3A6" alt="37 agents">
   <img src="https://img.shields.io/badge/models-Pro%20%C2%B7%20Flash%20%C2%B7%20Flash--Lite-9B7BF0" alt="Pro, Flash and Flash-Lite">
@@ -32,9 +33,9 @@
 
 Multi-stack AI-assisted SDLC pipelines for **Google Antigravity** (App, CLI `agy`, IDE & Extensions), ported from [`claude-sdlc` v3.0.0](https://github.com/AratKruglik/claude-sdlc) and re-engineered natively for Antigravity's plugin loader, protojson lifecycle hooks, reactive subagent runtime, progressive skill disclosure, and Gemini 4 model tiering.
 
-**v3.0.0** — **35 native Antigravity plugins** (all validated with `agy plugin validate --strict`): 1 core orchestrator (`sdlc`) + 9 shared foundation libraries + 25 stack providers covering JS/TS, PHP/Laravel/Symfony, Laravel for Rust/Go, JVM/.NET, Python, Dart/Flutter, and Swift/Apple.
+**v2.0.0** *(ported from `claude-sdlc` v3.0.0)* — **35 native Antigravity plugins** (all validated with `agy plugin validate --strict`): 1 core orchestrator (`sdlc`) + 9 shared foundation libraries + 25 stack providers covering JS/TS, PHP/Laravel/Symfony, Laravel for Rust/Go, JVM/.NET, Python, Dart/Flutter, and Swift/Apple.
 
-**Safe to leave running (v3.0.0):** irreversible commands (`.env` reads, `git reset --hard`, `git push --force`, `gh pr merge`) are denied deterministically via Antigravity `PreToolUse` (`safety-guard.sh`) + `.agents/settings.json` on top of Antigravity's native Terminal Sandbox; QA writes failing acceptance tests from the spec before the architect writes production code; a `Stop` hook will not let a run end before its post-pipeline checks write `05-post-checks.md`; and a human always merges the PR.
+**Safe to leave running (new in 2.0.0):** irreversible commands (`.env` reads, `git reset --hard`, `git push --force`, `gh pr merge`) are denied deterministically via Antigravity `PreToolUse` (`safety-guard.sh`) + `.agents/settings.json` on top of Antigravity's native Terminal Sandbox; QA writes failing acceptance tests from the spec before the architect writes production code; a `Stop` hook will not let a run end before its post-pipeline checks write `05-post-checks.md`; and a human always merges the PR.
 
 **Quota & limit efficient:** two-tier development phase (`pro` plans, `flash` implements), two-layer model enforcement (`invoke_subagent` + `PreToolUse` `overwrite`), optional **Precision Thinking-Effort Routing** (`Gemini Neon (XHigh)` / `Gemini Neon (High)` / `Gemini Hydrogen (Medium)` / `Gemini Helium (Low)`), progressive disclosure under Antigravity's 24 KB skill cap, `PreInvocation` fast-path run planning, skip-rules, and measured `transcript.jsonl` (`PLANNER_RESPONSE`) telemetry. See [MODEL-ROUTING.md](MODEL-ROUTING.md) and [HARNESS-DIFF.md](HARNESS-DIFF.md).
 

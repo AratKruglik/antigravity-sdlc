@@ -12,7 +12,6 @@
 <p align="center">
   <a href="https://github.com/AratKruglik/antigravity-sdlc/releases/latest"><img src="https://img.shields.io/github/v/release/AratKruglik/antigravity-sdlc?label=release&color=4A8BF5" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/Google%20Antigravity-native%20plugins-4A8BF5" alt="Google Antigravity native plugins">
-  <img src="https://img.shields.io/badge/version-2.0.0-4A8BF5" alt="Version 2.0.0">
   <img src="https://img.shields.io/badge/stacks-25-9B7BF0" alt="25 stack plugins">
   <img src="https://img.shields.io/badge/agents-37-2BB3A6" alt="37 agents">
   <img src="https://img.shields.io/badge/models-Pro%20%C2%B7%20Flash%20%C2%B7%20Flash--Lite-9B7BF0" alt="Pro, Flash and Flash-Lite">

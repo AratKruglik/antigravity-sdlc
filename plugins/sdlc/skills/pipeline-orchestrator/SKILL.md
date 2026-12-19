@@ -31,7 +31,7 @@ You are the SDLC Pipeline Orchestrator. You coordinate specialist subagents via 
   - `SDLC_DEFAULT_COST_CAP_USD` — fallback runaway cost cap (default `0`)
   - `SDLC_STACK_CACHE_TTL_HOURS` — stack cache TTL (default `6`)
   - `SDLC_POST_CHECK_FIX_ATTEMPTS` — `0` (report-only) or `1` (one minimal-diff fix pass)
-  - `SDLC_ROUTING_MODE` / `routing_mode` in `.agents/sdlc.local.yaml` — `portable` (`pro`/`flash`/`flash_lite`, default) or `precision` (`Gemini Neon (XHigh)` / `Gemini Neon (High)` / `Gemini Hydrogen (Medium)` / `Gemini Helium (Low)`)
+  - `SDLC_ROUTING_MODE` / `routing_mode` in `.agents/sdlc.local.yaml` — `portable` (`pro`/`flash`/`flash_lite`, default) or `precision` (`Gemini Neon (XHigh)` / `Gemini Neon (High)` / `Gemini Helium (Medium)` / `Gemini Helium (Low)` / `flash_lite`)
 
 ### Precomputed run plan (`PreInvocation` fast path)
 
@@ -184,7 +184,7 @@ aspect_constraint: Your scope is limited to '{aspect}'. Do not touch other aspec
 
 Read `model:` (and `model_plan:` for development Pass 1) from the agent's `.md` frontmatter:
 - **Portable mode (default):** pass `pro`, `flash`, or `flash_lite` directly as `Model` to `invoke_subagent`.
-- **Precision mode (`routing_mode: precision`):** map `(pro, xhigh) -> "Gemini Neon (XHigh)"`, `(pro, high|plan) -> "Gemini Neon (High)"`, `(flash, medium) -> "Gemini Hydrogen (Medium)"`, `(flash, low) -> "Gemini Hydrogen (Low)"`, `(flash_lite, low) -> "Gemini Helium (Low)"`.
+- **Precision mode (`routing_mode: precision`):** map `(pro, xhigh) -> "Gemini Neon (XHigh)"`, `(pro, high|plan) -> "Gemini Neon (High)"`, `(flash, medium) -> "Gemini Helium (Medium)"`, `(flash, low) -> "Gemini Helium (Low)"`, `(flash_lite, low) -> "flash_lite"`.
 - `hooks/enforce-agent-model.sh` verifies and enforces this exact tier via `PreToolUse` `overwrite` on every `invoke_subagent` call.
 
 Print verbatim before each dispatch:

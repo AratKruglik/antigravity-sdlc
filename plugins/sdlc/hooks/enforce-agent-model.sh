@@ -55,17 +55,19 @@ normalize_portable_tier() {
     esac
 }
 
-# Optional precision routing mode (Antigravity Pro/Ultra/Team/Enterprise):
-# maps (portable_tier, effort) -> Antigravity thinking-effort model selector.
+# Optional precision routing mode (Antigravity paid Pro/Ultra/Team/Enterprise):
+# maps (portable_tier, effort) -> current Antigravity model + thinking-effort selector
+# (verified against https://antigravity.google/docs/models.md: Neon flagship, Helium fast subagent model).
 map_precision_model() {
     local tier="$1" effort="$2"
     case "${tier}:${effort}" in
         pro:xhigh)         echo "Gemini Neon (XHigh)" ;;
         pro:high|pro:*)    echo "Gemini Neon (High)" ;;
-        flash:high)        echo "Gemini Hydrogen (High)" ;;
-        flash:low)         echo "Gemini Hydrogen (Low)" ;;
-        flash:*)           echo "Gemini Hydrogen (Medium)" ;;
-        flash_lite:*)      echo "Gemini Helium (Low)" ;;
+        flash:xhigh)       echo "Gemini Helium (XHigh)" ;;
+        flash:high)        echo "Gemini Helium (High)" ;;
+        flash:low)         echo "Gemini Helium (Low)" ;;
+        flash:*)           echo "Gemini Helium (Medium)" ;;
+        flash_lite:*)      echo "flash_lite" ;;
         inherit:*)         echo "inherit" ;;
         *)                 echo "$tier" ;;
     esac

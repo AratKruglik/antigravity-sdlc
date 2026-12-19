@@ -79,7 +79,7 @@ out=$(jq -cn --arg cwd "$REPO" '{
 assert_eq "implement pass already flash" "allow" "$(jq -r '.decision' <<<"$out")"
 assert_eq "implement pass no overwrite" "null" "$(jq -r '.overwrite // "null"' <<<"$out")"
 
-# 1c. Precision mode -> security-analyst -> Gemini Neon (XHigh)
+# 1c. Precision mode -> current live lineup: Neon (XHigh/High) + Helium (Medium/Low) + flash_lite
 out=$(jq -cn --arg cwd "$REPO" '{
   hookEventName: "PreToolUse", cwd: $cwd, conversationId: "parent-1",
   toolCall: { id: "t3", name: "invoke_subagent", args: {
@@ -88,6 +88,33 @@ out=$(jq -cn --arg cwd "$REPO" '{
   }}
 }' | SDLC_ROUTING_MODE=precision bash "${HOOK_DIR}/enforce-agent-model.sh")
 assert_eq "precision mode security->Gemini Neon (XHigh)" "Gemini Neon (XHigh)" "$(jq -r '.overwrite.Model' <<<"$out")"
+
+out=$(jq -cn --arg cwd "$REPO" '{
+  hookEventName: "PreToolUse", cwd: $cwd, conversationId: "parent-1",
+  toolCall: { id: "t3b", name: "invoke_subagent", args: {
+    TypeName: "developer", Role: "Phase 2/4: development [pass:plan]", Model: "flash",
+    Prompt: "dispatch_label: Phase 2/4: development [pass:plan]\ndispatch_agent: developer"
+  }}
+}' | SDLC_ROUTING_MODE=precision bash "${HOOK_DIR}/enforce-agent-model.sh")
+assert_eq "precision mode dev plan->Gemini Neon (High)" "Gemini Neon (High)" "$(jq -r '.overwrite.Model' <<<"$out")"
+
+out=$(jq -cn --arg cwd "$REPO" '{
+  hookEventName: "PreToolUse", cwd: $cwd, conversationId: "parent-1",
+  toolCall: { id: "t3c", name: "invoke_subagent", args: {
+    TypeName: "developer", Role: "Phase 2/4: development [pass:implement]", Model: "pro",
+    Prompt: "dispatch_label: Phase 2/4: development [pass:implement]\ndispatch_agent: developer"
+  }}
+}' | SDLC_ROUTING_MODE=precision bash "${HOOK_DIR}/enforce-agent-model.sh")
+assert_eq "precision mode dev implement->Gemini Helium (Medium)" "Gemini Helium (Medium)" "$(jq -r '.overwrite.Model' <<<"$out")"
+
+out=$(jq -cn --arg cwd "$REPO" '{
+  hookEventName: "PreToolUse", cwd: $cwd, conversationId: "parent-1",
+  toolCall: { id: "t3d", name: "invoke_subagent", args: {
+    TypeName: "document-writer", Role: "Phase 4/4: documentation", Model: "pro",
+    Prompt: "dispatch_label: Phase 4/4: documentation\ndispatch_agent: document-writer"
+  }}
+}' | SDLC_ROUTING_MODE=precision bash "${HOOK_DIR}/enforce-agent-model.sh")
+assert_eq "precision mode docs->flash_lite" "flash_lite" "$(jq -r '.overwrite.Model' <<<"$out")"
 
 # 1d. Off-roster local agent denied
 out=$(jq -cn --arg cwd "$REPO" '{

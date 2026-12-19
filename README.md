@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/Google%20Antigravity-native%20plugins-4A8BF5" alt="Google Antigravity native plugins">
   <img src="https://img.shields.io/badge/stacks-25-9B7BF0" alt="25 stack plugins">
   <img src="https://img.shields.io/badge/agents-37-2BB3A6" alt="37 agents">
-  <img src="https://img.shields.io/badge/models-Pro%20%C2%B7%20Flash%20%C2%B7%20Flash--Lite-9B7BF0" alt="Pro, Flash and Flash-Lite">
+  <img src="https://img.shields.io/badge/models-Neon%20%C2%B7%20Helium%20%C2%B7%20Flash--Lite-9B7BF0" alt="Gemini Neon, Gemini Helium, and Flash-Lite">
   <a href="#safety-setup-for-unattended-runs"><img src="https://img.shields.io/badge/safety-deny%20rules%20%C2%B7%20sandbox%20%C2%B7%20tests%20first-E5534B" alt="Deny rules, sandbox, tests first, enforced checks"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3DBE6B" alt="MIT license"></a>
 </p>
@@ -36,7 +36,7 @@ Multi-stack AI-assisted SDLC pipelines for **Google Antigravity** (App, CLI `agy
 
 **Safe to leave running (new in 2.0.0):** irreversible commands (`.env` reads, `git reset --hard`, `git push --force`, `gh pr merge`) are denied deterministically via Antigravity `PreToolUse` (`safety-guard.sh`) + `.agents/settings.json` on top of Antigravity's native Terminal Sandbox; QA writes failing acceptance tests from the spec before the architect writes production code; a `Stop` hook will not let a run end before its post-pipeline checks write `05-post-checks.md`; and a human always merges the PR.
 
-**Quota & limit efficient:** two-tier development phase (`pro` plans, `flash` implements), two-layer model enforcement (`invoke_subagent` + `PreToolUse` `overwrite`), optional **Precision Thinking-Effort Routing** (`Gemini Neon (XHigh)` / `Gemini Neon (High)` / `Gemini Hydrogen (Medium)` / `Gemini Helium (Low)`), progressive disclosure under Antigravity's 24 KB skill cap, `PreInvocation` fast-path run planning, skip-rules, and measured `transcript.jsonl` (`PLANNER_RESPONSE`) telemetry. See [MODEL-ROUTING.md](MODEL-ROUTING.md) and [HARNESS-DIFF.md](HARNESS-DIFF.md).
+**Quota & limit efficient:** two-tier development phase (`pro` plans, `flash` implements), two-layer model enforcement (`invoke_subagent` + `PreToolUse` `overwrite`), optional **Precision Thinking-Effort Routing** (`Gemini Neon (XHigh)` / `Gemini Neon (High)` / `Gemini Helium (Medium)` / `Gemini Helium (Low)` / `flash_lite`), progressive disclosure under Antigravity's 24 KB skill cap, `PreInvocation` fast-path run planning, skip-rules, and measured `transcript.jsonl` (`PLANNER_RESPONSE`) telemetry. See [MODEL-ROUTING.md](MODEL-ROUTING.md) and [HARNESS-DIFF.md](HARNESS-DIFF.md).
 
 ---
 
@@ -344,14 +344,16 @@ Every static check is computed in bash + `jq` outside the model via Antigravity'
 ### Two Routing Modes (Portable vs. Precision)
 
 1. **`portable` (default — works on ALL Antigravity plans: Free, Plus, Pro, Ultra, Team, Enterprise):**
-   Uses Antigravity's universal tier aliases: `pro` (high-leverage planning, BA, security), `flash` (bulk implementation, QA, migrations), and `flash_lite` (PR documentation).
-2. **`precision` (opt-in for Pro / Ultra / Team / Enterprise plans):**
-   Set `routing_mode: precision` in `.agents/sdlc.local.yaml` (or `export SDLC_ROUTING_MODE=precision`). Unlike Claude Code (where `effort` could not vary per dispatch), Antigravity's `invoke_subagent` supports per-dispatch thinking-effort models! `enforce-agent-model.sh` automatically maps each dispatch to its exact effort tier:
-   - `pro` + `xhigh` (`security-analyst`) → `Gemini Neon (XHigh)`
-   - `pro` + `high` / `[pass:plan]` (`business-analyst`, `product-researcher`, all architects' plan pass) → `Gemini Neon (High)`
-   - `flash` + `medium` (all architects' implement pass, `qa-engineer`) → `Gemini Hydrogen (Medium)`
-   - `flash` + `low` (database specialists) → `Gemini Hydrogen (Low)`
-   - `flash_lite` + `low` (`document-writer`) → `Gemini Helium (Low)`
+   Uses Antigravity's universal subagent tier aliases: `pro` (high-leverage planning, BA, security — resolves to **Gemini Neon** / **Carbon** on paid plans), `flash` (bulk implementation, QA, migrations — resolves to **Gemini Helium** / **Hydrogen**, available on all plans), and `flash_lite` (PR documentation).
+2. **`precision` (opt-in for paid Google AI Pro / Ultra / Team / Enterprise plans):**
+   Set `routing_mode: precision` in `.agents/sdlc.local.yaml` (or `export SDLC_ROUTING_MODE=precision`). Unlike Claude Code (where `effort` could not vary per dispatch), Antigravity's `invoke_subagent` supports per-dispatch thinking-effort models from the live Gemini 4 lineup (**Gemini Neon** flagship + **Gemini Helium** fast subagent model + `flash_lite`):
+   - `pro` + `xhigh` (`security-analyst`) → **`Gemini Neon (XHigh)`**
+   - `pro` + `high` / `[pass:plan]` (`business-analyst`, `product-researcher`, all architects' plan pass) → **`Gemini Neon (High)`**
+   - `flash` + `medium` (all architects' implement pass, `qa-engineer`) → **`Gemini Helium (Medium)`**
+   - `flash` + `low` (database specialists) → **`Gemini Helium (Low)`**
+   - `flash_lite` + `low` (`document-writer`) → **`flash_lite`**
+
+> **Note on Antigravity's built-in `Orchestrator` mode:** Antigravity also offers `Orchestrator (Neon)` and `Orchestrator (Carbon)` for single-agent conversations. For `/sdlc:start`, we recommend selecting **Gemini Neon (Medium)** or **Orchestrator (Neon)** for the main session while subagents run on their phase-specific tiers enforced by `enforce-agent-model.sh`.
 
 ### model+effort table for all agents
 
@@ -446,7 +448,7 @@ Development-phase agents carry a second tier in `model_plan` — resolved for th
 Place `.agents/sdlc.local.yaml` at your project root to customize any pipeline setting without touching installed plugins:
 
 ```yaml
-routing_mode: portable         # portable (pro/flash/flash_lite) or precision (Gemini Neon/Hydrogen/Helium)
+routing_mode: portable         # portable (pro/flash/flash_lite) or precision (Gemini Neon / Helium / flash_lite)
 
 post_pipeline_checks:
   - "composer test"

@@ -1,5 +1,21 @@
 # Model Routing Analysis
 
+> **Google Antigravity Live Model Lineup (verified 2026-12-19 against `antigravity.google/docs/models.md`):**
+>
+> | Antigravity Model / Tier | Thinking Levels | Context | Plan Availability | Role in `antigravity-sdlc` |
+> |---|---|---|---|---|
+> | **Gemini Neon** (`gemini-4-neon`) | `Low`, `Medium` (default), `High`, **`Extra` (`xhigh`)** | 512K | Paid Pro, Ultra, Team, Enterprise | Flagship reasoning: `business-analyst` (`High`), `security-analyst` (`XHigh`), `product-researcher` (`High`), Dev `[pass:plan]` (`High`) |
+> | **Gemini Carbon** (`gemini-4-carbon`) | `Low`, `Medium`, `High` | 512K | Paid Pro, Ultra, Enterprise | Sibling frontier model (Enterprise Orchestrator planner) |
+> | **Gemini Helium** (`gemini-helium`, released 2026-12-18) | `Low`, `Medium`, `High` (default), **`Extra` (`xhigh`)** | 512K | **All plans** (default on Free, Plus, Pro trial) | Latest fast subagent execution model: Dev `[pass:implement]` (`Medium`), `qa-engineer` (`Medium`), DB specialists (`Low`) |
+> | **Gemini Hydrogen** (`gemini-4-hydrogen`) | `Low`, `Medium`, `High`, `Extra` | 512K | **All plans** | Earlier fast execution sibling (Enterprise Orchestrator executor) |
+> | **`pro` / `flash` / `flash_lite`** (portable aliases) | Managed by harness | — | **All plans** | Default `routing_mode: portable` tiers in `agents/*.md` frontmatter and `invoke_subagent` (`pro` → Neon/Carbon, `flash` → Helium/Hydrogen, `flash_lite` → `document-writer`) |
+> | **Orchestrator** (`Orchestrator (Neon)` / `(Carbon)`) | Planner + Executor pair | 512K | Paid Pro, Ultra, Enterprise | Recommended model for the main parent session |
+> | **Claude Opus 5.5 / Sonnet 5.5** (partner models) | Thinking | — | Paid Pro (non-trial), Ultra, Enterprise | Priced automatically in `references/pricing.json` if selected |
+>
+> Set `routing_mode: precision` in `.agents/sdlc.local.yaml` (or `SDLC_ROUTING_MODE=precision`) on paid plans to route subagents directly to `Gemini Neon (XHigh)` / `Gemini Neon (High)` / `Gemini Helium (Medium)` / `Gemini Helium (Low)` / `flash_lite`. Leave `routing_mode: portable` (default) for universal compatibility across Free, Plus, trial, and paid plans.
+>
+> ---
+
 How subagents in this marketplace are assigned to models, why the previous assignment went
 stale, and what changed as a result.
 

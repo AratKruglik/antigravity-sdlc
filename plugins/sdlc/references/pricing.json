@@ -1,17 +1,23 @@
 {
   "schema_version": 2,
-  "description": "Single source of truth for per-model reference prices used by hooks/subagent-usage.sh to price measured token usage from Antigravity transcript.jsonl (PLANNER_RESPONSE rows). Prices are USD per million tokens (API/PAYG reference rates; subscription plans meter quota rather than per-token bills). `match` is evaluated top to bottom against the lowercased model id; first regex hit selects the tier.",
+  "description": "Single source of truth for per-model reference prices used by hooks/subagent-usage.sh to price measured token usage from Antigravity transcript.jsonl (PLANNER_RESPONSE rows). Covers the live Antigravity model catalog (https://antigravity.google/docs/models.md): Gemini Neon, Gemini Carbon, Gemini Helium, Gemini Hydrogen, Gemini Argon, Claude Opus 5.5, Claude Sonnet 5.5, and portable subagent tiers (pro, flash, flash_lite). Prices are USD per million tokens (API/PAYG reference rates; subscription plans meter quota rather than per-token bills). `match` is evaluated top to bottom against the lowercased model id; first regex hit selects the tier.",
   "updated": "2026-12-19",
   "tiers": {
-    "carbon": {
-      "input": 4.0,
-      "output": 20.0,
-      "cache_write_multiplier": 1.0,
-      "cache_read_multiplier": 0.10
-    },
     "neon": {
       "input": 2.5,
       "output": 15.0,
+      "cache_write_multiplier": 1.0,
+      "cache_read_multiplier": 0.10
+    },
+    "carbon": {
+      "input": 3.0,
+      "output": 18.0,
+      "cache_write_multiplier": 1.0,
+      "cache_read_multiplier": 0.10
+    },
+    "helium": {
+      "input": 0.6,
+      "output": 3.0,
       "cache_write_multiplier": 1.0,
       "cache_read_multiplier": 0.10
     },
@@ -21,10 +27,22 @@
       "cache_write_multiplier": 1.0,
       "cache_read_multiplier": 0.10
     },
-    "helium": {
-      "input": 0.15,
-      "output": 0.60,
+    "argon": {
+      "input": 2.0,
+      "output": 12.0,
       "cache_write_multiplier": 1.0,
+      "cache_read_multiplier": 0.10
+    },
+    "claude-opus": {
+      "input": 5.0,
+      "output": 25.0,
+      "cache_write_multiplier": 1.25,
+      "cache_read_multiplier": 0.10
+    },
+    "claude-sonnet": {
+      "input": 2.0,
+      "output": 10.0,
+      "cache_write_multiplier": 1.25,
       "cache_read_multiplier": 0.10
     },
     "pro": {
@@ -48,20 +66,36 @@
   },
   "match": [
     {
+      "pattern": "neon",
+      "tier": "neon"
+    },
+    {
       "pattern": "carbon",
       "tier": "carbon"
     },
     {
-      "pattern": "neon",
-      "tier": "neon"
+      "pattern": "helium",
+      "tier": "helium"
     },
     {
       "pattern": "hydrogen",
       "tier": "hydrogen"
     },
     {
-      "pattern": "helium|flash[-_]?lite",
-      "tier": "helium"
+      "pattern": "argon",
+      "tier": "argon"
+    },
+    {
+      "pattern": "claude.*opus|opus",
+      "tier": "claude-opus"
+    },
+    {
+      "pattern": "claude.*sonnet|sonnet",
+      "tier": "claude-sonnet"
+    },
+    {
+      "pattern": "flash[-_]?lite",
+      "tier": "flash_lite"
     },
     {
       "pattern": "flash",
@@ -72,5 +106,5 @@
       "tier": "pro"
     }
   ],
-  "_comment": "Reference USD/MTok pricing for Gemini 4 / Antigravity model tiers (Carbon, Neon, Hydrogen, Helium, and portable pro/flash/flash_lite aliases). On fixed-quota plans (Free, Plus, Pro, Ultra, Team), these figures serve as a consistent relative cost-weight index for telemetry and runaway cost caps."
+  "_comment": "Reference USD/MTok pricing aligned with Google Antigravity live model catalog (2026-12-19): Gemini Neon (flagship reasoning, Low/Medium/High/Extra), Gemini Carbon (frontier sibling), Gemini Helium (latest fast subagent execution model, Low/Medium/High/Extra, released 2026-12-18), Gemini Hydrogen (fast sibling), plus partner Claude Opus 5.5 / Sonnet 5.5 and portable subagent tiers (pro/flash/flash_lite). On fixed-quota plans, these figures serve as a relative cost-weight index for telemetry and runaway caps."
 }

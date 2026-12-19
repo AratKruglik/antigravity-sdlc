@@ -14,7 +14,7 @@ Complete native port of `claude-sdlc` v3.0.0 to **Google Antigravity** (App, IDE
   - `SessionStart` (`session-start-stack-cache.sh`, `dispatch-log.sh` subagent correlation, `session-start-run-context.sh`).
   - `Stop` (`subagent-usage.sh` metering Antigravity `PLANNER_RESPONSE` tokens from `transcript.jsonl`, `phase-output-guard.sh`, stack `post-implement-check.sh`, parent `post-check-guard.sh`).
 - **Progressive skill disclosure under Antigravity's 24 KB skill body cap:** split `pipeline-orchestrator/SKILL.md` (`references/base-prompts.md`) and `doctor/SKILL.md` (`references/manual-checks.md`) and moved `workflows/` → `recipes/`.
-- **Two-mode model routing:** `portable` (`pro` / `flash` / `flash_lite`, default across all plans) and `precision` (`Gemini Neon (XHigh)` / `Gemini Neon (High)` / `Gemini Hydrogen (Medium)` / `Gemini Helium (Low)`).
+- **Two-mode model routing:** `portable` (`pro` / `flash` / `flash_lite`, default across all plans) and `precision` (`Gemini Neon (XHigh)` / `Gemini Neon (High)` / `Gemini Helium (Medium)` / `Gemini Helium (Low)` / `flash_lite`).
 - **Smart installer (`scripts/install.sh`):** `--auto` stack auto-detection + transitive dependency resolution across `agy`, `copy`, `link` (`~/.gemini/config/plugins.json`), and `workspace` (`.agents/plugins.json`) modes.
 - **Native Antigravity UI:** replaced Claude Code's custom Ink `band/` mod with `update_steps`, `update_focus`, and `ask_question`.
 - Full harness comparison documented in [`HARNESS-DIFF.md`](HARNESS-DIFF.md).

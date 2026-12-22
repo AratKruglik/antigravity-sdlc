@@ -1,17 +1,7 @@
 ---
 name: cargo-tooling
-description: |
-  Rust project tooling with Cargo: Cargo.toml (package metadata, edition, rust-version, dependencies and version requirements, features, dev-dependencies, build scripts, profiles, lints), workspaces and workspace inheritance, the Cargo.lock policy, cargo build / check / test / run / update, rustfmt and rustfmt.toml, clippy and clippy.toml. Stack-agnostic — referenced by laravel-rust-plugin.
-
-  Use this skill to:
-  - Add a dependency or a feature the way the project already manages them.
-  - Run the project's formatter, linter, build and tests the way CI does.
-  - Keep a workspace consistent.
-
-  Do not use this skill for:
-  - Language idioms — see rust-foundation:rust-conventions.
-  - Testing patterns — see rust-foundation:rust-testing.
-paths: ["**/Cargo.toml", "**/Cargo.lock", "**/rustfmt.toml", "**/.rustfmt.toml", "**/clippy.toml", "**/rust-toolchain.toml", "**/build.rs"]
+description: "Rust Cargo tooling: Cargo.toml (edition, rust-version, features, profiles, lints), workspaces/inheritance, Cargo.lock policy, cargo check/test/build, rustfmt, clippy. Not for: Rust idioms or testing."
+disable-slash-command: true
 ---
 
 # Cargo Tooling

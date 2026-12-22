@@ -1,11 +1,12 @@
 ---
 name: queues-and-workflows
-description: Builds queued jobs, durable workflows, events, listeners, scheduled tasks, and concurrent background work in Laravel for Rust. Use when adding jobs, workflows, events, listeners, or scheduled tasks.
+description: "Laravel for Rust async work: queued jobs, durable workflows, events, listeners, scheduled tasks, concurrent background work. Not for: Laravel for Go/PHP, HTTP handlers, or generic Tokio basics."
+disable-slash-command: true
 ---
 
 # Queues, Workflows, Events & Scheduling
 
-Consult the installed framework docs (locate via `bash ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-rust-plugin}/skills/writing-laravel-rust-apps/scripts/docs-path.sh`) for full details: `queues.md`, `workflows.md`, `events.md`, `scheduling.md`, and `tasks.md`.
+Consult the installed framework docs (locate via `bash ${PLUGIN_ROOT:-$HOME/.gemini/config/plugins/laravel-rust-plugin}/skills/writing-laravel-rust-apps/scripts/docs-path.sh`) for full details: `queues.md`, `workflows.md`, `events.md`, `scheduling.md`, and `tasks.md`.
 
 ## Choosing the Right Primitive
 

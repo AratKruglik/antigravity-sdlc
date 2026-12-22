@@ -1,20 +1,7 @@
 ---
 name: spring-data-jpa
-description: |
-  Spring Data JPA entity design, repository patterns, query methods, JPQL, Flyway/Liquibase migrations, and N+1 avoidance. Apply on Spring Boot projects with spring-boot-starter-data-jpa. Pairs with spring-boot-plugin:spring-conventions and java-foundation:java-conventions.
-
-  Use this skill to:
-  - Design JPA entities with proper annotations, ID strategy, and lazy loading.
-  - Write JpaRepository interfaces with derived query methods and JPQL @Query.
-  - Avoid N+1 queries using @EntityGraph or JOIN FETCH.
-  - Manage schema evolution with Flyway or Liquibase.
-  - Project query results with Spring Data Projections and DTOs.
-
-  Do not use this skill for:
-  - Service or controller patterns — see spring-boot-plugin:spring-conventions.
-  - Build tool setup — see java-foundation:build-tooling.
-  - Test slices (@DataJpaTest) — see the qa-phase prompt in spring-boot-plugin/stack.md.
-paths: ["src/main/java/**", "src/main/resources/db/**"]
+description: "Spring Data JPA: entities, ID/lazy strategy, JpaRepository derived & JPQL @Query, @EntityGraph/JOIN FETCH N+1 fixes, DTO Projections, Flyway/Liquibase migrations. Not for: controllers/services, build tooling, or @DataJpaTest slices."
+disable-slash-command: true
 ---
 
 # Spring Data JPA Patterns

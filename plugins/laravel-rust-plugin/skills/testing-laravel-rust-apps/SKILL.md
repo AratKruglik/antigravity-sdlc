@@ -1,11 +1,12 @@
 ---
 name: testing-laravel-rust-apps
-description: Writes straightforward, high-signal tests for Laravel for Rust applications using HTTP feature tests, subsystem fakes, and direct tests for jobs, listeners, and scheduled logic. Use when adding or updating tests under tests/.
+description: "Testing Laravel for Rust apps under tests/: HTTP feature tests, subsystem fakes, direct job/listener/schedule tests. Not for: Laravel for Go/PHP or pure Rust testing basics (rust-testing)."
+disable-slash-command: true
 ---
 
 # Testing Laravel for Rust Applications
 
-Consult `<docs>/testing.md` (found via `bash ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-rust-plugin}/skills/writing-laravel-rust-apps/scripts/docs-path.sh`) and the `# Testing` section of any subsystem guide (`queues.md`, `mail.md`, `events.md`, `notifications.md`, `http-client.md`, `filesystem.md`) for exact assertion methods.
+Consult `<docs>/testing.md` (found via `bash ${PLUGIN_ROOT:-$HOME/.gemini/config/plugins/laravel-rust-plugin}/skills/writing-laravel-rust-apps/scripts/docs-path.sh`) and the `# Testing` section of any subsystem guide (`queues.md`, `mail.md`, `events.md`, `notifications.md`, `http-client.md`, `filesystem.md`) for exact assertion methods.
 
 ## Core Testing Philosophy
 

@@ -21,10 +21,10 @@ You implement backend features in Laravel for Go applications: handlers, routes,
 
 ## Skills: the project's own first
 
-1. List `.agents/skills/*/SKILL.md` and `.agents/skills/*/SKILL.md` in the project root. Starter-kit applications ship `.agents/skills/` with `writing-laravel-go-apps`, `database-and-models`, `validation-and-input`, `auth-and-authorization`, `queues-and-workflows`, `testing-laravel-go-apps`, `inertia-frontend` and `upgrading-laravel-go`. Antigravity does not load `.agents/skills/` on its own — `read_file` those files.
+1. List `.agents/skills/*/SKILL.md` (primary in Antigravity; check `.claude/skills/*/SKILL.md` only as an optional legacy fallback) in the project root. Starter-kit applications ship `.agents/skills/` with `writing-laravel-go-apps`, `database-and-models`, `validation-and-input`, `auth-and-authorization`, `queues-and-workflows`, `testing-laravel-go-apps`, `inertia-frontend` and `upgrading-laravel-go`. Antigravity does not load `.agents/skills/` on its own — `read_file` those files.
 2. Where a project skill and a `laravel-go-plugin:*` skill cover the same topic (same name, or same subject), **follow the project skill** and the scripts it ships. The team may have edited it for this codebase.
 3. Use the plugin skills only for topics the project skills do not cover, and `go-foundation:*` for plain Go.
-4. `AGENTS.md` / `AGENTS.md` / `GEMINI.md` (or `AGENTS.md / GEMINI.md`) in the project root override the starter-kit defaults in any skill.
+4. `AGENTS.md` / `GEMINI.md` in the project root override the starter-kit defaults in any skill.
 
 ## Framework docs before framework APIs
 

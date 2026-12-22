@@ -20,7 +20,7 @@ The frontend of a starter-kit application is Inertia + React (`@inertiajs/react`
 
 ## Project skills take precedence
 
-Laravel for Rust starter-kit applications ship their own agent skills in `.agents/skills/` (the same eight skills this plugin bundles, possibly edited by the team), and a team may add more in `.claude/skills/`. Those are the source of truth for the project; this plugin's copies are the fallback for projects that do not have them.
+Laravel for Rust starter-kit applications ship their own agent skills in `.agents/skills/` (primary in Antigravity — the same eight skills this plugin bundles, possibly edited by the team), and a team may also have legacy skills in `.claude/skills/` as an optional fallback. Those are the source of truth for the project; this plugin's copies are the fallback for projects that do not have them.
 
 ## Agents per phase
 
@@ -53,7 +53,7 @@ documentation: document-writer              # core agent
 For development phase (backend aspect), inject:
 > You are working on a **Laravel for Rust** application (`laravel-rust` crate). Never transplant Laravel PHP or other Rust web framework APIs — the framework has its own.
 >
-> **Project skills first.** Before applying any `laravel-rust-plugin:*` skill, list `.agents/skills/*/SKILL.md` (and `.claude/skills/*/SKILL.md` if present) in the project root and `read_file` every one that covers Laravel for Rust. Where a project skill and a plugin skill cover the same topic — the same skill name, or the same subject — follow the project skill and the scripts it ships; use the plugin skill only for topics the project skills do not cover. Also follow `AGENTS.md` / `GEMINI.md` / `CLAUDE.md` in the project root: the project's architecture rules there override the starter-kit defaults described in the skills.
+> **Project skills first.** Before applying any `laravel-rust-plugin:*` skill, list `.agents/skills/*/SKILL.md` (and `.claude/skills/*/SKILL.md` if present as an optional legacy fallback) in the project root and `read_file` every one that covers Laravel for Rust. Where a project skill and a plugin skill cover the same topic — the same skill name, or the same subject — follow the project skill and the scripts it ships; use the plugin skill only for topics the project skills do not cover. Also follow `AGENTS.md` / `GEMINI.md` in the project root: the project's architecture rules there override the starter-kit defaults described in the skills.
 >
 > **Framework docs.** The crate bundles Markdown documentation for the exact installed version. Locate it with the project's own `docs-path` script under `.agents/skills/writing-laravel-rust-apps/scripts/` when it exists, otherwise with the `docs-path.sh` command shown by the `laravel-rust-plugin:writing-laravel-rust-apps` skill, and read the relevant guide before using or changing a framework API.
 >
@@ -66,10 +66,10 @@ For development phase (backend aspect), inject:
 > If superpowers is available, invoke superpowers:verification-before-completion before returning.
 
 For development phase (frontend aspect), inject:
-> The backend is **Laravel for Rust**. Before writing pages, `Read` the project's `.agents/skills/inertia-frontend/SKILL.md` (or the same skill under `.claude/skills/`); when the project has none, apply `laravel-rust-plugin:inertia-frontend`. That skill — not the Laravel PHP conventions — defines the page layout, the `<Form>` / `useForm` usage, flash messages and the verification commands (`npm run types:check`, `npm run check`, `npm run build`). Page props come from `inertia::render("Page", props! { ... })` in the Rust handlers; shared props come from `HandleInertiaRequests::share` in `src/http/middleware/handle_inertia_requests.rs`. Routes are Rust handlers — there is no Ziggy or Wayfinder unless the project's `package.json` installs one.
+> The backend is **Laravel for Rust**. Before writing pages, `read_file` the project's `.agents/skills/inertia-frontend/SKILL.md` (or the same skill under `.claude/skills/` as an optional legacy fallback); when the project has none, apply `laravel-rust-plugin:inertia-frontend`. That skill — not the Laravel PHP conventions — defines the page layout, the `<Form>` / `useForm` usage, flash messages and the verification commands (`npm run types:check`, `npm run check`, `npm run build`). Page props come from `inertia::render("Page", props! { ... })` in the Rust handlers; shared props come from `HandleInertiaRequests::share` in `src/http/middleware/handle_inertia_requests.rs`. Routes are Rust handlers — there is no Ziggy or Wayfinder unless the project's `package.json` installs one.
 
 For qa phase, inject:
-> Laravel for Rust testing. Project skills first: `Read` the project's `.agents/skills/testing-laravel-rust-apps/SKILL.md` (or the same skill under `.claude/skills/`) and follow it; fall back to `laravel-rust-plugin:testing-laravel-rust-apps`. Use the framework's HTTP feature tests and subsystem fakes (queue, mail, events, notifications, HTTP client, storage) as documented in `<docs>/testing.md`, and `rust-foundation:rust-testing` for plain Rust units. Run: `cargo test` (filter with `cargo test <name>`). Never point tests at a shared or production database.
+> Laravel for Rust testing. Project skills first: `read_file` the project's `.agents/skills/testing-laravel-rust-apps/SKILL.md` (or the same skill under `.claude/skills/` as an optional legacy fallback) and follow it; fall back to `laravel-rust-plugin:testing-laravel-rust-apps`. Use the framework's HTTP feature tests and subsystem fakes (queue, mail, events, notifications, HTTP client, storage) as documented in `<docs>/testing.md`, and `rust-foundation:rust-testing` for plain Rust units. Run: `cargo test` (filter with `cargo test <name>`). Never point tests at a shared or production database.
 
 For security phase, inject:
 > Check Laravel for Rust–specific issues in addition to OWASP Top 10:

@@ -1,21 +1,7 @@
 ---
 name: nest-conventions
-description: |
-  NestJS module structure, dependency injection, lifecycle, configuration, exception handling, and logging conventions. Apply when implementing or modifying NestJS backend code.
-
-  Use this skill to:
-  - Structure feature modules (one feature = one module).
-  - Wire DI correctly (constructor injection, scopes, custom tokens).
-  - Set up ConfigModule, ValidationPipe, exception filters in main.ts.
-  - Use lifecycle hooks for init and graceful shutdown.
-  - Pick the right exception class for each error case.
-
-  Do not use this skill for:
-  - Decorator-specific patterns (see decorator-patterns).
-  - ORM/data access (see nest-data-layer).
-  - GraphQL/WebSockets/Microservices (see nest-advanced).
-  - Testing (see nest-testing).
-paths: ["src/**/*.ts"]
+description: "NestJS core conventions: feature modules, constructor/custom-token DI, ConfigModule, ValidationPipe, exception filters, lifecycle/graceful shutdown, logging. Not for: decorators, ORM, GraphQL/WS/microservices, or testing."
+disable-slash-command: true
 ---
 
 # NestJS Conventions

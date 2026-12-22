@@ -1,20 +1,7 @@
 ---
 name: node-conventions
-description: |
-  Node.js backend conventions: project layout, configuration, logging, routing, and error handling patterns. Apply when implementing or modifying Node.js backend code in projects matching the nodejs stack profile.
-
-  Use this skill to:
-  - Pick conventional file/folder structure for a new module.
-  - Wire configuration through env vars correctly.
-  - Use the project's existing logger style.
-  - Implement error handling that matches the framework (Express/Fastify/Koa).
-  - Follow async/await patterns consistently.
-
-  Do not use this skill for:
-  - Frontend code (React/Vue/RN have their own conventions).
-  - NestJS-specific patterns (decorators, DI, modules) — nestjs-plugin owns those.
-  - Database schema design (call out as a sub-task; npm-patterns covers package management, not DB).
-paths: ["**/*.js", "**/*.mjs", "**/*.ts", "package.json"]
+description: "Node.js backend conventions (Express/Fastify/Koa): module layout, env config, logging, routing, async/await error handling. Not for: frontend code, NestJS modules/DI (nestjs-plugin), or DB schema design."
+disable-slash-command: true
 ---
 
 # Node.js Backend Conventions

@@ -1,17 +1,7 @@
 ---
 name: apple-testing
-description: |
-  Testing Apple apps: what to unit-test in a SwiftUI app (observable models, services, mappers, reducers), MainActor-isolated tests, SwiftData and Core Data in memory, protocol doubles for system services, TCA TestStore, XCUITest UI tests (launch arguments, accessibility identifiers, page objects), snapshot tests with swift-snapshot-testing, previews as smoke tests, running tests per platform with xcodebuild and test plans, coverage. Builds on swift-foundation:swift-testing for framework basics.
-
-  Use this skill to:
-  - Test app logic without launching the UI.
-  - Write UI tests that survive layout changes.
-  - Run the right scheme and destination for each platform target.
-
-  Do not use this skill for:
-  - Swift Testing / XCTest basics — see swift-foundation:swift-testing.
-  - Server-side Swift tests — see swift-plugin.
-paths: ["**/*Tests/**", "**/*UITests/**", "**/*.xctestplan", "**/*Tests.swift"]
+description: "Testing Apple apps: SwiftUI unit tests, @MainActor isolation, in-memory SwiftData/Core Data, protocol doubles, TCA TestStore, XCUITest, swift-snapshot-testing, xcodebuild test plans. Not for: Swift Testing/XCTest basics (swift-testing) or server Swift."
+disable-slash-command: true
 ---
 
 # Testing Apple Apps

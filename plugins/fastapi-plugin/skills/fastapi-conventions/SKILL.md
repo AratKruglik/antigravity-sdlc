@@ -1,20 +1,7 @@
 ---
 name: fastapi-conventions
-description: |
-  FastAPI web framework conventions: APIRouter with prefix/tags/dependencies, Pydantic v2 schemas (BaseModel, model_config, field_validator, model_validator), dependency injection with Depends, async SQLAlchemy session yielding, OAuth2PasswordBearer + JWT auth, lifespan context manager, pydantic-settings configuration, OpenAPI customization, and HTTPException error handling. Activated automatically by fastapi-plugin/stack.md.
-
-  Use this skill to:
-  - Structure FastAPI apps with per-feature APIRouter modules and a central app factory.
-  - Write Pydantic v2 request and response schemas with proper validators.
-  - Build a reusable Depends-based dependency chain for DB session, auth, and pagination.
-  - Implement JWT-based authentication with get_current_user dependency.
-  - Configure the app from environment variables via pydantic-settings.
-
-  Do not use this skill for:
-  - SQLAlchemy ORM model configuration and Alembic migrations — see fastapi-plugin:sqlalchemy-patterns.
-  - Python language idioms — see python-foundation:python-conventions.
-  - Testing patterns — see python-foundation:pytest-testing.
-paths: ["**/*.py"]
+description: "FastAPI conventions: APIRouter modules, Pydantic v2 schemas/validators, Depends DI chains, AsyncSession yielding, OAuth2PasswordBearer/JWT auth, lifespan, pydantic-settings, OpenAPI, HTTPException. Not for: SQLAlchemy/Alembic, Python idioms, or pytest."
+disable-slash-command: true
 ---
 
 # FastAPI Conventions

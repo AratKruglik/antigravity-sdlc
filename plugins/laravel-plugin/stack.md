@@ -73,7 +73,7 @@ For development phase (backend aspect), inject:
 >
 > Apply skills: `laravel-plugin:laravel-conventions`, `laravel-plugin:eloquent-patterns`.
 >
-> Run Artisan commands through Bash. If Laravel Boost MCP is available, use it for schema inspection (`database-schema`), read-only SQL (`database-query`) and version-specific docs (`search-docs`).
+> Run Artisan commands through `run_command`. If Laravel Boost MCP is available, use it for schema inspection (`database-schema`), read-only SQL (`database-query`) and version-specific docs (`search-docs`).
 >
 > Formatting and static analysis are hook-driven: the plugin's PostToolUse hook runs Pint on every file you write, and its Stop hook runs `phpstan analyse` once after you return, relaying failures to the orchestrator as a retry hint. Do not run either yourself — a formatter pass per edit and a repo-wide phpstan from the agent are duplicate work paid in tokens.
 
@@ -108,7 +108,7 @@ These run after the documentation phase. They are advisory — failures are repo
 
 ## MCP integration
 
-The `laravel-boost` MCP server provides application-aware tools (`mcp__laravel-boost__database-schema`, `mcp__laravel-boost__database-query`, `mcp__laravel-boost__search-docs`, `mcp__laravel-boost__tinker` when `boost.tinker_tool_enabled`). When wired, agents use it for schema inspection and docs lookup. It has no tool that runs Artisan — `make:*`, `migrate` and `route:list` always go through Bash.
+The `laravel-boost` MCP server (namespaced under Antigravity MCP conventions as `<plugin>_<server>`, e.g., `laravel-plugin_laravel-boost`) provides application-aware tools invoked via `call_mcp_tool` or `mcp_<server>_<tool>` (`database-schema`, `database-query`, `search-docs`, `tinker` when `boost.tinker_tool_enabled`). When wired, agents use it for schema inspection and docs lookup. It has no tool that runs Artisan — `make:*`, `migrate` and `route:list` always go through `run_command`.
 
 **Detection:** if `laravel/boost` appears in `composer.json` `require-dev`, the server is likely installed. Wiring is opt-in — see `mcp_config.json` (`"disabled": false` to enable in Antigravity).
 

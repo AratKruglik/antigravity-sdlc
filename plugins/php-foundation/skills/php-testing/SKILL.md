@@ -1,19 +1,7 @@
 ---
 name: php-testing
-description: |
-  PHPUnit and Pest patterns for any PHP project: test structure, naming, data providers, test doubles (mocks/stubs/fakes), fixtures, and coverage targets. Stack-agnostic — referenced by every PHP plugin in the marketplace.
-
-  Use this skill to:
-  - Structure unit and integration tests with PHPUnit or Pest consistently.
-  - Drive cases with data providers / datasets instead of copy-pasted test bodies.
-  - Use test doubles with discipline — mock collaborators, not the system under test.
-  - Set up and tear down fixtures cleanly and aim for a meaningful coverage target.
-
-  Do not use this skill for:
-  - PHP language idioms — see php-foundation:php-conventions.
-  - Composer / autoloading — see php-foundation:composer-tooling.
-  - Framework-specific test helpers (Laravel RefreshDatabase/actingAs, Symfony WebTestCase/KernelTestCase) — those are injected by the framework plugin's QA phase.
-paths: ["tests/**", "**/*Test.php"]
+description: "PHP testing (PHPUnit & Pest): test structure, naming, data providers/datasets, mocks/stubs/fakes discipline, fixtures, coverage. Not for: PHP idioms, Composer, or Laravel/Symfony test helpers."
+disable-slash-command: true
 ---
 
 # PHP Testing Patterns (stack-agnostic)

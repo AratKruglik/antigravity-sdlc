@@ -1,21 +1,7 @@
 ---
 name: react-forms
-description: |
-  Form patterns for React: react-hook-form (most common), Formik (legacy/stable), TanStack Form (newer). Validation via zod / yup / valibot. Controlled vs uncontrolled inputs, field arrays, multi-step wizards.
-
-  Use this skill to:
-  - Wire react-hook-form with a validation schema.
-  - Pick between controlled and uncontrolled patterns.
-  - Build multi-step forms with state preservation.
-  - Handle async validation (e.g., username availability).
-  - Integrate forms with TanStack Query mutations.
-
-  Do not use this skill for:
-  - General state management (see react-state-management).
-  - Routing (see react-routing).
-  - Component conventions (see react-conventions).
-  - Testing forms (see react-testing).
-paths: ["src/**/*.tsx", "src/**/*.jsx"]
+description: "React forms: react-hook-form, Formik, TanStack Form, Zod/Yup/Valibot validation, controlled vs uncontrolled, field arrays, multi-step wizards, async checks. Not for: general state, routing, conventions, or testing."
+disable-slash-command: true
 ---
 
 # React Form Patterns

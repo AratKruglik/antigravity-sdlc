@@ -1,6 +1,6 @@
 {
   "name": "antigravity-sdlc",
-  "version": "2.0.3",
+  "version": "2.1.0",
   "description": "Multi-stack AI-assisted SDLC pipelines for Google Antigravity. Stack Provider Pattern: core owns the pipeline, framework plugins register themselves via stack.md profiles.",
   "repository": "https://github.com/AratKruglik/antigravity-sdlc",
   "owner": {
@@ -12,7 +12,7 @@
       "name": "angular-plugin",
       "displayName": "Angular SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/angular-plugin",
       "dependencies": [
         "sdlc",
@@ -29,7 +29,7 @@
       "name": "apple-plugin",
       "displayName": "Apple Platforms SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/apple-plugin",
       "dependencies": [
         "sdlc",
@@ -47,7 +47,7 @@
       "name": "aspnet-core-plugin",
       "displayName": "ASP.NET Core SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/aspnet-core-plugin",
       "dependencies": [
         "sdlc",
@@ -65,7 +65,7 @@
       "name": "csharp-foundation",
       "displayName": "C#/.NET Foundation",
       "type": "foundation",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/csharp-foundation",
       "dependencies": [
         "sdlc"
@@ -79,7 +79,7 @@
       "name": "dart-foundation",
       "displayName": "Dart Foundation",
       "type": "foundation",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/dart-foundation",
       "dependencies": [
         "sdlc"
@@ -93,7 +93,7 @@
       "name": "dart-plugin",
       "displayName": "Dart SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/dart-plugin",
       "dependencies": [
         "sdlc",
@@ -110,7 +110,7 @@
       "name": "django-plugin",
       "displayName": "Django SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/django-plugin",
       "dependencies": [
         "sdlc",
@@ -128,7 +128,7 @@
       "name": "fastapi-plugin",
       "displayName": "FastAPI SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/fastapi-plugin",
       "dependencies": [
         "sdlc",
@@ -146,7 +146,7 @@
       "name": "flask-plugin",
       "displayName": "Flask SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/flask-plugin",
       "dependencies": [
         "sdlc",
@@ -164,7 +164,7 @@
       "name": "flutter-plugin",
       "displayName": "Flutter SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/flutter-plugin",
       "dependencies": [
         "sdlc",
@@ -182,7 +182,7 @@
       "name": "go-foundation",
       "displayName": "Go Foundation",
       "type": "foundation",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/go-foundation",
       "dependencies": [
         "sdlc"
@@ -196,7 +196,7 @@
       "name": "inertia-react-plugin",
       "displayName": "Inertia React SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/inertia-react-plugin",
       "dependencies": [
         "sdlc",
@@ -214,7 +214,7 @@
       "name": "inertia-vue-plugin",
       "displayName": "Inertia Vue SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/inertia-vue-plugin",
       "dependencies": [
         "sdlc",
@@ -232,7 +232,7 @@
       "name": "java-foundation",
       "displayName": "Java Foundation",
       "type": "foundation",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/java-foundation",
       "dependencies": [
         "sdlc"
@@ -246,7 +246,7 @@
       "name": "java-plugin",
       "displayName": "Java SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/java-plugin",
       "dependencies": [
         "sdlc",
@@ -263,7 +263,7 @@
       "name": "js-foundation",
       "displayName": "JS/TS Foundation",
       "type": "foundation",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/js-foundation",
       "dependencies": [
         "sdlc"
@@ -277,7 +277,7 @@
       "name": "kotlin-plugin",
       "displayName": "Kotlin SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/kotlin-plugin",
       "dependencies": [
         "sdlc",
@@ -294,7 +294,7 @@
       "name": "laravel-go-plugin",
       "displayName": "Laravel for Go SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/laravel-go-plugin",
       "dependencies": [
         "sdlc",
@@ -311,7 +311,7 @@
       "name": "laravel-plugin",
       "displayName": "Laravel SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/laravel-plugin",
       "dependencies": [
         "sdlc",
@@ -329,7 +329,7 @@
       "name": "laravel-rust-plugin",
       "displayName": "Laravel for Rust SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/laravel-rust-plugin",
       "dependencies": [
         "sdlc",
@@ -346,7 +346,7 @@
       "name": "nestjs-plugin",
       "displayName": "NestJS SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/nestjs-plugin",
       "dependencies": [
         "sdlc",
@@ -364,7 +364,7 @@
       "name": "nextjs-plugin",
       "displayName": "Next.js SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/nextjs-plugin",
       "dependencies": [
         "sdlc",
@@ -382,7 +382,7 @@
       "name": "nodejs-plugin",
       "displayName": "Node.js SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/nodejs-plugin",
       "dependencies": [
         "sdlc",
@@ -399,7 +399,7 @@
       "name": "php-foundation",
       "displayName": "PHP Foundation",
       "type": "foundation",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/php-foundation",
       "dependencies": [
         "sdlc"
@@ -413,7 +413,7 @@
       "name": "python-foundation",
       "displayName": "Python Foundation",
       "type": "foundation",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/python-foundation",
       "dependencies": [
         "sdlc"
@@ -427,7 +427,7 @@
       "name": "python-plugin",
       "displayName": "Python SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/python-plugin",
       "dependencies": [
         "sdlc",
@@ -444,7 +444,7 @@
       "name": "react-native-plugin",
       "displayName": "React Native SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/react-native-plugin",
       "dependencies": [
         "sdlc",
@@ -461,7 +461,7 @@
       "name": "react-plugin",
       "displayName": "React SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/react-plugin",
       "dependencies": [
         "sdlc",
@@ -478,7 +478,7 @@
       "name": "rust-foundation",
       "displayName": "Rust Foundation",
       "type": "foundation",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/rust-foundation",
       "dependencies": [
         "sdlc"
@@ -492,7 +492,7 @@
       "name": "sdlc",
       "displayName": "Antigravity SDLC",
       "type": "core",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/sdlc",
       "dependencies": [],
       "stack": "vanilla",
@@ -504,7 +504,7 @@
       "name": "spring-boot-plugin",
       "displayName": "Spring Boot SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/spring-boot-plugin",
       "dependencies": [
         "sdlc",
@@ -521,7 +521,7 @@
       "name": "swift-foundation",
       "displayName": "Swift Foundation",
       "type": "foundation",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/swift-foundation",
       "dependencies": [
         "sdlc"
@@ -535,7 +535,7 @@
       "name": "swift-plugin",
       "displayName": "Swift SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/swift-plugin",
       "dependencies": [
         "sdlc",
@@ -552,7 +552,7 @@
       "name": "symfony-plugin",
       "displayName": "Symfony SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/symfony-plugin",
       "dependencies": [
         "sdlc",
@@ -570,7 +570,7 @@
       "name": "vue-plugin",
       "displayName": "Vue 3 SDLC",
       "type": "stack",
-      "version": "2.0.3",
+      "version": "2.1.0",
       "path": "./plugins/vue-plugin",
       "dependencies": [
         "sdlc",

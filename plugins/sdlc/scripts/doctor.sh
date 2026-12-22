@@ -66,7 +66,7 @@ while IFS= read -r f; do
     jq -e . "$f" >/dev/null 2>&1 || { echo "{\"error\":\"malformed runtime-dependencies.json: $f\"}"; exit 1; }
 done < <(find "$scan_root" -maxdepth 5 -name runtime-dependencies.json 2>/dev/null)
 if [ -f "${SCRIPT_DIR}/deps-preflight.sh" ]; then
-    deps=$(bash "${SCRIPT_DIR}/deps-preflight.sh" --plugins-root "$plugins_root" ${dev_root:+--dev-root "$dev_root"})
+    deps=$(bash "${SCRIPT_DIR}/deps-preflight.sh" --repo "$repo" --plugins-root "$plugins_root" ${dev_root:+--dev-root "$dev_root"})
 else
     deps='{"results":{},"all_satisfied":true,"dependencies":[],"security_guidance_available":false}'
 fi
@@ -468,7 +468,7 @@ echo
 
 echo "Safety:"
 jq -r '
-    (if (.deny_rules_missing | length) == 0 then "  ✅ deny rules: present in .agents/settings.json — irreversible actions are blocked before the classifier"
+    (if (.deny_rules_missing | length) == 0 then "  ✅ deny rules: present in .agents/settings.json (team-auditable record; active workspace runtime guard is .agents/sdlc-deny-rules.json via safety-guard.sh)"
      else "  ⚠️  deny rules: \(.deny_rules_missing | length) missing from .agents/settings.json — run /sdlc:security-init" end),
     (if (.risky_allow | length) == 0 then "  ✅ allow rules: none that would let a force-push, hard reset or merge skip the classifier"
      else "  ⚠️  allow rules that skip the auto-mode classifier for risky commands:", (.risky_allow[] | "      \(.rule)  (\(.path))") end),

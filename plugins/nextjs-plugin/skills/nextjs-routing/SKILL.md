@@ -1,20 +1,7 @@
 ---
 name: nextjs-routing
-description: |
-  Next.js App Router routing primitives: file-based routes, dynamic and catch-all segments, route groups, parallel routes, intercepting routes, proxy (middleware), programmatic navigation, link patterns.
-
-  Use this skill to:
-  - Pick the correct dynamic segment syntax for the route shape.
-  - Use route groups to organize without affecting URLs.
-  - Implement parallel/intercepting routes for modal-style navigation.
-  - Build an effective proxy (middleware) for auth, redirects, A/B tests.
-  - Use Link and useRouter correctly.
-
-  Do not use this skill for:
-  - Data fetching per route (see nextjs-data-fetching).
-  - General file conventions (see nextjs-conventions).
-  - RSC vs Client (see server-component-patterns).
-paths: ["app/**", "pages/**", "src/**"]
+description: "Next.js App Router routing: dynamic/catch-all segments, route groups, parallel/intercepting routes, proxy/middleware auth & redirects, Link/useRouter. Not for: data fetching/caching, file conventions, or RSC boundaries."
+disable-slash-command: true
 ---
 
 # Next.js Routing Patterns

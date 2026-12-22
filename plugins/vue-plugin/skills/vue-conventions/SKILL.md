@@ -1,22 +1,7 @@
 ---
 name: vue-conventions
-description: |
-  Vue 3 SFC structure, Composition API + <script setup>, file naming, project layout, props/emits/slots typing, defineModel, composables, lifecycle, watchers, UI library detection. Vue 2 fallback notes.
-
-  Use this skill to:
-  - Structure a new SFC with `<script setup>`, template, scoped styles.
-  - Type props/emits/slots correctly via macros.
-  - Pick `ref` vs `reactive` (prefer `ref`).
-  - Build composables that compose cleanly.
-  - Apply lifecycle hooks correctly.
-  - Detect UI library (Vuetify/Quasar/PrimeVue/Naive UI/Element Plus/shadcn-vue) and mirror its patterns.
-
-  Do not use this skill for:
-  - State management lib choice (see vue-state-management).
-  - Routing (see vue-routing).
-  - Forms (see vue-forms).
-  - Testing (see vue-testing).
-paths: ["src/**/*.vue", "src/**/*.ts", "src/**/*.js"]
+description: "Vue 3 SFC conventions: Composition API <script setup>, typed props/emits/slots, defineModel, ref vs reactive, composables, lifecycle/watchers, UI lib detection (Vuetify/Quasar/PrimeVue/Naive/Element Plus/shadcn-vue). Not for: state, routing, forms, or tests."
+disable-slash-command: true
 ---
 
 # Vue 3 Conventions

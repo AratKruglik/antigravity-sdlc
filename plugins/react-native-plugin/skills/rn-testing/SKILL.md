@@ -1,20 +1,7 @@
 ---
 name: rn-testing
-description: |
-  Testing React Native: Jest with jest-expo / react-native preset, React Testing Library Native, native module mocking, hook testing. Optional sections for Detox (native automation) and Maestro (declarative YAML e2e).
-
-  Use this skill to:
-  - Configure Jest preset based on workflow.
-  - Write component tests with @testing-library/react-native.
-  - Mock native modules (react-native-reanimated, expo-*, react-native-mmkv).
-  - Test custom hooks via renderHook.
-  - Set up Detox or Maestro for e2e (optional, requires native toolchain).
-
-  Do not use this skill for:
-  - General RN conventions (see rn-conventions).
-  - Web-React testing (see react-plugin:react-testing — different jsdom setup).
-  - Plain Node testing patterns (see nodejs-plugin equivalents).
-paths: ["**/*.test.{ts,tsx,js,jsx}", "__tests__/**"]
+description: "Testing React Native: Jest (jest-expo/react-native preset), @testing-library/react-native, native module mocks (reanimated/expo/MMKV), renderHook, Detox/Maestro e2e. Not for: web React testing (react-testing) or conventions."
+disable-slash-command: true
 ---
 
 # React Native Testing

@@ -1,21 +1,7 @@
 ---
 name: rn-navigation
-description: |
-  Navigation in React Native — both React Navigation v7 (classical, modular) and Expo Router (file-based, Expo 49+). Stack, tab, drawer navigators, deep linking, typed navigation, modal presentation, authentication flow patterns.
-
-  Use this skill to:
-  - Pick navigation lib based on what's installed (@react-navigation/* vs expo-router).
-  - Configure typed routes with ParamList types or Expo Router's generated types.
-  - Set up deep linking (URL schemes, Universal Links, App Links).
-  - Build authentication flow with conditional navigators.
-  - Use modal presentation correctly.
-
-  Do not use this skill for:
-  - Project structure (see rn-conventions).
-  - Platform-specific differences (see rn-platform-specific).
-  - State / storage (see rn-state-and-storage).
-  - Testing navigation (see rn-testing).
-paths: ["**/*.tsx", "**/*.ts"]
+description: "React Native navigation: React Navigation v7 & Expo Router (file-based), stack/tab/drawer, typed routes, deep/Universal/App Links, modals, auth flows. Not for: structure, platform code, storage, or testing."
+disable-slash-command: true
 ---
 
 # React Native Navigation

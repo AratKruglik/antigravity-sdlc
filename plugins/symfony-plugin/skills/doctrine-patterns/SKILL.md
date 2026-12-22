@@ -1,14 +1,7 @@
 ---
 name: doctrine-patterns
-description: |
-  Doctrine ORM best practices for Symfony: entity mapping as source of truth, repositories, DQL/QueryBuilder with parameters, N+1 prevention with fetch joins, relations (cascade/fetch/orphanRemoval), lifecycle events, batch processing, and generated migrations.
-  Apply when: writing or reviewing Doctrine entities, repositories, and queries.
-  Activated automatically by symfony-plugin/stack.md as a convention skill for the development and database phases.
-
-  Do not use this skill for:
-  - PHP language idioms — see php-foundation:php-conventions.
-  - Controllers/services/forms — see symfony-plugin:symfony-conventions.
-paths: ["src/Entity/**", "src/Repository/**", "migrations/**"]
+description: "Doctrine ORM for Symfony: entity mapping, repositories, parameterized DQL/QueryBuilder, fetch joins (N+1), cascade/orphanRemoval, lifecycle events, batching, migrations. Not for: PHP idioms or controllers/forms (symfony-conventions)."
+disable-slash-command: true
 ---
 
 # Doctrine Patterns (Symfony)

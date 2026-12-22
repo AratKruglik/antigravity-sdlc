@@ -11,20 +11,20 @@
 # Exit codes: 0 with a plan (an empty task list is reported as `tasks: []`, not raised);
 # 2 usage; 3 jq missing.
 #
-# Usage: batch-plan.sh [--stack NAME] [--baseline-usd 2.40] -- "Task 1" "Task 2" ...
-#        batch-plan.sh [--stack NAME] [--baseline-usd 2.40] --file PATH
+# Usage: batch-plan.sh [--stack NAME] [--baseline-usd 0.75] -- "Task 1" "Task 2" ...
+#        batch-plan.sh [--stack NAME] [--baseline-usd 0.75] --file PATH
 set -uo pipefail
 
 usage() {
     echo "usage: batch-plan.sh [--stack NAME] [--baseline-usd N] -- \"Task 1\" \"Task 2\" ... | --file PATH"
 }
 
-stack="auto-detect"; baseline="2.40"; file=""
+stack="auto-detect"; baseline="0.75"; file=""
 tasks=()
 while [ $# -gt 0 ]; do
     case "$1" in
         --stack)        stack="${2:-auto-detect}"; shift 2 ;;
-        --baseline-usd) baseline="${2:-2.40}"; shift 2 ;;
+        --baseline-usd) baseline="${2:-0.75}"; shift 2 ;;
         --file)         file="${2:-}"; shift 2 ;;
         --)             shift; while [ $# -gt 0 ]; do tasks+=("$1"); shift; done ;;
         -h|--help)      usage; exit 0 ;;

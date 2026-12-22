@@ -1,19 +1,7 @@
 ---
 name: php-conventions
-description: |
-  Modern PHP idioms for any PHP project (PHP 8.1+): readonly properties, enums, match expressions, constructor property promotion, typed properties, named arguments, nullsafe operator, first-class callable syntax, strict_types, PSR-12 style, and null discipline. Apply when the project is a PHP 8.1+ project. Stack-agnostic — referenced by every PHP plugin in the marketplace.
-
-  Use this skill to:
-  - Write strongly-typed, immutable-by-default value objects with readonly properties and enums.
-  - Replace switch ladders and magic constants with match expressions and backed enums.
-  - Cut constructor boilerplate with property promotion and express optionality with typed nullable returns.
-  - Keep code PSR-12 compliant with declare(strict_types=1) in every file.
-
-  Do not use this skill for:
-  - Framework-specific idioms (Eloquent, Doctrine, Symfony services, Laravel facades — those live in framework plugin skills).
-  - Composer / autoloading / dependency management — see php-foundation:composer-tooling.
-  - Testing patterns — see php-foundation:php-testing.
-paths: ["**/*.php"]
+description: "PHP 8.1+ idioms: strict_types=1, PSR-12, readonly properties, enums, match, constructor promotion, typed/nullable returns, named args, nullsafe, first-class callables. Not for: Eloquent/Doctrine/Symfony, Composer, or testing."
+disable-slash-command: true
 ---
 
 # PHP Conventions (stack-agnostic, PHP 8.1+)

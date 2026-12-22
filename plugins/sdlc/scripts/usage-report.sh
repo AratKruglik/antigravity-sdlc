@@ -99,12 +99,28 @@ to_entries
     elif $r.event == "start" then
       ($r.agent_type // "") as $at
       | (.p[$at] // []) as $q
-      | ($q[0] // null) as $pend
-      | .p[$at] = $q[1:]
-      | .d += [ ({agent_type: $at, agent_id: $r.agent_id, description: $pend.description,
-                  phase: $pend.phase, aspect: $pend.aspect, pass: $pend.pass,
+      | (if ($q | length) == 0 then
+           {pend: null, rest: []}
+         elif ($r.description != null) then
+           ([range(0; $q | length) | select($q[.].description == $r.description)] | first // null) as $mi
+           | if $mi != null then
+               {pend: $q[$mi], rest: ($q[0:$mi] + $q[($mi+1):])}
+             else
+               {pend: $q[0], rest: $q[1:]}
+             end
+         else
+           {pend: $q[0], rest: $q[1:]}
+         end) as $match
+      | $match.pend as $pend
+      | .p[$at] = $match.rest
+      | ($r.description // $pend.description) as $desc
+      | ($r.phase // $pend.phase) as $ph
+      | ($r.aspect // $pend.aspect) as $asp
+      | ($r.pass // $pend.pass) as $pa
+      | .d += [ ({agent_type: $at, agent_id: $r.agent_id, description: $desc,
+                  phase: $ph, aspect: $asp, pass: $pa,
                   pending_at: $pend.ts, started_at: $r.ts, completed_at: null,
-                  status: "running", nested: (($pend == null) or ($pend.phase == null)),
+                  status: "running", nested: ($ph == null),
                   attributed_to: null}
                  + blank_usage + {_start: $r._ts, _stop: null}) ]
       | if $r.agent_id != null then .idx[$r.agent_id] = ((.d | length) - 1) else . end

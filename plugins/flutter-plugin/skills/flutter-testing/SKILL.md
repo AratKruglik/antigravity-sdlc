@@ -1,18 +1,7 @@
 ---
 name: flutter-testing
-description: |
-  Testing Flutter apps: unit tests for notifiers/blocs/repositories, widget tests with testWidgets/pumpWidget/finders, a shared pumpApp helper with theme/localization/router, Riverpod overrides and ProviderContainer, bloc_test, mocktail for dependencies, accessibility guideline checks, golden tests, integration_test, coverage. Builds on dart-foundation:dart-testing for package:test basics.
-
-  Use this skill to:
-  - Test widgets in the same scaffolding they run in (theme, l10n, providers).
-  - Test Riverpod providers and Blocs without widgets.
-  - Find widgets robustly and pump frames deterministically.
-  - Decide when goldens and integration tests are worth it.
-
-  Do not use this skill for:
-  - Pure Dart unit-test basics (see dart-foundation:dart-testing).
-  - Widget implementation (see flutter-conventions).
-paths: ["test/**", "integration_test/**", "**/*_test.dart"]
+description: "Testing Flutter apps: widget tests (testWidgets/pumpWidget/pumpApp), Riverpod overrides/ProviderContainer, bloc_test, mocktail, a11y checks, golden tests, integration_test, coverage. Not for: pure Dart tests (dart-testing) or widget implementation."
+disable-slash-command: true
 ---
 
 # Flutter Testing

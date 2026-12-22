@@ -1,11 +1,12 @@
 ---
 name: queues-and-workflows
-description: Builds queued jobs, durable workflows, events, listeners, scheduled tasks, and background work in Laravel for Go. Use when adding jobs, workflows, events, listeners, or scheduled tasks.
+description: "Laravel for Go async work: queued jobs, durable workflows, events, listeners, scheduled tasks, background workers. Not for: Laravel for Rust/PHP, HTTP handlers, or generic Go goroutines."
+disable-slash-command: true
 ---
 
 # Queues, Workflows, Events & Scheduling
 
-Consult the installed framework docs (locate via `sh ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-go-plugin}/skills/writing-laravel-go-apps/scripts/docs-path.sh`) for full details: `queues.md`, `workflows.md`, `events.md`, `scheduling.md`, and `tasks.md`.
+Consult the installed framework docs (locate via `sh ${PLUGIN_ROOT:-$HOME/.gemini/config/plugins/laravel-go-plugin}/skills/writing-laravel-go-apps/scripts/docs-path.sh`) for full details: `queues.md`, `workflows.md`, `events.md`, `scheduling.md`, and `tasks.md`.
 
 ## Choosing the Right Primitive
 

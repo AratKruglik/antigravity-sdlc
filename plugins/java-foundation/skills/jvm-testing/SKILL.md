@@ -1,18 +1,7 @@
 ---
 name: jvm-testing
-description: |
-  JUnit 5, Mockito, AssertJ, and Testcontainers patterns for any JVM project. Covers test structure, parameterised tests, mocking discipline, fluent assertions, and integration testing with real containers. Stack-agnostic — referenced by every Java plugin in the marketplace.
-
-  Use this skill to:
-  - Write clear, maintainable unit tests with JUnit 5.
-  - Mock dependencies with Mockito without overusing mocks.
-  - Write expressive assertions with AssertJ.
-  - Spin up real infrastructure (DBs, message brokers) with Testcontainers for integration tests.
-
-  Do not use this skill for:
-  - Spring-specific test slices (@SpringBootTest, @WebMvcTest, @DataJpaTest — those are in the qa-phase prompt of spring-boot-plugin/stack.md).
-  - Framework-specific mocking utilities (MockMvc, WebTestClient).
-paths: ["src/test/**", "**/*Test.java", "**/*Tests.java"]
+description: "JVM testing: JUnit 5 parameterized tests, Mockito mocking discipline, AssertJ fluent assertions, Testcontainers real-infra integration tests. Not for: Spring slices (@SpringBootTest/@WebMvcTest/@DataJpaTest) or MockMvc/WebTestClient."
+disable-slash-command: true
 ---
 
 # JVM Testing Patterns (stack-agnostic)

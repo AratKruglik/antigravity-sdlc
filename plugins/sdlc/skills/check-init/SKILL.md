@@ -1,6 +1,7 @@
 ---
 name: check-init
-description: Write .agents/sdlc-check.sh — one script that runs every post-pipeline check of the active stacks and exits non-zero on any failure — for a pre-push check, a required CI job and cloud sessions. Safe to re-run.
+description: "Generate .agents/sdlc-check.sh running post-pipeline checks for active stacks (pre-push, CI, cloud). Safe to re-run. Not for: running feature pipelines or security deny rules."
+disable-model-invocation: true
 ---
 
 # /sdlc:check-init

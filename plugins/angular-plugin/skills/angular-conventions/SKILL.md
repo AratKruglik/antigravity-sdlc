@@ -1,21 +1,7 @@
 ---
 name: angular-conventions
-description: |
-  Angular 18-22 project structure, standalone components vs NgModule, control flow (@if/@for/@switch + *ngIf/*ngFor legacy), decorators, dependency injection (inject() function), lifecycle hooks, pipes, Angular Universal SSR pointer.
-
-  Use this skill to:
-  - Detect project style (standalone vs NgModule) and apply matching patterns.
-  - Pick correct decorators and DI approach.
-  - Use modern control flow (@if/@for/@switch) in Angular 17+ projects.
-  - Apply `inject()` function over constructor injection where appropriate.
-  - Wire bootstrap correctly (bootstrapApplication for standalone, AppModule for legacy).
-
-  Do not use this skill for:
-  - State management (see angular-state-and-rx).
-  - Routing (see angular-routing).
-  - Forms (see angular-forms).
-  - Testing (see angular-testing).
-paths: ["src/**/*.ts", "src/**/*.html"]
+description: "Angular 18-22 conventions: standalone vs NgModule, @if/@for/@switch control flow, inject() DI, decorators, lifecycle hooks, pipes, SSR pointer. Not for: state/RxJS (angular-state-and-rx), routing, forms, or testing."
+disable-slash-command: true
 ---
 
 # Angular Conventions

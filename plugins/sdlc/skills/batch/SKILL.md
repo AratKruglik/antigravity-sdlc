@@ -1,6 +1,7 @@
 ---
 name: batch
-description: Run SDLC pipelines in parallel for multiple tasks — decomposes scope, detects file conflicts, dispatches worktree-isolated pipelines.
+description: "Run parallel SDLC pipelines for 2+ independent tasks with conflict detection and isolated branches. Not for: single features (use /sdlc:start) or read-only checks."
+disable-model-invocation: true
 ---
 
 # /sdlc:batch

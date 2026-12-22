@@ -1,20 +1,7 @@
 ---
 name: django-orm-patterns
-description: |
-  Django ORM patterns: model definitions, field types, model managers, custom QuerySet methods, select_related/prefetch_related for N+1 prevention, transactions, F/Q expressions, Meta indexes and constraints. For django-architect (model definitions) and django-migrations-specialist (field finalization). Activated automatically by django-plugin/stack.md.
-
-  Use this skill to:
-  - Write clean, efficient Django model definitions with proper field choices and __str__.
-  - Use custom managers and QuerySets to encapsulate query logic.
-  - Prevent N+1 queries with select_related and prefetch_related.
-  - Use transactions for atomic operations.
-  - Define Meta indexes and constraints (for django-migrations-specialist to finalize).
-
-  Do not use this skill for:
-  - Creating actual migrations (makemigrations) — that is django-migrations-specialist.
-  - Web view / API patterns — see django-plugin:django-conventions.
-  - Python idioms — see python-foundation:python-conventions.
-paths: ["**/*.py", "**/migrations/**"]
+description: "Django ORM patterns: models, field choices, managers/custom QuerySets, select_related/prefetch_related N+1 prevention, atomic transactions, F/Q expressions, Meta indexes/constraints. Not for: running makemigrations, views/DRF, or Python idioms."
+disable-slash-command: true
 ---
 
 # Django ORM Patterns

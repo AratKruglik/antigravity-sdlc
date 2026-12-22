@@ -4,12 +4,16 @@
 # Antigravity sends camelCase protojson on stdin:
 #   { "hookEventName": "PreToolUse", "cwd": "...",
 #     "toolCall": { "id": "...", "name": "invoke_subagent",
-#                   "args": { "TypeName": "...", "Role": "...", "Model": "...", "Prompt": "..." } } }
+#                   "args": { "Subagents": [ { "TypeName": "...", "Role": "...", "Model": "...", "Prompt": "..." } ] } } }
+# Also supports legacy flat args { "TypeName": "...", "Role": "...", "Model": "...", "Prompt": "..." }.
+#
+# invoke_subagent.Subagents[].Model accepts only: "inherit" | "flash_lite" | "flash" | "pro".
 #
 # Output on stdout (strict protojson):
-#   Allow as-is:  {"decision":"allow"}
-#   Rewrite tier: {"decision":"allow","overwrite":{"Model":"pro"}}
-#   Block agent:  {"decision":"deny","reason":"..."}
+#   Allow as-is:          {"decision":"allow"}
+#   Rewrite Subagents[]:  {"decision":"allow","overwrite":{"Subagents":[...]}}
+#   Rewrite flat Model:   {"decision":"allow","overwrite":{"Model":"pro"}}
+#   Block agent:          {"decision":"deny","reason":"..."}
 #
 # Fails open (allow) if neither jq nor python3 is available.
 set -uo pipefail
@@ -20,26 +24,36 @@ HOOK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 allow() { printf '{"decision":"allow"}\n'; exit 0; }
 
+payload=$(cat 2>/dev/null) || allow
+[ -n "$payload" ] || allow
+tool=$(json_tool 2>/dev/null) || allow
+
 deny() {
     local reason="$1"
-    if command -v jq >/dev/null 2>&1; then
+    if [ "$tool" = jq ]; then
         jq -cn --arg r "$reason" '{decision:"deny", reason:$r}'
-    elif command -v python3 >/dev/null 2>&1; then
-        python3 -c 'import json,sys; print(json.dumps({"decision":"deny","reason":sys.argv[1]}, separators=(",",":")))' "$reason"
     else
-        printf '{"decision":"allow"}\n'
+        python3 -c 'import json,sys; print(json.dumps({"decision":"deny","reason":sys.argv[1]}, separators=(",",":")))' "$reason"
     fi
     exit 0
 }
 
 overwrite_model() {
     local model="$1"
-    if command -v jq >/dev/null 2>&1; then
+    if [ "$tool" = jq ]; then
         jq -cn --arg m "$model" '{decision:"allow", overwrite:{Model:$m}}'
-    elif command -v python3 >/dev/null 2>&1; then
-        python3 -c 'import json,sys; print(json.dumps({"decision":"allow","overwrite":{"Model":sys.argv[1]}}, separators=(",",":")))' "$model"
     else
-        printf '{"decision":"allow"}\n'
+        python3 -c 'import json,sys; print(json.dumps({"decision":"allow","overwrite":{"Model":sys.argv[1]}}, separators=(",",":")))' "$model"
+    fi
+    exit 0
+}
+
+overwrite_subagents() {
+    local arr_json="$1"
+    if [ "$tool" = jq ]; then
+        jq -cn --argjson s "$arr_json" '{decision:"allow", overwrite:{Subagents:$s}}'
+    else
+        printf '%s' "$arr_json" | python3 -c 'import json,sys; print(json.dumps({"decision":"allow","overwrite":{"Subagents":json.load(sys.stdin)}}, separators=(",",":")))'
     fi
     exit 0
 }
@@ -55,85 +69,72 @@ normalize_portable_tier() {
     esac
 }
 
-# Optional precision routing mode (Antigravity paid Pro/Ultra/Team/Enterprise):
-# maps (portable_tier, effort) -> current Antigravity model + thinking-effort selector
-# (verified against https://antigravity.google/docs/models.md: Neon flagship, Helium fast subagent model).
-map_precision_model() {
-    local tier="$1" effort="$2"
-    case "${tier}:${effort}" in
-        pro:xhigh)         echo "Gemini Neon (XHigh)" ;;
-        pro:high|pro:*)    echo "Gemini Neon (High)" ;;
-        flash:xhigh)       echo "Gemini Helium (XHigh)" ;;
-        flash:high)        echo "Gemini Helium (High)" ;;
-        flash:low)         echo "Gemini Helium (Low)" ;;
-        flash:*)           echo "Gemini Helium (Medium)" ;;
-        flash_lite:*)      echo "flash_lite" ;;
-        inherit:*)         echo "inherit" ;;
-        *)                 echo "$tier" ;;
+tier_rank() {
+    case "$1" in
+        flash_lite) echo 1 ;;
+        flash)      echo 2 ;;
+        pro)        echo 3 ;;
+        *)          echo 0 ;;
     esac
 }
 
-# Read routing_mode from .agents/sdlc.local.yaml (default: portable)
+log_line() {
+    local line="$1"
+    mkdir -p "$(dirname "$log_path")" 2>/dev/null || true
+    printf '%s\n' "$line" >> "$log_path" 2>/dev/null || true
+}
+
+# Read routing_mode from .agents/sdlc.local.yaml (default: portable).
+# Accepted values: portable, inherit-pro (maps pro -> inherit).
+# Legacy `precision` falls back to portable with one advisory log entry.
 read_routing_mode() {
-    local yaml="$1/.agents/sdlc.local.yaml"
+    local yaml="$1/.agents/sdlc.local.yaml" mode=""
     if [ -n "${SDLC_ROUTING_MODE:-}" ]; then
-        printf '%s' "$SDLC_ROUTING_MODE"; return 0
+        mode="$SDLC_ROUTING_MODE"
+    elif [ -f "$yaml" ]; then
+        mode=$(awk '/^routing_mode:[[:space:]]*/ { sub(/^routing_mode:[[:space:]]*/, ""); sub(/[[:space:]]*#.*$/, ""); gsub(/["'\'' ]/, ""); print; exit }' "$yaml" 2>/dev/null)
     fi
-    [ -f "$yaml" ] || { echo "portable"; return 0; }
-    local mode
-    mode=$(awk '/^routing_mode:[[:space:]]*/ { sub(/^routing_mode:[[:space:]]*/, ""); sub(/[[:space:]]*#.*$/, ""); gsub(/["'\'' ]/, ""); print; exit }' "$yaml" 2>/dev/null)
     case "$mode" in
-        precision|portable) echo "$mode" ;;
+        portable|inherit-pro) echo "$mode" ;;
+        precision)
+            if [ ! -f "$log_path" ] || ! grep -qF "legacy routing_mode=precision" "$log_path" 2>/dev/null; then
+                log_line "[$(now_iso)] ADVISORY legacy routing_mode=precision treated as portable; invoke_subagent only accepts pro|flash|flash_lite|inherit (consider inherit-pro or /swarm)"
+            fi
+            echo "portable"
+            ;;
         *) echo "portable" ;;
     esac
 }
 
-payload=$(cat 2>/dev/null) || allow
-[ -n "$payload" ] || allow
-json_tool >/dev/null || allow
-
 tool_name=$(json_get "$payload" "toolCall.name")
 [ "$tool_name" = "invoke_subagent" ] || allow
-
-agent_name_qualified=$(json_get "$payload" "toolCall.args.TypeName")
-[ -n "$agent_name_qualified" ] || allow
-agent_name=$(bare_agent "$agent_name_qualified")
-requested_model=$(json_get "$payload" "toolCall.args.Model")
-role=$(json_get "$payload" "toolCall.args.Role")
-prompt_text=$(json_get "$payload" "toolCall.args.Prompt")
 
 project_root=$(resolve_project_root "$payload")
 log_path="${project_root}/docs/plans/_model-enforcement.log"
 marker_path="${project_root}/.agents/.sdlc-run-active.json"
 
-# ── 1. Run-marker roster guard: block off-roster project/user-local agents ───
+# ── 1. Run-marker roster guard state ──────────────────────────────────────────
 state=""
 marker_active=false
 roster_json="[]"
-phase_agents_json="{}"
 if state=$(fresh_state_json "$project_root"); then
     marker_active=true
-    if command -v jq >/dev/null 2>&1; then
-        roster_json=$(printf '%s' "$state" | jq -c '.roster // []' 2>/dev/null || echo '[]')
-        phase_agents_json=$(printf '%s' "$state" | jq -c '.phase_agents // {}' 2>/dev/null || echo '{}')
-    fi
+    r_raw=$(json_get "$state" "roster")
+    [ -n "$r_raw" ] && roster_json="$r_raw"
 fi
 
 bare_agent_in_roster() {
     local bare="$1" roster="$2"
     [ -n "$roster" ] || return 1
-    if command -v jq >/dev/null 2>&1; then
+    if [ "$tool" = jq ]; then
         printf '%s' "$roster" | jq -e --arg b "$bare" 'any(.[]; . == $b or endswith(":" + $b))' >/dev/null 2>&1
-        return $?
-    elif command -v python3 >/dev/null 2>&1; then
+    else
         printf '%s' "$roster" | python3 -c 'import json,sys; r=json.load(sys.stdin); b=sys.argv[1]; sys.exit(0 if any(x==b or x.endswith(":"+b) for x in r) else 1)' "$bare"
-        return $?
     fi
-    return 1
 }
 
 find_local_agent() {
-    local hit
+    local hit d
     for d in "${project_root}/.agents/agents" "${HOME}/.gemini/config/agents"; do
         [ -d "$d" ] || continue
         hit=$(find "$d" -maxdepth 2 -name "${1}.md" 2>/dev/null | head -1)
@@ -142,24 +143,6 @@ find_local_agent() {
     return 1
 }
 
-if [ "$marker_active" = true ]; then
-    case "$agent_name_qualified" in
-        *:*) ;;
-        self|research|browser|image-generator) ;;
-        *)
-            if local_agent_path=$(find_local_agent "$agent_name"); then
-                if ! bare_agent_in_roster "$agent_name" "$roster_json"; then
-                    mkdir -p "$(dirname "$log_path")" 2>/dev/null || true
-                    ts=$(now_iso)
-                    printf '[%s] DENIED local agent=%s path=%s\n' "$ts" "$agent_name" "$local_agent_path" >> "$log_path" 2>/dev/null || true
-                    deny "[model-enforcement] '${agent_name}' (${local_agent_path}) is not part of this SDLC pipeline run's roster. Re-dispatch using the active profile's declared agent, or add it under agent_overrides in .agents/sdlc.local.yaml. If no pipeline is running, remove ${marker_path}."
-                fi
-            fi
-            ;;
-    esac
-fi
-
-# ── 2. Locate plugin agent .md ────────────────────────────────────────────────
 search_roots=()
 if [ -n "${PLUGIN_ROOT:-}" ]; then
     search_roots+=("${PLUGIN_ROOT}" "$(dirname "${PLUGIN_ROOT}")")
@@ -170,59 +153,184 @@ search_roots+=(
     "${project_root}/plugins"
 )
 
-md_path=""
-for root in "${search_roots[@]}"; do
-    [ -d "$root" ] || continue
-    hit=$(find "$root" -maxdepth 4 -path "*/agents/${agent_name}.md" 2>/dev/null | sort -r | head -1)
-    if [ -n "$hit" ]; then
-        md_path="$hit"
-        break
+find_plugin_agent() {
+    local bare="$1" qualified="$2" prefix="" r hit
+    case "$qualified" in
+        *:*) prefix="${qualified%%:*}" ;;
+    esac
+    if [ -n "$prefix" ]; then
+        for r in "${search_roots[@]}"; do
+            [ -d "$r" ] || continue
+            hit=$(find "$r" -maxdepth 4 -path "*/${prefix}/agents/${bare}.md" \
+                -not -path "*/.agents/agents/*" -not -path "*/.gemini/config/agents/*" 2>/dev/null | sort -r | head -1)
+            [ -n "$hit" ] && { printf '%s' "$hit"; return 0; }
+        done
     fi
-done
-
-[ -n "$md_path" ] || allow
-
-# ── 3. Extract declared tier + effort from frontmatter ────────────────────────
-# Determine pass from Role or Prompt trailer (`dispatch_label:` or `[pass:plan]`)
-dispatch_label=$(extract_trailer_field "$prompt_text" "dispatch_label")
-[ -n "$dispatch_label" ] || dispatch_label="$role"
-
-field="model"
-case "${dispatch_label} ${role}" in
-    *"[pass:plan]"*) field="model_plan" ;;
-esac
-
-extract_fm() {
-    awk -v key="^$1:[[:space:]]*" '/^---$/{f++; next} f==1 && $0 ~ key { sub(key, ""); sub(/[[:space:]]*#.*$/, ""); gsub(/["'\'' ]/, ""); print; exit }' "$md_path"
+    for r in "${search_roots[@]}"; do
+        [ -d "$r" ] || continue
+        hit=$(find "$r" -maxdepth 4 -path "*/agents/${bare}.md" \
+            -not -path "*/.agents/agents/*" -not -path "*/.gemini/config/agents/*" 2>/dev/null | sort -r | head -1)
+        [ -n "$hit" ] && { printf '%s' "$hit"; return 0; }
+    done
+    return 1
 }
 
-raw_tier=$(extract_fm "$field")
-if [ -z "$raw_tier" ] && [ "$field" = "model_plan" ]; then
-    raw_tier=$(extract_fm "model")
-fi
-[ -n "$raw_tier" ] || allow
+extract_fm() {
+    local md_file="$1" key="$2"
+    awk -v key="^${key}:[[:space:]]*" '/^---$/{f++; next} f==1 && $0 ~ key { sub(key, ""); sub(/[[:space:]]*#.*$/, ""); gsub(/["'\'' ]/, ""); print; exit }' "$md_file"
+}
 
-portable_tier=$(normalize_portable_tier "$raw_tier")
-[ -n "$portable_tier" ] || allow
-
-effort=$(extract_fm "effort")
 routing_mode=$(read_routing_mode "$project_root")
 
-if [ "$routing_mode" = "precision" ]; then
-    # Planning pass uses high effort when upgraded to pro
-    eff_for_call="${effort:-medium}"
-    [ "$field" = "model_plan" ] && eff_for_call="high"
-    declared_model=$(map_precision_model "$portable_tier" "$eff_for_call")
+# Resolve one subagent entry; sets RESOLVED_DECLARED_MODEL (empty means unchanged/skip).
+resolve_entry() {
+    local agent_name_qualified="$1" role="$2" requested_model="$3" prompt_text="$4"
+    RESOLVED_DECLARED_MODEL=""
+    [ -n "$agent_name_qualified" ] || return 0
+    local agent_name local_agent_path shadowed_md plugin_name md_path
+    local dispatch_label field raw_tier portable_tier esc_raw esc_reason esc_tier
+    local base_rank esc_rank resolved_tier declared_model ts
+    agent_name=$(bare_agent "$agent_name_qualified")
+
+    # D8: run-marker roster guard + local-agent shadowing check
+    if [ "$marker_active" = true ]; then
+        case "$agent_name_qualified" in
+            *:*) ;;
+            self|research|browser|image-generator|teamwork|teamwork_preview) ;;
+            *)
+                if local_agent_path=$(find_local_agent "$agent_name"); then
+                    if ! bare_agent_in_roster "$agent_name" "$roster_json"; then
+                        ts=$(now_iso)
+                        log_line "[${ts}] DENIED local agent=${agent_name} path=${local_agent_path}"
+                        deny "[model-enforcement] '${agent_name}' (${local_agent_path}) is not part of this SDLC pipeline run's roster. Re-dispatch using the active profile's declared agent, or add it under agent_overrides in .agents/sdlc.local.yaml. If no pipeline is running, remove ${marker_path}."
+                    fi
+                    if shadowed_md=$(find_plugin_agent "$agent_name" "$agent_name_qualified"); then
+                        plugin_name=$(basename "$(dirname "$(dirname "$shadowed_md")")")
+                        ts=$(now_iso)
+                        log_line "[${ts}] DENIED shadowed local agent=${agent_name} local=${local_agent_path} plugin=${shadowed_md}"
+                        deny "[model-enforcement] Unqualified '${agent_name}' would be shadowed by local agent (${local_agent_path}) instead of plugin agent (${shadowed_md}). Re-dispatch using the qualified name '${plugin_name}:${agent_name}'."
+                    fi
+                fi
+                ;;
+        esac
+    fi
+
+    # Locate plugin agent .md
+    md_path=$(find_plugin_agent "$agent_name" "$agent_name_qualified") || return 0
+    [ -n "$md_path" ] || return 0
+
+    # Extract declared tier from frontmatter (model_plan when [pass:plan])
+    dispatch_label=$(extract_trailer_field "$prompt_text" "dispatch_label")
+    [ -n "$dispatch_label" ] || dispatch_label="$role"
+
+    field="model"
+    case "${dispatch_label} ${role}" in
+        *"[pass:plan]"*) field="model_plan" ;;
+    esac
+
+    raw_tier=$(extract_fm "$md_path" "$field")
+    if [ -z "$raw_tier" ] && [ "$field" = "model_plan" ]; then
+        raw_tier=$(extract_fm "$md_path" "model")
+    fi
+    [ -n "$raw_tier" ] || return 0
+
+    portable_tier=$(normalize_portable_tier "$raw_tier")
+    [ -n "$portable_tier" ] || return 0
+
+    # Deterministic upward-only escalation via prompt trailers
+    resolved_tier="$portable_tier"
+    esc_raw=$(extract_trailer_field "$prompt_text" "escalated_model" | tr -d "\"'[:space:]")
+    esc_reason=$(extract_trailer_field "$prompt_text" "escalation_reason")
+    if [ -n "$esc_raw" ] && [ -n "$esc_reason" ]; then
+        esc_tier=$(normalize_portable_tier "$esc_raw")
+        base_rank=$(tier_rank "$portable_tier")
+        esc_rank=$(tier_rank "$esc_tier")
+        if [ "$base_rank" -gt 0 ] && [ "$esc_rank" -gt "$base_rank" ]; then
+            resolved_tier="$esc_tier"
+            ts=$(now_iso)
+            log_line "[${ts}] ESCALATED agent=${agent_name} tier=${esc_tier} reason=${esc_reason}"
+        fi
+    fi
+
+    # Apply routing mode (only pro|flash|flash_lite|inherit are valid)
+    if [ "$routing_mode" = "inherit-pro" ] && [ "$resolved_tier" = "pro" ]; then
+        declared_model="inherit"
+    else
+        declared_model="$resolved_tier"
+    fi
+
+    if [ "$requested_model" != "$declared_model" ]; then
+        ts=$(now_iso)
+        log_line "[${ts}] CORRECTED agent=${agent_name} field=${field} mode=${routing_mode} requested=${requested_model:-absent} enforced=${declared_model}"
+        RESOLVED_DECLARED_MODEL="$declared_model"
+    fi
+}
+
+is_subagents_array() {
+    if [ "$tool" = jq ]; then
+        printf '%s' "$payload" | jq -e '(.toolCall.args.Subagents | type) == "array"' >/dev/null 2>&1
+    else
+        printf '%s' "$payload" | python3 -c '
+import json, sys
+try:
+    d = json.load(sys.stdin)
+    sys.exit(0 if isinstance((((d.get("toolCall") or {}).get("args") or {}).get("Subagents")), list) else 1)
+except Exception:
+    sys.exit(1)
+' >/dev/null 2>&1
+    fi
+}
+
+changed=false
+if is_subagents_array; then
+    if [ "$tool" = jq ]; then
+        subagents_json=$(printf '%s' "$payload" | jq -c '.toolCall.args.Subagents' 2>/dev/null || echo '[]')
+        count=$(printf '%s' "$subagents_json" | jq 'length' 2>/dev/null || echo 0)
+        i=0
+        while [ "$i" -lt "$count" ]; do
+            entry=$(printf '%s' "$subagents_json" | jq -c --argjson i "$i" '.[$i]' 2>/dev/null || echo '{}')
+            tname=$(printf '%s' "$entry" | jq -r '.TypeName // empty' 2>/dev/null)
+            role=$(printf '%s' "$entry" | jq -r '.Role // empty' 2>/dev/null)
+            rmodel=$(printf '%s' "$entry" | jq -r '.Model // empty' 2>/dev/null)
+            ptext=$(printf '%s' "$entry" | jq -r '.Prompt // empty' 2>/dev/null)
+            resolve_entry "$tname" "$role" "$rmodel" "$ptext"
+            if [ -n "$RESOLVED_DECLARED_MODEL" ]; then
+                subagents_json=$(printf '%s' "$subagents_json" | jq -c --argjson i "$i" --arg m "$RESOLVED_DECLARED_MODEL" '.[$i].Model = $m')
+                changed=true
+            fi
+            i=$((i + 1))
+        done
+    else
+        subagents_json=$(json_get "$payload" "toolCall.args.Subagents")
+        count=$(printf '%s' "$subagents_json" | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))' 2>/dev/null || echo 0)
+        i=0
+        while [ "$i" -lt "$count" ]; do
+            entry=$(printf '%s' "$subagents_json" | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin)[int(sys.argv[1])]))' "$i" 2>/dev/null || echo '{}')
+            tname=$(json_get "$entry" "TypeName")
+            role=$(json_get "$entry" "Role")
+            rmodel=$(json_get "$entry" "Model")
+            ptext=$(json_get "$entry" "Prompt")
+            resolve_entry "$tname" "$role" "$rmodel" "$ptext"
+            if [ -n "$RESOLVED_DECLARED_MODEL" ]; then
+                subagents_json=$(printf '%s' "$subagents_json" | python3 -c 'import json,sys; a=json.load(sys.stdin); a[int(sys.argv[1])]["Model"]=sys.argv[2]; print(json.dumps(a, separators=(",",":")))' "$i" "$RESOLVED_DECLARED_MODEL")
+                changed=true
+            fi
+            i=$((i + 1))
+        done
+    fi
+    if [ "$changed" = true ]; then
+        overwrite_subagents "$subagents_json"
+    fi
 else
-    declared_model="$portable_tier"
+    tname=$(json_get "$payload" "toolCall.args.TypeName")
+    [ -n "$tname" ] || allow
+    rmodel=$(json_get "$payload" "toolCall.args.Model")
+    role=$(json_get "$payload" "toolCall.args.Role")
+    ptext=$(json_get "$payload" "toolCall.args.Prompt")
+    resolve_entry "$tname" "$role" "$rmodel" "$ptext"
+    if [ -n "$RESOLVED_DECLARED_MODEL" ]; then
+        overwrite_model "$RESOLVED_DECLARED_MODEL"
+    fi
 fi
 
-[ "$requested_model" = "$declared_model" ] && allow
-
-# ── 4. Rewrite Model via Antigravity PreToolUse overwrite ─────────────────────
-mkdir -p "$(dirname "$log_path")" 2>/dev/null || true
-ts=$(now_iso)
-printf '[%s] CORRECTED agent=%s field=%s mode=%s requested=%s enforced=%s\n' \
-    "$ts" "$agent_name" "$field" "$routing_mode" "${requested_model:-absent}" "$declared_model" >> "$log_path" 2>/dev/null || true
-
-overwrite_model "$declared_model"
+allow

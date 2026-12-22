@@ -93,6 +93,23 @@ out=$(bash "$PREFLIGHT" --plugins-root "$TMP_ROOT/does-not-exist")
 assert_field "empty root: no dependencies"            '.dependencies | length' "0" "$out"
 assert_field "empty root: all_satisfied vacuous"      '.all_satisfied' "true" "$out"
 
+STANDALONE="$TMP_ROOT/standalone"
+declare_deps "$STANDALONE/plugins" "mk/sdlc/2.0.0" '[{"name":"mattpocock-skills","policy":"warn","skills_used":["grilling"]}]'
+mkdir -p "$STANDALONE/skills/grilling"
+touch "$STANDALONE/skills/grilling/SKILL.md"
+out=$(bash "$PREFLIGHT" --plugins-root "$STANDALONE/plugins")
+assert_field "standalone: sibling skills dir found"   '.results["mattpocock-skills"]' "available" "$out"
+
+WS_ROOT="$TMP_ROOT/ws-plugins"
+WS_REPO="$TMP_ROOT/ws-repo"
+declare_deps "$WS_ROOT" "mk/vue-plugin/2.0.0" '[{"name":"frontend-design","policy":"warn","skills_used":["frontend-design"]}]'
+mkdir -p "$WS_REPO/.agents/skills/frontend-design"
+touch "$WS_REPO/.agents/skills/frontend-design/SKILL.md"
+out=$(bash "$PREFLIGHT" --plugins-root "$WS_ROOT")
+assert_field "workspace: missing without --repo"      '.results["frontend-design"]' "missing" "$out"
+out=$(bash "$PREFLIGHT" --plugins-root "$WS_ROOT" --repo "$WS_REPO")
+assert_field "workspace: found with --repo"           '.results["frontend-design"]' "available" "$out"
+
 echo
 printf '%d passed, %d failed\n' "$pass_count" "$fail_count"
 [ "$fail_count" -eq 0 ]

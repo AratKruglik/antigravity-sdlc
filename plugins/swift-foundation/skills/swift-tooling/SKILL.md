@@ -1,17 +1,7 @@
 ---
 name: swift-tooling
-description: |
-  Swift project tooling: Package.swift manifests (tools version, platforms, products, targets, dependencies, resources, plugins), dependency constraints and the Package.resolved policy, swift build / test / run, xcodebuild for Xcode projects (schemes, destinations, test plans), Xcode project styles (buildable folders, Tuist, XcodeGen, legacy groups), formatters and linters (swift-format, SwiftFormat, SwiftLint), xcconfig files. Stack-agnostic — referenced by swift-plugin and apple-plugin.
-
-  Use this skill to:
-  - Add a dependency or a target the way the project already manages them.
-  - Make sure a new file is actually compiled.
-  - Run the project's own formatter, linter, build and tests the way CI does.
-
-  Do not use this skill for:
-  - Language idioms — see swift-foundation:swift-conventions.
-  - Testing patterns — see swift-foundation:swift-testing.
-paths: ["**/Package.swift", "**/Package.resolved", "**/*.xcconfig", "**/Project.swift", "**/Tuist.swift", "**/project.yml", "**/.swiftlint.yml", "**/.swift-format", "**/.swiftformat"]
+description: "Swift tooling: Package.swift/Package.resolved, swift build/test/run, xcodebuild schemes/destinations/test plans, Tuist/XcodeGen/xcconfig, swift-format/SwiftFormat/SwiftLint. Not for: Swift idioms or testing."
+disable-slash-command: true
 ---
 
 # Swift Tooling

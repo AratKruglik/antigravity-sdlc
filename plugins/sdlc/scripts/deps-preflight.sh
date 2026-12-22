@@ -12,12 +12,13 @@
 # `parse_errors`; without jq the script prints a minimal JSON object with `error` set.
 #
 # Usage:
-#   deps-preflight.sh [--plugins-root <path>] [--dev-root <path>] [--write-cache] [--cache-dir <path>]
+#   deps-preflight.sh [--plugins-root <path>] [--dev-root <path>] [--repo <path>] [--write-cache] [--cache-dir <path>]
 #
 #   --plugins-root  Root searched recursively for runtime-dependencies.json and skills.
 #                   Default ~/.gemini/config/plugins.
 #   --dev-root      A marketplace checkout: <dev-root>/plugins/*/runtime-dependencies.json
 #                   is scanned too (and <dev-root>/plugins/*/skills for skill lookup).
+#   --repo          Workspace root whose .agents/skills/ is checked for standalone skills.
 #   --write-cache   Also write the result to {cache-dir}/deps-preflight.json after printing it.
 #   --cache-dir     Override the cache directory. Default ${PLUGIN_DATA} when Antigravity
 #                   provides the plugin data dir, else ~/.gemini/config (file name becomes
@@ -26,6 +27,7 @@ set -uo pipefail
 
 plugins_root="${HOME}/.gemini/config/plugins"
 dev_root=""
+repo=""
 write_cache=false
 cache_dir=""
 
@@ -33,6 +35,7 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --plugins-root) plugins_root="${2:-}"; shift 2 ;;
         --dev-root)     dev_root="${2:-}"; shift 2 ;;
+        --repo)         repo="${2:-}"; shift 2 ;;
         --write-cache)  write_cache=true; shift ;;
         --cache-dir)    cache_dir="${2:-}"; shift 2 ;;
         *)              shift ;;
@@ -64,12 +67,31 @@ while IFS= read -r file; do
 done < <({ [ -d "$plugins_root" ] && find "$plugins_root" -name runtime-dependencies.json -type f 2>/dev/null; \
            [ -n "$dev_root" ] && [ -d "$dev_root/plugins" ] && find "$dev_root/plugins" -maxdepth 2 -name runtime-dependencies.json -type f 2>/dev/null; } | sort)
 
+skill_in_dir() {
+    local dir="$1" skill="$2" f
+    [ -d "$dir" ] || return 1
+    [ -f "${dir}/${skill}/SKILL.md" ] && return 0
+    for f in "${dir}"/*/"${skill}/SKILL.md"; do
+        [ -f "$f" ] && return 0
+    done
+    return 1
+}
+
 skill_available() {
     local dep="$1" skill="$2"
     if [ -d "$plugins_root" ] && [ -n "$(find "$plugins_root" -type f \( -path "*/${dep}/*skills/${skill}/SKILL.md" -o -path "*/${dep}/*skills/*/${skill}/SKILL.md" \) -print -quit 2>/dev/null)" ]; then
         return 0
     fi
     if [ -n "$dev_root" ] && [ -f "$dev_root/plugins/${dep}/skills/${skill}/SKILL.md" ]; then
+        return 0
+    fi
+    if skill_in_dir "$(dirname "${plugins_root%/}")/skills" "$skill"; then
+        return 0
+    fi
+    if [ "${plugins_root%/}" = "${HOME%/}/.gemini/config/plugins" ] && skill_in_dir "${HOME}/.agents/skills" "$skill"; then
+        return 0
+    fi
+    if [ -n "$repo" ] && [ -d "$repo" ] && skill_in_dir "${repo%/}/.agents/skills" "$skill"; then
         return 0
     fi
     return 1

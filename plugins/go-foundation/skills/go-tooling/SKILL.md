@@ -1,16 +1,7 @@
 ---
 name: go-tooling
-description: |
-  Go project tooling: go.mod (module path, go and toolchain directives, require / replace / exclude) and go.sum, adding and updating dependencies with go get and go mod tidy, go.work workspaces, vendoring, go build / run / test / vet, gofmt and goimports, golangci-lint and its config, build tags and go generate. Stack-agnostic — referenced by laravel-go-plugin.
-
-  Use this skill to:
-  - Add or update a dependency the way the project already manages them.
-  - Run the project's formatter, linter, build and tests the way CI does.
-
-  Do not use this skill for:
-  - Language idioms — see go-foundation:go-conventions.
-  - Testing patterns — see go-foundation:go-testing.
-paths: ["**/go.mod", "**/go.sum", "**/go.work", "**/.golangci.yml", "**/.golangci.yaml", "**/.golangci.toml"]
+description: "Go tooling: go.mod/go.sum, toolchain directives, go get/mod tidy, go.work workspaces, vendoring, go build/vet/test, gofmt/goimports, golangci-lint, build tags, go generate. Not for: Go idioms or testing."
+disable-slash-command: true
 ---
 
 # Go Tooling

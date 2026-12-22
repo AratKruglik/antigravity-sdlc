@@ -1,20 +1,7 @@
 ---
 name: efcore-patterns
-description: |
-  Entity Framework Core patterns for ASP.NET Core projects: DbContext design, code-first entity configuration (Fluent API via IEntityTypeConfiguration<T>), relations (HasOne/HasMany, cascade/restrict/set-null), indexes and unique constraints, projection to DTOs (Select + AsNoTracking), avoiding N+1 (Include, AsSplitQuery), transactions, parameterized raw SQL (FromSql with FormattableString), and connection string from IConfiguration. Works alongside aspnet-core-plugin:aspnet-conventions.
-
-  Use this skill to:
-  - Design a clean DbContext with ApplyConfigurationsFromAssembly for scalable entity registration.
-  - Configure entity properties (column types, max length, precision, nullability) via Fluent API.
-  - Avoid N+1 query problems with explicit Include / projection to DTOs.
-  - Use transactions correctly for multi-entity operations.
-  - Write parameterized raw SQL safely when LINQ is not expressive enough.
-
-  Do not use this skill for:
-  - Migration generation commands (that is efcore-specialist's job in the database extra phase).
-  - ASP.NET Core middleware, DI, or validation — see aspnet-core-plugin:aspnet-conventions.
-  - C# language idioms — see csharp-foundation:csharp-conventions.
-paths: ["**/*.cs", "**/Migrations/**"]
+description: "EF Core for ASP.NET Core: DbContext, IEntityTypeConfiguration<T> Fluent API, relations, indexes, AsNoTracking/Select DTO projection, N+1 (Include/AsSplitQuery), transactions, parameterized FromSql. Not for: running migrations (efcore-specialist), middleware, or C# idioms."
+disable-slash-command: true
 ---
 
 # EF Core Patterns

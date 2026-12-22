@@ -8,3 +8,13 @@ phases:
       - qa
       - security
   - documentation
+
+escalation:
+  - phase: development
+    pass: implement
+    when: security_critical_paths == true
+    model: pro
+  - phase: security
+    pass: fix
+    when: critical > 0
+    model: pro

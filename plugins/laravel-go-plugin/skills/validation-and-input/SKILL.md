@@ -1,11 +1,12 @@
 ---
 name: validation-and-input
-description: Validates request bodies, query strings, forms, uploads, and custom rules in Laravel for Go. Use when defining input or query structs, validating requests, handling PATCH updates, or writing custom validation rules.
+description: "Laravel for Go validation: request body/query structs, forms, uploads, PATCH updates, custom validation rules. Not for: Laravel for Rust/PHP, auth, or DB schema."
+disable-slash-command: true
 ---
 
 # Validation & Typed Request Input
 
-Consult `<docs>/validation.md` and `<docs>/requests.md` (locate via `sh ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-go-plugin}/skills/writing-laravel-go-apps/scripts/docs-path.sh`) for the full rule catalog, nested/list validation, custom messages, and custom rule APIs.
+Consult `<docs>/validation.md` and `<docs>/requests.md` (locate via `sh ${PLUGIN_ROOT:-$HOME/.gemini/config/plugins/laravel-go-plugin}/skills/writing-laravel-go-apps/scripts/docs-path.sh`) for the full rule catalog, nested/list validation, custom messages, and custom rule APIs.
 
 ## Core Rules & Footguns
 

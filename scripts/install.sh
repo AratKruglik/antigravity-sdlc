@@ -3,9 +3,9 @@
 # automatic dependency resolution and optional auto-detection of project stack.
 #
 # Usage:
-#   ./scripts/install.sh --auto [TARGET_REPO] [--mode agy|copy|link|workspace] [--dry-run]
-#   ./scripts/install.sh <plugin1> [plugin2 ...] [--mode agy|copy|link|workspace] [--dry-run]
-#   ./scripts/install.sh --all [--mode agy|copy|link|workspace] [--dry-run]
+#   ./scripts/install.sh --auto [TARGET_REPO] [--mode agy|copy|link|workspace] [--plugins-path PATH] [--dry-run]
+#   ./scripts/install.sh <plugin1> [plugin2 ...] [--mode agy|copy|link|workspace] [--plugins-path PATH] [--dry-run]
+#   ./scripts/install.sh --all [--mode agy|copy|link|workspace] [--plugins-path PATH] [--dry-run]
 #   ./scripts/install.sh --list
 #
 # Modes:
@@ -13,7 +13,8 @@
 #             otherwise copy into ~/.gemini/config/plugins/<name>/.
 #   copy      Copy plugin folders directly into ~/.gemini/config/plugins/<name>/.
 #   link      Register plugins in ~/.gemini/config/plugins.json (zero-copy; git pull updates all).
-#   workspace Register plugins in <TARGET_REPO>/.agents/plugins.json (team-shareable via VCS).
+#   workspace Register plugins in <TARGET_REPO>/.agents/plugins.json (team-shareable via VCS;
+#             use --plugins-path PATH to specify a repo-relative or submodule path).
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -22,7 +23,7 @@ CATALOG="${REPO_ROOT}/catalog.json"
 DETECT_SCRIPT="${REPO_ROOT}/plugins/sdlc/scripts/detect-stack.sh"
 
 usage() {
-    sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 require_jq() {
@@ -38,6 +39,7 @@ all_mode=false
 list_mode=false
 dry_run=false
 target_repo="."
+plugins_path=""
 requested=()
 
 while [ $# -gt 0 ]; do
@@ -50,14 +52,15 @@ while [ $# -gt 0 ]; do
                 shift
             fi
             ;;
-        --all)       all_mode=true; shift ;;
-        --list)      list_mode=true; shift ;;
-        --mode)      mode="${2:-agy}"; shift 2 ;;
-        --repo)      target_repo="${2:-.}"; shift 2 ;;
-        --dry-run)   dry_run=true; shift ;;
-        -h|--help)   usage; exit 0 ;;
-        -*)          echo "Unknown flag: $1" >&2; usage >&2; exit 2 ;;
-        *)           requested+=("$1"); shift ;;
+        --all)          all_mode=true; shift ;;
+        --list)         list_mode=true; shift ;;
+        --mode)         mode="${2:-agy}"; shift 2 ;;
+        --repo)         target_repo="${2:-.}"; shift 2 ;;
+        --plugins-path) plugins_path="${2:-}"; shift 2 ;;
+        --dry-run)      dry_run=true; shift ;;
+        -h|--help)      usage; exit 0 ;;
+        -*)             echo "Unknown flag: $1" >&2; usage >&2; exit 2 ;;
+        *)              requested+=("$1"); shift ;;
     esac
 done
 
@@ -131,6 +134,12 @@ for p in "${resolved[@]}"; do
 done
 echo
 
+if [ "$all_mode" = true ] || [ "${#resolved[@]}" -gt 12 ]; then
+    echo "⚠️  Warning: activating ${#resolved[@]} plugins may exceed Antigravity's 20,000-token customization budget." >&2
+    echo "   For minimal token overhead, prefer: ./scripts/install.sh --auto /path/to/repo or explicit stack selection." >&2
+    echo >&2
+fi
+
 install_via_agy_or_copy() {
     local use_agy="$1"
     local global_dir="${HOME}/.gemini/config/plugins"
@@ -193,8 +202,33 @@ case "$mode" in
         register_plugins_json "${HOME}/.gemini/config/plugins.json" "${REPO_ROOT}/plugins"
         ;;
     workspace)
-        target_abs="$(cd "$target_repo" 2>/dev/null && pwd -P)"
-        register_plugins_json "${target_abs}/.agents/plugins.json" "${REPO_ROOT}/plugins"
+        target_abs="$(cd "$target_repo" 2>/dev/null && pwd -P)" || {
+            echo "Error: target repository not accessible: $target_repo" >&2; exit 1
+        }
+        ws_plugins_path="${REPO_ROOT}/plugins"
+        if [ -n "$plugins_path" ]; then
+            ws_plugins_path="$plugins_path"
+        else
+            rel_plugins=""
+            if command -v python3 >/dev/null 2>&1; then
+                rel_plugins=$(python3 -c 'import os, sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))' "${REPO_ROOT}/plugins" "$target_abs" 2>/dev/null || true)
+            fi
+            if [ -n "$rel_plugins" ]; then
+                case "$rel_plugins" in
+                    ../../..|../../../*)
+                        echo "⚠️  Warning: .agents/plugins.json contains a machine-specific absolute path (${REPO_ROOT}/plugins)." >&2
+                        echo "   Pass --plugins-path <relative-or-submodule-path> before committing for team portability." >&2
+                        ;;
+                    *)
+                        ws_plugins_path="$rel_plugins"
+                        ;;
+                esac
+            else
+                echo "⚠️  Warning: .agents/plugins.json contains a machine-specific absolute path (${REPO_ROOT}/plugins)." >&2
+                echo "   Pass --plugins-path <relative-or-submodule-path> before committing for team portability." >&2
+            fi
+        fi
+        register_plugins_json "${target_abs}/.agents/plugins.json" "$ws_plugins_path"
         ;;
     *)
         echo "Error: unknown mode '$mode' (expected: agy | copy | link | workspace)" >&2

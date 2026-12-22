@@ -1,6 +1,7 @@
 ---
 name: upgrading-laravel-rust
-description: Upgrades a Laravel for Rust application to the latest (or a specified) laravel-rust release, reads the new version's bundled upgrade guide, applies all applicable breaking-change migrations, and verifies clippy and the test suite. Use when asked to upgrade, update, or bump Laravel for Rust / laravel-rust.
+description: "Upgrading Laravel for Rust (laravel-rust): read bundled upgrade guide, apply breaking-change migrations, verify clippy and tests. Not for: Laravel for Go/PHP or routine feature work."
+disable-slash-command: true
 ---
 
 # Upgrading Laravel for Rust
@@ -50,7 +51,7 @@ If `laravel-rust` uses a local `[patch.crates-io]` override pointing at a local 
 Locate the bundled documentation directory for the **newly installed** `laravel-rust` version:
 
 ```sh
-bash ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-rust-plugin}/skills/writing-laravel-rust-apps/scripts/docs-path.sh
+bash ${PLUGIN_ROOT:-$HOME/.gemini/config/plugins/laravel-rust-plugin}/skills/writing-laravel-rust-apps/scripts/docs-path.sh
 ```
 
 Read `<docs>/upgrade.md` in full. Always read it *after* bumping `Cargo.toml` and updating `Cargo.lock` so you are reading the new release's upgrade instructions, not the old version's.

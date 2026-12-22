@@ -1,6 +1,7 @@
 ---
 name: status
-description: Show the active SDLC pipeline run — task, branch, one line per phase and the cost so far. Read-only; works on surfaces without the band mod.
+description: "Show active SDLC pipeline run status — task, branch, per-phase line, and cost. Read-only. Not for: starting, planning, or auditing runs."
+disable-model-invocation: true
 ---
 
 # /sdlc:status

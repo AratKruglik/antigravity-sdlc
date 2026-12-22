@@ -1,11 +1,12 @@
 ---
 name: database-and-models
-description: Builds models, relationships, queries, migrations, schema changes, and factories in Laravel for Go. Use when creating or modifying models under models/, writing migrations under database/migrations/, querying the database, or defining factories.
+description: "Laravel for Go database: models under models/, relationships, queries, database/migrations/ schema changes, factories. Not for: Laravel for Rust/PHP, auth policies, or Go idioms (go-conventions)."
+disable-slash-command: true
 ---
 
 # Database, Models & Migrations
 
-Consult the installed framework docs (locate via `sh ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-go-plugin}/skills/writing-laravel-go-apps/scripts/docs-path.sh`) for full API details: `models.md`, `model-relationships.md`, `migrations.md`, `schema.md`, `queries.md`, `pagination.md`, `factories.md`, and `database.md`.
+Consult the installed framework docs (locate via `sh ${PLUGIN_ROOT:-$HOME/.gemini/config/plugins/laravel-go-plugin}/skills/writing-laravel-go-apps/scripts/docs-path.sh`) for full API details: `models.md`, `model-relationships.md`, `migrations.md`, `schema.md`, `queries.md`, `pagination.md`, `factories.md`, and `database.md`.
 
 ## Models & Relationships
 

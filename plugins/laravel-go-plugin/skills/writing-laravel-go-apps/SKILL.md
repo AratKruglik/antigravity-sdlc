@@ -1,6 +1,7 @@
 ---
 name: writing-laravel-go-apps
-description: Builds and refactors Laravel for Go application code using the installed framework's Markdown documentation, resource-oriented handlers, and idiomatic Laravel for Go patterns. Use when adding features, routes, handlers, models, migrations, validation, jobs, mail, events, scheduling, or any backend application code.
+description: "Laravel for Go backend development: installed framework Markdown docs, resource-oriented handlers, routes, mail, events, scheduling, idiomatic patterns. Not for: Laravel for Rust/PHP, upgrades, or Inertia UI."
+disable-slash-command: true
 ---
 
 # Writing Laravel for Go Applications
@@ -12,7 +13,7 @@ The `go.laravel.com` module bundles the complete Markdown documentation for the 
 Locate the docs directory for this project:
 
 ```sh
-sh ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-go-plugin}/skills/writing-laravel-go-apps/scripts/docs-path.sh
+sh ${PLUGIN_ROOT:-$HOME/.gemini/config/plugins/laravel-go-plugin}/skills/writing-laravel-go-apps/scripts/docs-path.sh
 ```
 
 Start with `<docs>/documentation.md` for the full table of contents, or open the guide you need directly:

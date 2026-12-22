@@ -1,18 +1,7 @@
 ---
 name: npm-patterns
-description: |
-  Package management discipline for any JavaScript/TypeScript project: dependency declaration, semver, scripts conventions, lockfile hygiene, package-manager detection (npm/yarn/pnpm). Stack-agnostic — referenced by every JS/TS framework plugin in the marketplace.
-
-  Use this skill to:
-  - Add a dependency correctly (right field, right semver range).
-  - Pick the project's package manager from lockfile.
-  - Define `scripts` entries that match conventions.
-  - Avoid lockfile mistakes (manual edits, wrong commits).
-
-  Do not use this skill for:
-  - Code-level conventions (see the active framework plugin's conventions skill).
-  - Framework-specific package patterns (NestJS modules, Angular schematics, Expo SDK choice etc.).
-paths: ["package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", ".npmrc"]
+description: "JS/TS package management: npm/yarn/pnpm lockfile detection, dependency placement, semver ranges, scripts conventions, lockfile hygiene. Not for: framework code conventions or NestJS/Angular/Expo package specifics."
+disable-slash-command: true
 ---
 
 # npm / yarn / pnpm Patterns (stack-agnostic)

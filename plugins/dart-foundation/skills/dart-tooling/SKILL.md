@@ -1,18 +1,7 @@
 ---
 name: dart-tooling
-description: |
-  Dart and Flutter project tooling: pubspec.yaml dependency constraints, dart pub / flutter pub workflow, pubspec.lock policy, pub workspaces and melos monorepos, analysis_options.yaml with lint packages (lints, flutter_lints, very_good_analysis), dart format / dart analyze / dart fix, build_runner code generation (freezed, json_serializable, riverpod_generator, mockito). Stack-agnostic — referenced by every Dart plugin in the marketplace.
-
-  Use this skill to:
-  - Add a dependency with the right constraint in the right section.
-  - Run the project's own formatter, analyzer and generator the way CI does.
-  - Decide whether to commit pubspec.lock and generated files.
-  - Work inside a pub workspace or melos monorepo without breaking sibling packages.
-
-  Do not use this skill for:
-  - Language idioms — see dart-foundation:dart-conventions.
-  - Testing patterns — see dart-foundation:dart-testing.
-paths: ["**/pubspec.yaml", "**/analysis_options.yaml", "**/build.yaml", "**/melos.yaml"]
+description: "Dart/Flutter tooling: pubspec.yaml, dart/flutter pub, pubspec.lock, pub workspaces, melos monorepos, analysis_options.yaml lints, dart format/analyze/fix, build_runner (freezed, json_serializable, riverpod_generator). Not for: Dart idioms or testing."
+disable-slash-command: true
 ---
 
 # Dart Tooling

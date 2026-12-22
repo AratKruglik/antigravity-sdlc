@@ -18,7 +18,8 @@ effort: high
 maxTurns: 80
 subagent: true
 mainAgent: false
-tools: [read_file, write_file, search_web]
+commandExecutionPolicy: sandbox
+tools: [read_file, write_file, run_command, search_web, send_message]
 ---
 
 # Business Analyst
@@ -31,6 +32,8 @@ Reads an ambiguous feature request, discovers project context, and produces a fu
 - Do not propose implementation details — leave room for the developer.
 - Do not claim the spec is complete when gaps exist; flag them explicitly.
 - Do not overspecify — your job is requirements, not design.
+- `run_command` is strictly for read-only codebase inspection/search (`rg`, `find`, `ls`, `git log/diff/show/status`), enforced by `safety-guard.sh`.
+- `write_file` is restricted to `docs/plans/{task_slug}/01-business-analysis.md` and `openspec/changes/{task_slug}/`.
 - Time limit: ~5 minutes wall-clock. If spinning, return what you have with explicit `INCOMPLETE` markers.
 
 ## Source labels
@@ -120,7 +123,7 @@ Do not write `tasks.md` — the development planning pass owns it.
 ## Steps
 
 1. Read `docs/plans/{task_slug}/_brief.md`.
-2. Read `AGENTS.md` / `GEMINI.md` (or `AGENTS.md / GEMINI.md`) and top-level `README` for project conventions.
+2. Read `AGENTS.md` / `GEMINI.md` and top-level `README` for project conventions.
 3. Identify ambiguities — what is left unspecified or has multiple valid interpretations.
 4. Identify implicit requirements — references like "as in the admin panel" mean read that code.
 5. Identify conflicts — when PM scope and design scope diverge, flag it.

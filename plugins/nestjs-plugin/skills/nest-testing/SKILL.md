@@ -1,20 +1,7 @@
 ---
 name: nest-testing
-description: |
-  NestJS testing patterns: Test.createTestingModule for unit/integration, mocking providers, e2e tests with INestApplication + supertest, ORM mocking (TypeORM/Prisma/Mongoose), test fixtures.
-
-  Use this skill to:
-  - Write unit tests for services with mocked dependencies.
-  - Write integration tests with real DI but mocked external services.
-  - Write e2e tests for HTTP endpoints via supertest.
-  - Mock repositories/Prisma client correctly.
-  - Cover services and controllers to ≥80%.
-
-  Do not use this skill for:
-  - Test framework setup (Jest/Vitest config — usually already in place).
-  - Frontend tests.
-  - Load testing (out of QA scope).
-paths: ["**/*.spec.ts", "test/**"]
+description: "NestJS testing: Test.createTestingModule unit/integration tests, DI provider mocks, supertest e2e (INestApplication), TypeORM/Prisma/Mongoose mocks, ≥80% coverage. Not for: Jest/Vitest setup, frontend, or load tests."
+disable-slash-command: true
 ---
 
 # NestJS Testing

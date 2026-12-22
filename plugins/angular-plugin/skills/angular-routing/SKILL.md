@@ -1,21 +1,7 @@
 ---
 name: angular-routing
-description: |
-  Angular Router (built-in `@angular/router`) — route configuration for standalone and NgModule projects, functional guards (Angular 14.1+), lazy loading, route resolvers, typed params via signals/observables, programmatic navigation, route data and meta.
-
-  Use this skill to:
-  - Configure routes (standalone-style or NgModule-style).
-  - Use functional guards (canActivate as function, preferred over class-based in 17+).
-  - Lazy-load components or feature modules.
-  - Implement auth guards via route meta + functional guards.
-  - Read params/queries via `inject(ActivatedRoute)` + signals or RxJS.
-
-  Do not use this skill for:
-  - General conventions (see angular-conventions).
-  - State management (see angular-state-and-rx).
-  - Forms (see angular-forms).
-  - Testing routes (see angular-testing).
-paths: ["src/**/*.ts"]
+description: "Angular Router (@angular/router): standalone/NgModule routes, functional guards (canActivate), lazy loading, resolvers, typed signal/RxJS params, route meta. Not for: general conventions, state, forms, or testing."
+disable-slash-command: true
 ---
 
 # Angular Routing

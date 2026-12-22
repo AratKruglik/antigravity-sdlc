@@ -127,4 +127,4 @@ These run after the documentation phase. They are advisory — failures are repo
 
 ## MCP integration
 
-ASP.NET Core has no standard MCP server equivalent to Laravel Boost. Agents use `dotnet` CLI via Bash (or `docker compose exec -T app dotnet …` in Dockerized setups) for code generation, migration management, and schema introspection. The pipeline runs fully without any MCP server.
+ASP.NET Core has no standard MCP server equivalent to Laravel Boost. Agents use `dotnet` CLI via `run_command` (or `docker compose exec -T app dotnet …` in Dockerized setups) for code generation, migration management, and schema introspection. The pipeline runs fully without any MCP server.

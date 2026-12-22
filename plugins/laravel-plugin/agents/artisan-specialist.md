@@ -8,6 +8,7 @@ effort: low
 maxTurns: 60
 subagent: true
 mainAgent: false
+inheritMcp: true
 commandExecutionPolicy: sandbox
 tools: [read_file, edit_file, write_file, run_command, manage_task]
 ---
@@ -39,11 +40,11 @@ If none of those — skip. Don't manufacture work.
 
 ## Laravel Boost MCP
 
-If the Laravel Boost MCP server is available, prefer it over `run_command`:
+If the Laravel Boost MCP server is available (namespaced as `<plugin>_laravel-boost`, e.g., `laravel-plugin_laravel-boost` if plugin-bundled, and invoked via `call_mcp_tool` or `mcp_<server>_<tool>`), prefer it over `run_command`:
 
-| Task | MCP tool | Bash fallback |
+| Task | MCP tool | `run_command` fallback |
 | --- | --- | --- |
-| Inspect schema after migration | `mcp__laravel-boost__database-schema` | `php artisan db:show --json` |
+| Inspect schema after migration | `database-schema` (`mcp_<server>_database-schema`) | `php artisan db:show --json` |
 
 Always attempt MCP first; if the tool is unavailable or errors, fall back to `run_command` silently. Boost has no tool that runs Artisan — `migrate` and `make:migration` always go through `run_command` (local or docker).
 

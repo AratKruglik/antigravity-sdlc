@@ -1,21 +1,7 @@
 ---
 name: vue-testing
-description: |
-  Testing Vue 3 SPAs: Vitest + @vue/test-utils, RTL-style alternatives, Pinia testing via createTestingPinia, composable testing, msw for network mocks, Cypress component testing, Playwright e2e.
-
-  Use this skill to:
-  - Set up Vitest for Vue 3 with jsdom + @vue/test-utils.
-  - Pick mount vs shallowMount.
-  - Test components by props/emits/slots contract.
-  - Mock Pinia stores in tests.
-  - Test composables in isolation.
-  - Set up Playwright or Cypress for end-to-end.
-
-  Do not use this skill for:
-  - General Vue conventions (see vue-conventions).
-  - State patterns (see vue-state-management).
-  - Form-specific patterns (see vue-forms).
-paths: ["**/*.spec.{ts,js}", "**/*.test.{ts,js}", "tests/**"]
+description: "Vue 3 testing: Vitest + jsdom + @vue/test-utils (mount/shallowMount), createTestingPinia, composable tests, msw mocks, Cypress component, Playwright e2e. Not for: SFC conventions, state, or form patterns."
+disable-slash-command: true
 ---
 
 # Vue 3 Testing Patterns

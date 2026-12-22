@@ -1,20 +1,7 @@
 ---
 name: react-testing
-description: |
-  Testing React SPAs: React Testing Library + Vitest/Jest for components and hooks, msw for network mocks, Playwright/Cypress for e2e. Query priority, user events, async assertions, mocking patterns.
-
-  Use this skill to:
-  - Pick the right runner (Vitest vs Jest) and setup.
-  - Write component tests with RTL using accessible queries.
-  - Test custom hooks via renderHook.
-  - Mock network with msw at the boundary.
-  - Set up Playwright or Cypress for end-to-end coverage.
-
-  Do not use this skill for:
-  - General React conventions (see react-conventions).
-  - State management testing patterns specific to a store lib (see react-state-management).
-  - Form-specific testing (apply react-forms patterns inside test).
-paths: ["**/*.test.{ts,tsx,js,jsx}", "src/**/__tests__/**"]
+description: "React SPA testing: Vitest/Jest + React Testing Library accessible queries, renderHook, msw network mocks, Playwright/Cypress e2e. Not for: React Native testing (rn-testing), conventions, or store specifics."
+disable-slash-command: true
 ---
 
 # React Testing Patterns

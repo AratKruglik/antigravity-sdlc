@@ -1,20 +1,7 @@
 ---
 name: dart-conventions
-description: |
-  Modern Dart idioms for any Dart project (Dart 3+): sound null safety, records, patterns and switch expressions, sealed/final/base/interface class modifiers, extension types, Future/Stream discipline, immutability, Effective Dart naming, library layout. Apply when the project is a Dart 3 project (pure Dart or Flutter). Stack-agnostic — referenced by every Dart plugin in the marketplace.
-
-  Use this skill to:
-  - Write null-safe code without `!` sprinkled over every access.
-  - Model closed type hierarchies with sealed classes and exhaustive switch expressions.
-  - Return multiple values with records instead of ad-hoc wrapper classes.
-  - Write correct async code (no unawaited futures, no leaked stream subscriptions).
-  - Lay out a package the way the Dart tooling expects (lib/, lib/src/, bin/, test/).
-
-  Do not use this skill for:
-  - Flutter widgets, state management or navigation — see flutter-plugin skills.
-  - pubspec, lints and code generation — see dart-foundation:dart-tooling.
-  - Testing patterns — see dart-foundation:dart-testing.
-paths: ["**/*.dart"]
+description: "Dart 3+ idioms: sound null safety, records, patterns/switch expressions, sealed/final/base/interface classes, extension types, Future/Stream discipline, Effective Dart naming, package layout. Not for: Flutter widgets/state, pubspec tooling, or tests."
+disable-slash-command: true
 ---
 
 # Dart Conventions (stack-agnostic, Dart 3+)

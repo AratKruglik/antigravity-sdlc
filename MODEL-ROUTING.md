@@ -9,10 +9,15 @@
 > | **Gemini Helium** (`gemini-helium`, released 2026-12-18) | `Low`, `Medium`, `High` (default), **`Extra` (`xhigh`)** | 512K | **All plans** (default on Free, Plus, Pro trial) | Latest fast subagent execution model: Dev `[pass:implement]` (`Medium`), `qa-engineer` (`Medium`), DB specialists (`Low`) |
 > | **Gemini Hydrogen** (`gemini-4-hydrogen`) | `Low`, `Medium`, `High`, `Extra` | 512K | **All plans** | Earlier fast execution sibling (Enterprise Orchestrator executor) |
 > | **`pro` / `flash` / `flash_lite`** (portable aliases) | Managed by harness | — | **All plans** | Default `routing_mode: portable` tiers in `agents/*.md` frontmatter and `invoke_subagent` (`pro` → Neon/Carbon, `flash` → Helium/Hydrogen, `flash_lite` → `document-writer`) |
-> | **Orchestrator** (`Orchestrator (Neon)` / `(Carbon)`) | Planner + Executor pair | 512K | Paid Pro, Ultra, Enterprise | Recommended model for the main parent session |
+> | **Orchestrator** (`Orchestrator (Neon)` / `(Carbon)`) | Planner + Executor pair | 512K | Paid Pro, Ultra, Enterprise | Single-agent conversations; **not** recommended for `/sdlc:start` parent sessions (adds double Planner→Executor roundtrips on mechanical wakeups) |
 > | **Claude Opus 5.5 / Sonnet 5.5** (partner models) | Thinking | — | Paid Pro (non-trial), Ultra, Enterprise | Priced automatically in `references/pricing.json` if selected |
 >
-> Set `routing_mode: precision` in `.agents/sdlc.local.yaml` (or `SDLC_ROUTING_MODE=precision`) on paid plans to route subagents directly to `Gemini Neon (XHigh)` / `Gemini Neon (High)` / `Gemini Helium (Medium)` / `Gemini Helium (Low)` / `flash_lite`. Leave `routing_mode: portable` (default) for universal compatibility across Free, Plus, trial, and paid plans.
+> **Routing modes (`routing_mode` in `.agents/sdlc.local.yaml` or `SDLC_ROUTING_MODE`):**
+> - **`portable` (default):** passes universal `invoke_subagent` `Model` aliases (`pro` / `flash` / `flash_lite`) across Free, Plus, trial, and paid plans.
+> - **`inherit-pro`:** maps `pro`-tier dispatches (`business-analyst`, `security-analyst`, Dev `[pass:plan]`) to `inherit` so paid-plan users pass their exact session model and effort (e.g. `Gemini Neon` at `High` or `XHigh`) while keeping `flash` and `flash_lite` cheap.
+> - **`/swarm` & CLI `--model` / `--effort`:** exact per-worker model+effort strings apply only to `/swarm` or CLI `--model`/`--effort` flags, not `invoke_subagent`'s `Model` field.
+>
+> **Parent session recommendation:** select **`Gemini Helium (Medium/High)`** (or `Gemini Neon (Low)`) for routine `/sdlc:start` runs instead of `Orchestrator (Neon)` to avoid wasteful double Planner→Executor roundtrips on mechanical orchestrator wakeups. Use `Gemini Neon` (`High` or `XHigh`) with `routing_mode: inherit-pro` for `/sdlc:audit` or high-assurance runs.
 >
 > ---
 
@@ -27,43 +32,34 @@ source for the model-capability claims cited here. This document is the part tha
 
 ## 1. Summary
 
-The marketplace routes 29 agents across three model tiers. That routing was calibrated when
-Pro cost **5×** Flash per input token. It now costs **1.67×**. A 3× change in the central
-ratio invalidates the reasoning behind several decisions, and parts of the repo had already
-been repriced while others had not — the two halves contradicted each other.
+The marketplace routes 37 agents across three model tiers. That routing was calibrated when
+Pro cost **5×** Flash per input token. Under the live Gemini 4 lineup (`plugins/sdlc/references/pricing.json`),
+`pro` / `Gemini Neon` costs **4.17×** `flash` / `Gemini Helium` per input token ($2.50 vs $0.60)
+and **5×** per output token ($15.00 vs $3.00).
 
-Seven defects were found. Six are fixed; one (`effort` cannot be varied per dispatch) is an
-API constraint, documented rather than fixed.
-
-The headline routing change: **the development phase now runs its two passes on different
-tiers** — planning on Pro, implementation on Flash. The two-pass structure with a human
-approval gate already existed; both passes simply ran on the same model, so the structure
-carried no benefit.
+The headline routing change remains: **the development phase runs its two passes on different
+tiers** — planning on `pro` (`model_plan`), implementation on `flash` (`model`). The leverage is
+in the small, human-gated planning pass, while bulk implementation against an approved spec runs
+at `flash` rates.
 
 ---
 
-## 2. What changed in the economics
+## 2. Current Gemini 4 reference economics
 
-| | Previous generation | Current generation |
-|---|---|---|
-| Pro : Flash (input) | $15 : $3 = **5.0×** | $5 : $3 = **1.67×** |
-| Pro : Flash-Lite (input) | 15× | **5×** |
-| Flash intro rate | — | $2/$10 per MTok through 2026-08-31 → Pro : Flash = 2.5× |
+Single source of truth: [`plugins/sdlc/references/pricing.json`](plugins/sdlc/references/pricing.json) (updated 2026-12-19, USD per MTok; on fixed-quota plans these serve as a relative cost-weight index):
 
-List prices per MTok (input / cached input / output):
+| Tier / Model | Input | Cached input (`0.10×`) | Output | Input ratio vs `flash` |
+|---|---|---|---|---|
+| `pro` / `Gemini Neon` | $2.50 | $0.25 | $15.00 | **4.17×** |
+| `flash` / `Gemini Helium` / `Hydrogen` | $0.60 | $0.06 | $3.00 | 1.00× |
+| `flash_lite` | $0.15 | $0.015 | $0.60 | 0.25× |
 
-| Tier | Input | Cached input | Output |
-|---|---|---|---|
-| `pro` | $5 | $0.50 | $25 |
-| `flash` | $3 | $0.30 | $15 |
-| `flash_lite` | $1 | $0.10 | $5 |
+*(Legacy Claude calibration before the Gemini 4 port used `$5/$25` Opus, `$3/$15` Sonnet, and `$1/$5` Haiku; `claude-opus` and `claude-sonnet` remain priced in `pricing.json` if selected.)*
 
-`CHANGELOG.md` records the decision that moved 18 stack architects from Pro down to Flash.
-It was correct at 5×. At 1.67× the question reopens — but the answer is **not** "put the
-architects back on Pro". The development phase is the largest token line in the pipeline
-(~250K input for a medium feature), and paying Pro rates for bulk implementation against an
-already-approved spec buys little. The leverage is in the *planning* pass, which is small,
-gated by a human, and determines everything downstream. Hence the split in §4.1.
+Moving all architects back onto `pro` would multiply the largest token line in the pipeline
+(~250K input for a medium feature) by >4×. Instead, keeping bulk implementation on `flash` while
+running only the small, human-gated planning pass on `pro` (plus declarative upward escalation on
+risk signals in §8) captures nearly all the quality benefit at a fraction of the cost.
 
 ---
 
@@ -186,7 +182,7 @@ orchestrator improvised, because nothing enforced that `subagent_type` must come
 `EFFECTIVE_PROFILE.agents_per_phase`. The hook's `.md not found — skipping model check`
 warning was not the bug; it was the only signal that this had happened, since the two
 dispatches also dropped the `description: "Phase N/total: ..."` contract (ruling out a
-description-pattern gate) and used `run_in_background: true` (skipping Step 3d artifact
+description-pattern gate) and used legacy background dispatch (`run_in_background`, skipping Step 3d artifact
 validation and 3d-1 telemetry for both phases).
 
 **Fixed:**
@@ -335,64 +331,43 @@ ceiling is reachable on large batches.
 
 ---
 
-## 7. Cost impact
+## 7. Cost impact (Gemini 4 reference rates)
 
-Estimated cost for a medium feature, before and after. **These are estimates, not
-measurements** — see `docs/cost-baseline.md`.
+Estimated cost for a medium feature under [`plugins/sdlc/references/pricing.json`](plugins/sdlc/references/pricing.json) (`pro`/`Neon` `$2.50/$15.00`, `flash`/`Helium` `$0.60/$3.00`, `flash_lite` `$0.15/$0.60`, cache read `0.10×`). **These are estimates, not measurements** — see `docs/cost-baseline.md`.
 
-| Phase | Tier | Before | After (standard) | After (intro rate) |
+| Phase | Tier | Assumed Volume (in / out) | Cached (~60% hit) | Cold (no cache) |
 |---|---|---|---|---|
-| BA | opus/high | $0.28 | $0.28 | $0.28 |
-| Dev — plan | opus (new) | — | ~$0.50 | ~$0.50 |
-| Dev — implement | sonnet/medium | $0.87 | $0.87 | $0.58 |
-| QA | sonnet/medium | $0.38 | $0.38 | $0.25 |
-| Security | opus/xhigh | $0.28 | ~$0.35 | ~$0.35 |
-| Docs | haiku/low | $0.03 | $0.03 | $0.03 |
-| **Total** | | **~$1.84** | **~$2.40** | **~$1.98** |
+| BA | `pro`/`high` | 40K / 3K | ~$0.09 | ~$0.15 |
+| Dev — plan | `pro` | 80K / 4K | ~$0.15 | ~$0.26 |
+| Dev — implement | `flash`/`medium` | 250K / 8K | ~$0.09 | ~$0.17 |
+| QA *(+ optional `[pass:acceptance]`)* | `flash`/`medium` | 100K / 5K | ~$0.04 | ~$0.08 |
+| Security | `pro`/`xhigh` | 40K / 6K | ~$0.14 | ~$0.19 |
+| Docs | `flash_lite`/`low` | 20K / 1K | <$0.01 | <$0.01 |
+| **Core 6-row subtotal** | | | **~$0.52** | **~$0.85** |
+| **Typical medium feature** *(incl. acceptance pass & variance)* | | | **~$0.55–$0.75** | **~$1.10** |
 
-**This is an increase of roughly 30%, and it is a deliberate trade, not an oversight.** The
-argument is cost per *completed* task rather than cost per run: a development pass that starts
-from a weak plan is re-run, and it drags the QA and security phases with it. One avoided rework
-cycle on a medium feature costs more than the delta.
+The two-pass split (`pro` plans, `flash` implements) costs more than running planning on `flash`, and it is a deliberate trade: one avoided rework cycle on a medium feature costs more than the planning delta. Adding `[pass:acceptance]` only when `COMPLEXITY != small` and reusing idle subagents via `send_message` offset the extra spawn overhead.
 
 Two figures carry real uncertainty and are marked with `~`:
 
-- **Dev plan pass.** No measured token volume exists for a planning-only pass; 80K in / 4K out
-  is an assumption.
-- **Security at `xhigh`.** Thinking tokens bill at the output rate ($25/MTok), and how much
-  `xhigh` adds is not something this repo has measured. The row assumes output roughly doubles.
+- **Dev plan pass.** Assumed 80K in / 4K out; actual volumes vary with repository size.
+- **Security at `xhigh`.** Thinking tokens bill at the output rate (`$15.00`/MTok on `pro`/`Neon`); the row assumes output roughly doubles (6K vs 3K).
 
-Both are the same class of staleness as D1 — a plausible number nobody has checked. Populating
-`docs/cost-baseline.md` from real runs replaces them.
+Populating `docs/cost-baseline.md` from measured runs replaces both estimates.
 
-**Opting out.** If the increase is not wanted, `model_plan: sonnet` (or deleting the field) in
-an architect's frontmatter reverts that agent to single-tier behaviour with no other changes.
+**Opting out.** If the planning uplift is not wanted, `model_plan: flash` (or deleting the field) in an architect's frontmatter reverts that agent to single-tier behaviour with no other changes.
 
 ---
 
-## 8. Open item: complexity-based escalation
+## 8. Complexity & risk escalation — ✅ Implemented
 
-Model tier is currently static per agent. A better fit would escalate on task properties — a
-feature touching authentication, payments, or concurrency, or exceeding a file-count threshold,
-warrants Pro for implementation too, while a CRUD endpoint does not.
+Model tier is no longer strictly static per agent. Deterministic upward-only escalation is now **implemented** via:
 
-**Half-closed in v2.0.0.** The machine-readable complexity signal now exists — the BA
-compact summary's `COMPLEXITY:` line — and the recipe schema can consume it
-declaratively: a phase member may carry `when: complexity == large` (or `!=`), evaluated
-once after BA returns, per RESOLVER Step 4b. That covers *dropping* a phase on a small
-task.
+1. **Declarative `escalation:` rules in `recipes/*.yaml`:** evaluated deterministically against the BA compact summary's `COMPLEXITY:` line, `security_critical_paths` (from approved development plan files), and `critical > 0` (from `04-security.md`).
+2. **Upward-only enforcement in `hooks/enforce-agent-model.sh`:** when a recipe escalation rule fires, the orchestrator passes the escalated `Model` (respecting `routing_mode: inherit-pro`) **and** stamps `escalated_model:` + `escalation_reason:` into `=== PER-CALL CONTEXT ===`; `enforce-agent-model.sh` permits upward escalation to `pro` (never downgrades).
+3. **Post-dev dynamic skip-check (`scripts/post-dev-skip-check.sh`):** on prospective runs (`diff_scope == "prospective"`), runs once after `development` finishes; if `skip_security == true` and `security` has not run yet, skips `security` under rule `lightweight-no-db` and records it in `skip_rules_applied` (leaving `qa` running).
 
-What remains open is **escalating a model tier** on the same signal. `when:` removes
-members; it does not re-tier one. Doing that needs a place in the recipe to declare the
-escalation and a rule for how it interacts with `model_plan`, which is its own change.
-The constraint below still holds for it.
-
-The original framing, kept because the constraint outlives the gap: it needs a decision
-on how the BA phase signals complexity in a
-machine-readable way, plus a `workflow.schema.json` extension to declare the rule
-declaratively — enough design surface to belong in its own change. The escalation must stay
-deterministic and declared in the recipe, not inferred at dispatch time, or runs stop being
-reproducible.
+*(The BA `COMPLEXITY:` signal also continues to drive declarative `when:` phase gating — including skipping `[pass:acceptance]` on `small` tasks.)*
 
 ---
 

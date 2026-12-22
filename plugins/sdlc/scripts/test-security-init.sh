@@ -46,15 +46,16 @@ printf '{"dependencies":{"@inertiajs/vue3":"^1","vue":"^3"}}\n' > "$REPO/package
 OUT=$(run_init "$REPO")
 assert_eq "case1 exit 0" "0" "$?"
 assert_contains "case1 summary header" "✅ /sdlc:security-init complete" "$OUT"
-assert_contains "case1 sources merged in order" "sources: sdlc, js-foundation, vue-plugin, laravel-plugin" "$OUT"
+assert_contains "case1 sources merged in order" "sources: sdlc, js-foundation, php-foundation, vue-plugin, laravel-plugin" "$OUT"
 assert_eq "case1 yaml created" "yes" "$([ -f "$REPO/$YAML" ] && echo yes || echo no)"
 assert_eq "case1 md created" "yes" "$([ -f "$REPO/$MD" ] && echo yes || echo no)"
 assert_contains "case1 yaml begin marker" "# >>> sdlc-marketplace managed (do not edit inside this block) >>>" "$(cat "$REPO/$YAML")"
 assert_contains "case1 yaml end marker" "# <<< sdlc-marketplace managed <<<" "$(cat "$REPO/$YAML")"
 assert_contains "case1 core section" "# --- sdlc (core) ---" "$(cat "$REPO/$YAML")"
 assert_contains "case1 core rule carried verbatim" "rule_name: core_private_key_block" "$(cat "$REPO/$YAML")"
+assert_contains "case1 php-foundation section" "# --- php-foundation ---" "$(cat "$REPO/$YAML")"
 assert_contains "case1 laravel rule present" "# --- laravel-plugin ---" "$(cat "$REPO/$YAML")"
-expected_rules=$(for p in sdlc js-foundation vue-plugin laravel-plugin; do grep -c 'rule_name:' "$REAL_PLUGINS_ROOT/$p/security-patterns.yaml"; done | awk '{s+=$1} END{print s}')
+expected_rules=$(for p in sdlc js-foundation php-foundation vue-plugin laravel-plugin; do grep -c 'rule_name:' "$REAL_PLUGINS_ROOT/$p/security-patterns.yaml"; done | awk '{s+=$1} END{print s}')
 assert_eq "case1 every rule from every active source" "$expected_rules" "$(grep -c 'rule_name:' "$REPO/$YAML")"
 assert_eq "case1 no duplicate rule names" "$(grep 'rule_name:' "$REPO/$YAML" | wc -l | tr -d ' ')" "$(grep 'rule_name:' "$REPO/$YAML" | sort -u | wc -l | tr -d ' ')"
 assert_contains "case1 guidance heading" "## Stack-specific security guidance" "$(cat "$REPO/$MD")"
@@ -129,6 +130,28 @@ printf '{ not json\n' > "$REPO/$SETTINGS"
 OUT=$(run_init "$REPO")
 assert_contains "case7 invalid json warned" "is not valid JSON" "$OUT"
 assert_eq "case7 invalid json untouched" "{ not json" "$(cat "$REPO/$SETTINGS")"
+
+# ── Case 8: FastAPI project pulls python-foundation + fastapi-plugin rules ──
+REPO="$TMP_ROOT/fastapi"; mkdir -p "$REPO"
+printf '[project]\nname = "demo"\ndependencies = ["fastapi>=0.110"]\n' > "$REPO/pyproject.toml"
+OUT=$(run_init "$REPO")
+assert_eq "case8 exit 0" "0" "$?"
+assert_contains "case8 python-foundation section" "# --- python-foundation ---" "$(cat "$REPO/$YAML")"
+assert_contains "case8 fastapi-plugin section" "# --- fastapi-plugin ---" "$(cat "$REPO/$YAML")"
+assert_contains "case8 sources include python-foundation and fastapi-plugin" "sources: sdlc, python-foundation, fastapi-plugin, python-plugin" "$OUT"
+expected_py_rules=$(for p in sdlc python-foundation fastapi-plugin python-plugin; do grep -c 'rule_name:' "$REAL_PLUGINS_ROOT/$p/security-patterns.yaml"; done | awk '{s+=$1} END{print s}')
+assert_eq "case8 python-foundation + fastapi + python rule count" "$expected_py_rules" "$(grep -c 'rule_name:' "$REPO/$YAML")"
+
+# ── Case 9: laravel-rust project pulls rust-foundation + laravel-rust-plugin rules ──
+REPO="$TMP_ROOT/laravel-rust"; mkdir -p "$REPO"
+printf '[package]\nname = "demo"\n[dependencies]\nlaravel-rust = "0.1"\n' > "$REPO/Cargo.toml"
+OUT=$(run_init "$REPO")
+assert_eq "case9 exit 0" "0" "$?"
+assert_contains "case9 rust-foundation section" "# --- rust-foundation ---" "$(cat "$REPO/$YAML")"
+assert_contains "case9 laravel-rust-plugin section" "# --- laravel-rust-plugin ---" "$(cat "$REPO/$YAML")"
+assert_contains "case9 sources include rust-foundation and laravel-rust-plugin" "sdlc, rust-foundation, laravel-rust-plugin" "$OUT"
+expected_rs_rules=$(for p in sdlc rust-foundation laravel-rust-plugin; do grep -c 'rule_name:' "$REAL_PLUGINS_ROOT/$p/security-patterns.yaml"; done | awk '{s+=$1} END{print s}')
+assert_eq "case9 rust-foundation + laravel-rust rule count" "$expected_rs_rules" "$(grep -c 'rule_name:' "$REPO/$YAML")"
 
 echo
 echo "=== ${pass_count} passed, ${fail_count} failed ==="

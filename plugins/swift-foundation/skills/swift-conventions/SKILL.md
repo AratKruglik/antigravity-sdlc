@@ -1,19 +1,7 @@
 ---
 name: swift-conventions
-description: |
-  Swift language conventions for any Swift codebase: Swift 6 language mode, value types first, optionals without force-unwraps, error handling (throws, typed throws, Result), protocols and generics (some vs any), access control, strict concurrency (async/await, structured tasks, actors, Sendable, @MainActor, default actor isolation and approachable concurrency), memory (ARC, weak/unowned captures), and the Swift API Design Guidelines. Stack-agnostic — referenced by swift-plugin and apple-plugin.
-
-  Use this skill to:
-  - Write Swift that compiles cleanly under the project's language mode and concurrency checking.
-  - Choose between struct, enum, class and actor.
-  - Model failures and absence without crashes.
-  - Name APIs the way the rest of the Swift ecosystem does.
-
-  Do not use this skill for:
-  - Package / build / formatter setup — see swift-foundation:swift-tooling.
-  - Tests — see swift-foundation:swift-testing.
-  - SwiftUI views and state — see apple-plugin:swiftui-conventions and apple-plugin:swiftui-state.
-paths: ["**/*.swift"]
+description: "Swift 6 idioms: value types, safe optionals, throws/typed throws/Result, some vs any protocols, strict concurrency (async/await, actors, Sendable, @MainActor), ARC weak/unowned, API Guidelines. Not for: Package.swift/tooling, tests, or SwiftUI."
+disable-slash-command: true
 ---
 
 # Swift Conventions

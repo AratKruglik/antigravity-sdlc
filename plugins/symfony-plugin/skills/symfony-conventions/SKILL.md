@@ -1,16 +1,7 @@
 ---
 name: symfony-conventions
-description: |
-  Consolidated Symfony conventions (Symfony 6.4 / 7.4 / 8.x): attribute routing, controllers as services, autowiring/DI, Form types, Validation constraints, Voters for authorization, the Serializer/DTO contract, and Messenger. Apply when writing or reviewing Symfony backend code.
-  Activated automatically by symfony-plugin/stack.md as a convention skill for the development phase.
-
-  Apply when: writing or reviewing Symfony controllers, services, forms, validators, voters, and serialization.
-
-  Do not use this skill for:
-  - PHP language idioms (strict_types, enums, readonly) — see php-foundation:php-conventions.
-  - Doctrine queries / entities — see symfony-plugin:doctrine-patterns.
-  - Testing — injected by the QA phase (WebTestCase/KernelTestCase) + php-foundation:php-testing.
-paths: ["src/**", "config/**", "templates/**"]
+description: "Symfony 6.4/7.4/8.x conventions: attribute routing, service controllers, autowiring/DI, Form types, Validation constraints, Voters, Serializer/DTOs, Messenger. Not for: PHP idioms, Doctrine queries, or WebTestCase/KernelTestCase testing."
+disable-slash-command: true
 ---
 
 # Symfony Conventions (6.4 / 7.4 / 8.x)

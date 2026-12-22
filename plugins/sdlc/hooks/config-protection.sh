@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PreToolUse(edit_file|write_file) hook: protect tooling & SDLC config during a pipeline run.
+# PreToolUse(edit_file|write_file|replace_file_content|write_to_file) hook: protect tooling & SDLC config during a pipeline run.
 #
 # Invoked with protected globs as arguments:
 #   bash config-protection.sh 'pint.json' 'phpstan.neon*' '.editorconfig'
@@ -22,12 +22,13 @@ json_tool >/dev/null || allow
 
 [ "$(json_get "$payload" "hookEventName")" = "PreToolUse" ] || allow
 case "$(json_get "$payload" "toolCall.name")" in
-    edit_file|write_file) ;;
+    edit_file|write_file|replace_file_content|write_to_file) ;;
     *) allow ;;
 esac
 
 target=$(json_get "$payload" "toolCall.args.Path")
 [ -n "$target" ] || target=$(json_get "$payload" "toolCall.args.path")
+[ -n "$target" ] || target=$(json_get "$payload" "toolCall.args.TargetFile")
 [ -n "$target" ] || allow
 
 root=$(resolve_project_root "$payload")

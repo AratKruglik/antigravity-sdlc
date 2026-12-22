@@ -281,7 +281,7 @@ if [ "$force_preflight" = false ] && deps_cached=$(json_file "$deps_cache") \
     deps_json="$deps_cached"; deps_source="cache"
 fi
 if [ -z "$deps_json" ]; then
-    deps_args=(--plugins-root "$plugins_root" --write-cache)
+    deps_args=(--repo "$repo_abs" --plugins-root "$plugins_root" --write-cache)
     [ -n "$dev_root" ] && deps_args+=(--dev-root "$dev_root")
     [ -n "$deps_cache_dir" ] && deps_args+=(--cache-dir "$deps_cache_dir")
     deps_json=$(bash "${SCRIPT_DIR}/deps-preflight.sh" "${deps_args[@]}" 2>/dev/null) || deps_json=""
@@ -794,8 +794,12 @@ recipe_path_for() {
 }
 
 parse_recipe() {
-    local path="$1" scalars phases
-    scalars=$(grep -vE '^[[:space:]]*(phases:|-)' "$path" | grep -vE '^[[:space:]]+(parallel:|- )' | yaml_to_json 2>/dev/null) || scalars='{}'
+    local path="$1" scalars phases escalation
+    scalars=$(awk '
+        /^escalation:[ \t]*(#.*)?$/ || /^escalation:[ \t]*\[\]/ { skip = 1; next }
+        skip && /^[^ \t#]/ { skip = 0 }
+        !skip { print }' "$path" \
+        | grep -vE '^[[:space:]]*(phases:|-)' | grep -vE '^[[:space:]]+(parallel:|- )' | yaml_to_json 2>/dev/null) || scalars='{}'
     phases=$(awk '
         function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
         function flush() { if (cur != "") { out = out (out == "" ? "" : ",") cur; cur = "" } }
@@ -819,8 +823,60 @@ parse_recipe() {
             if (rest ~ /^- /) { flush(); mode = ""; v = trim(substr(rest, 3)); cur = "\"" v "\""; flush(); next }
         }
         END { if (mode == "par") cur = cur "]}"; flush(); print "[" out "]" }' "$path")
-    jq -cn --argjson s "${scalars:-{\}}" --argjson p "$phases" --arg path "$path" '
-        $s | .phases = $p | .path = $path
+    escalation=$(awk '
+        BEGIN { sq = sprintf("%c", 39) }
+        function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
+        function unquote(s) {
+            s = trim(s)
+            if (length(s) >= 2 && ((substr(s, 1, 1) == "\"" && substr(s, length(s), 1) == "\"") || (substr(s, 1, 1) == sq && substr(s, length(s), 1) == sq))) {
+                s = substr(s, 2, length(s) - 2)
+            }
+            return s
+        }
+        function jstr(s) { gsub(/\\/, "\\\\", s); gsub(/"/, "\\\"", s); return "\"" s "\"" }
+        function emit_kv(k, v) {
+            if (k == "phase" || k == "pass" || k == "when" || k == "model") {
+                cur = cur (cur == "" ? "" : ",") jstr(k) ":" jstr(unquote(v))
+            }
+        }
+        function flush() {
+            if (cur != "") {
+                out = out (out == "" ? "" : ",") "{" cur "}"
+                cur = ""
+            }
+        }
+        /^escalation:[ \t]*(#.*)?$/ { ine = 1; in_item = 0; next }
+        ine && /^[^ \t#]/ { flush(); ine = 0; in_item = 0 }
+        !ine { next }
+        /^[ \t]*#/ || /^[ \t]*$/ { next }
+        {
+            line = $0
+            sub(/\r$/, "", line)
+            sub(/[ \t]+#.*$/, "", line)
+            match(line, /^ */); ind = RLENGTH; rest = trim(substr(line, ind + 1))
+            if (rest ~ /^- /) {
+                flush()
+                rest = trim(substr(rest, 3))
+                in_item = 1
+                if (rest ~ /^[A-Za-z_][A-Za-z0-9_-]*:/) {
+                    idx = index(rest, ":")
+                    k = trim(substr(rest, 1, idx - 1))
+                    v = substr(rest, idx + 1)
+                    emit_kv(k, v)
+                }
+                next
+            }
+            if (in_item && rest ~ /^[A-Za-z_][A-Za-z0-9_-]*:/) {
+                idx = index(rest, ":")
+                k = trim(substr(rest, 1, idx - 1))
+                v = substr(rest, idx + 1)
+                emit_kv(k, v)
+            }
+        }
+        END { flush(); print "[" out "]" }' "$path")
+    [ -n "$escalation" ] || escalation='[]'
+    jq -cn --argjson s "${scalars:-{\}}" --argjson p "$phases" --argjson e "${escalation:-[]}" --arg path "$path" '
+        $s | .phases = $p | .escalation = $e | .path = $path
         | .match //= {} | .caps //= {}
         | .phases |= map(if type == "string" then [{name: .}]
                          elif has("parallel") then (.parallel | map(if type == "string" then {name: .} else . end))
@@ -898,7 +954,7 @@ if [ -z "$workflow_name" ] && [ "$(jq -r 'length' <<<"$halts")" = "0" ]; then
     try_named "default" "fallback" true
 fi
 
-workflow_json='{"active_workflow":null,"resolved_phases":[],"workflow_selection_reason":null}'
+workflow_json='{"active_workflow":null,"resolved_phases":[],"workflow_selection_reason":null,"escalation":[]}'
 if [ -n "$workflow_name" ] && [ -n "$recipe" ]; then
     workflow_json=$(jq -cn --argjson r "$recipe" --argjson ep "$effective_profile" --argjson sr "$skip_rules" \
         --arg name "$workflow_name" --arg reason "$selection_reason" --argjson pl "$project_local" \
@@ -921,6 +977,7 @@ if [ -n "$workflow_name" ] && [ -n "$recipe" ]; then
            resolved_members: $resolved,
            steps: ($resolved | length),
            parallel_groups: ($resolved | map(select(length > 1) | map(.name) | join(" ∥ "))),
+           escalation: ($r.escalation // []),
            max_total_cost_usd: ($r.caps.max_total_cost_usd // (if ($opt | tonumber? // 0) > 0 then ($opt | tonumber) else null end)),
            cost_cap_source: (if $r.caps.max_total_cost_usd != null then "recipe" elif ($opt | tonumber? // 0) > 0 then "plugin_option" else null end),
            warnings: $st.warnings}')

@@ -1,20 +1,7 @@
 ---
 name: aspnet-conventions
-description: |
-  ASP.NET Core web framework conventions: Minimal API vs MVC controllers, Program.cs composition, DI lifetimes (Scoped/Singleton/Transient), Options pattern with IOptions<T>, middleware ordering (HTTPS redirect → routing → authentication → authorization), model binding and validation (FluentValidation / DataAnnotations), ProblemDetails error handling, structured logging with ILogger<T>, configuration layering (appsettings.json + environment variables + User Secrets), and health checks. Works alongside csharp-foundation:csharp-conventions and aspnet-core-plugin:efcore-patterns.
-
-  Use this skill to:
-  - Compose Program.cs correctly — register services, configure middleware in the right order, map endpoints.
-  - Apply the Options pattern to avoid passing raw IConfiguration into services.
-  - Write Minimal API endpoint groups with typed results and authorization.
-  - Handle cross-cutting errors uniformly with ProblemDetails.
-  - Configure structured logging and health checks for production readiness.
-
-  Do not use this skill for:
-  - EF Core entity configuration and migrations — see aspnet-core-plugin:efcore-patterns.
-  - C# language idioms — see csharp-foundation:csharp-conventions.
-  - Testing — see csharp-foundation:dotnet-testing.
-paths: ["**/*.cs", "**/*.csproj", "appsettings*.json"]
+description: "ASP.NET Core conventions: Minimal API vs MVC, Program.cs middleware order, DI lifetimes, IOptions<T>, FluentValidation/DataAnnotations, ProblemDetails, ILogger<T>, health checks. Not for: EF Core (efcore-patterns), C# idioms, or testing."
+disable-slash-command: true
 ---
 
 # ASP.NET Core Conventions

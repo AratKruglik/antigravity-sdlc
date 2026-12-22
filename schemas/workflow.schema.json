@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/AratKruglik/claude-sdlc/schemas/workflow.schema.json",
+  "$id": "https://github.com/AratKruglik/antigravity-sdlc/schemas/workflow.schema.json",
   "title": "WorkflowRecipe",
   "description": "Declarative SDLC workflow recipe — a named ordered list of phases with optional match rules and budget caps.",
   "type": "object",
@@ -92,6 +92,21 @@
           "type": "number",
           "minimum": 0,
           "description": "Pipeline halts (with user confirmation) if estimated cost exceeds this value."
+        }
+      }
+    },
+    "escalation": {
+      "type": "array",
+      "description": "Deterministic upward model-tier escalation rules evaluated from BA complexity, approved-plan security paths, or security report counts.",
+      "items": {
+        "type": "object",
+        "required": ["phase", "when", "model"],
+        "additionalProperties": false,
+        "properties": {
+          "phase": { "type": "string", "minLength": 1 },
+          "pass": { "type": "string", "minLength": 1 },
+          "when": { "type": "string", "minLength": 1 },
+          "model": { "type": "string", "enum": ["pro", "flash", "flash_lite", "inherit"] }
         }
       }
     }

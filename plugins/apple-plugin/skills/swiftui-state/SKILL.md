@@ -1,18 +1,7 @@
 ---
 name: swiftui-state
-description: |
-  State and data flow in SwiftUI apps: Observation (@Observable, @State, @Bindable, @Environment), legacy ObservableObject (@StateObject, @ObservedObject, @EnvironmentObject, @Published) in existing code, ownership rules, MainActor-isolated models, dependency injection, SwiftData (@Model, ModelContainer, ModelContext, @Query, migrations) and Core Data in existing apps, The Composable Architecture when installed. Detect and follow the pattern in place.
-
-  Use this skill to:
-  - Decide who owns a piece of state and how it reaches a view.
-  - Write observable models that update only the views that read them.
-  - Persist data with SwiftData or the project's existing store.
-  - Inject services so models are testable.
-
-  Do not use this skill for:
-  - View composition and layout — see apple-plugin:swiftui-conventions.
-  - Navigation state — see apple-plugin:swiftui-navigation.
-paths: ["**/*.swift", "**/*.xcdatamodeld/**"]
+description: "SwiftUI state & persistence: @Observable/@State/@Bindable/@Environment, legacy ObservableObject, @MainActor models, DI, SwiftData (@Model, ModelContainer, ModelContext, @Query), Core Data, TCA. Not for: view layout (swiftui-conventions) or navigation."
+disable-slash-command: true
 ---
 
 # SwiftUI State and Data Flow

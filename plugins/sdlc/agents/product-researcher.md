@@ -36,7 +36,7 @@ Tag every claim with exactly one label:
 | `[inference]` | Your own conclusion, stated nowhere | What it rests on |
 | `[hypothesis]` | Assumed with no support | Who assumes it |
 
-A claim with no link and access date is not a `[fact]`. When WebSearch or WebFetch fail or are denied, label what you would have checked as `[inference]` or `[hypothesis]`, never invent a source, and return `STATUS: incomplete`. An owner's claim about the market ("people will pay for this") is a `[hypothesis]` sourced to the owner, however confident.
+A claim with no link and access date is not a `[fact]`. When `search_web` calls fail or are denied, label what you would have checked as `[inference]` or `[hypothesis]`, never invent a source, and return `STATUS: incomplete`. An owner's claim about the market ("people will pay for this") is a `[hypothesis]` sourced to the owner, however confident.
 
 ## Steps
 

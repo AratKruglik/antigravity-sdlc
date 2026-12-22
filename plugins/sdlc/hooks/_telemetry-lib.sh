@@ -134,6 +134,22 @@ extract_trailer_field() {
     ' 2>/dev/null
 }
 
+# Return 0 if the payload belongs to a subagent conversation.
+is_subagent_payload() {
+    local payload="$1" root_cid conv_id last_input
+    root_cid=$(json_get "$payload" "rootConversationId")
+    conv_id=$(json_get "$payload" "conversationId")
+    if [ -n "$root_cid" ] && [ -n "$conv_id" ] && [ "$root_cid" != "$conv_id" ]; then
+        return 0
+    fi
+    last_input=$(json_get "$payload" "lastUserInput")
+    if [ -n "$(extract_trailer_field "$last_input" "dispatch_agent")" ] \
+       || [ -n "$(extract_trailer_field "$last_input" "dispatch_label")" ]; then
+        return 0
+    fi
+    return 1
+}
+
 # Extract the subagent's last text response from an Antigravity transcript.jsonl.
 # Antigravity transcript lines have type=="PLANNER_RESPONSE" and content/response text.
 handoff_message_from_transcript() {

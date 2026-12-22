@@ -1,10 +1,7 @@
 ---
 name: laravel-conventions
-description: |
-  Consolidated Laravel project conventions: Action pattern, Form Requests, Policies, routing, Inertia integration, code style.
-  Apply when: writing or reviewing Laravel backend code (controllers, actions, requests, policies, providers).
-  Activated automatically by laravel-plugin/stack.md as a convention skill for the development phase.
-paths: ["app/**", "routes/**", "config/**", "database/**", "resources/views/**"]
+description: "Laravel (PHP) conventions: Action pattern, Form Requests, Policies, routing, Inertia integration, providers, code style. Not for: Eloquent queries (eloquent-patterns), PHP idioms, or Laravel Go/Rust."
+disable-slash-command: true
 ---
 
 # Laravel Conventions

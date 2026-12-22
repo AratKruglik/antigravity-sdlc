@@ -1,20 +1,7 @@
 ---
 name: django-conventions
-description: |
-  Django web framework conventions: app layout, settings split (base/local/production), URLconf with app namespacing, CBV and DRF ViewSets, DRF serializers and permissions, form validation, signals, Django admin registration, and middleware. Activated automatically by django-plugin/stack.md. Works alongside python-foundation:python-conventions and django-plugin:django-orm-patterns.
-
-  Use this skill to:
-  - Structure a Django project with multiple apps and correct URLconf hierarchy.
-  - Write CBVs and DRF ViewSets with appropriate permissions and serializers.
-  - Configure settings correctly for different environments.
-  - Use signals for decoupled event handling between apps.
-  - Register models in Django admin with useful list_display and search_fields.
-
-  Do not use this skill for:
-  - Django ORM model field finalization and migration patterns — see django-plugin:django-orm-patterns.
-  - Python language idioms (type hints, dataclasses, enums) — see python-foundation:python-conventions.
-  - Testing patterns — see python-foundation:pytest-testing.
-paths: ["**/*.py", "**/templates/**"]
+description: "Django conventions: multi-app layout, settings split, URLconf namespaces, CBVs, DRF ViewSets/serializers/permissions, forms, signals, Django admin, middleware. Not for: ORM/migrations (django-orm-patterns), Python idioms, or pytest."
+disable-slash-command: true
 ---
 
 # Django Conventions

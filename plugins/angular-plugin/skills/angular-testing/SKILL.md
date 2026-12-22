@@ -1,21 +1,7 @@
 ---
 name: angular-testing
-description: |
-  Testing Angular 18-22: TestBed, component harnesses (@angular/cdk/testing), Vitest (CLI default since 21) vs Karma+Jasmine (legacy, ≤20 default) vs Jest (jest-preset-angular), Angular Testing Library (RTL-style). HttpClient mocking via HttpTestingController. NgRx Effects testing. Cypress / Playwright e2e.
-
-  Use this skill to:
-  - Detect runner (Vitest vs Karma+Jasmine vs Jest) and configure correctly.
-  - Write component tests with TestBed.
-  - Use component harnesses for Material / custom UI components.
-  - Mock HttpClient via provideHttpClientTesting + HttpTestingController.
-  - Test signal-based inputs with componentRef.setInput().
-  - Test NgRx Effects with provideMockActions.
-
-  Do not use this skill for:
-  - General Angular conventions (see angular-conventions).
-  - Routing patterns broadly (see angular-routing — covers testing routes briefly).
-  - Form patterns broadly (see angular-forms).
-paths: ["**/*.spec.ts", "src/**/*.ts"]
+description: "Testing Angular 18-22: TestBed, CDK component harnesses, Vitest/Karma+Jasmine/Jest, Angular Testing Library, HttpTestingController, componentRef.setInput, NgRx Effects, Cypress/Playwright. Not for: conventions, routing, or forms."
+disable-slash-command: true
 ---
 
 # Angular Testing

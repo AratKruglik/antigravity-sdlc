@@ -1,10 +1,7 @@
 ---
 name: eloquent-patterns
-description: |
-  Eloquent ORM best practices: query builders, scopes, relations, N+1 prevention, batch operations, soft deletes, model events, raw queries when needed.
-  Apply when: writing or reviewing Eloquent queries and model interactions.
-  Activated automatically by laravel-plugin/stack.md as a convention skill for the development phase.
-paths: ["app/Models/**", "database/**", "app/**/*.php"]
+description: "Eloquent ORM for Laravel (PHP): query builders, scopes, relations, N+1 prevention, batch operations, soft deletes, model events, raw queries. Not for: controllers/Actions (laravel-conventions), PHP idioms, or Laravel Go/Rust."
+disable-slash-command: true
 ---
 
 # Eloquent Patterns

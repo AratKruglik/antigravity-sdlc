@@ -15,12 +15,12 @@ There is no separate database phase: the architect writes migrations and factori
 
 ## Project skills take precedence
 
-Starter-kit applications ship their own agent skills in `.agents/skills/`, and teams may also have project skills in `.claude/skills/`. Project-local skills always take precedence over this plugin's bundled copies:
+Starter-kit applications ship their own agent skills in `.agents/skills/` (primary in Antigravity), and teams may also have legacy project skills in `.claude/skills/` as an optional fallback. Project-local skills always take precedence over this plugin's bundled copies:
 
-1. List `.agents/skills/*/SKILL.md` and `.claude/skills/*/SKILL.md` in the project root.
+1. List `.agents/skills/*/SKILL.md` (and `.claude/skills/*/SKILL.md` if present as an optional legacy fallback) in the project root.
 2. Where a project skill and a `laravel-go-plugin:*` skill cover the same topic, follow the project skill and its scripts.
 3. Use this plugin's skills only for what the project does not cover.
-4. `AGENTS.md` / `CLAUDE.md` override the starter-kit defaults.
+4. `AGENTS.md` / `GEMINI.md` override the starter-kit defaults.
 
 The rule is written into the development (backend and frontend), QA phase prompts and into `laravel-go-architect`.
 
@@ -47,7 +47,7 @@ The eight skills of the official `laravel/go` starter, unchanged except for the 
 
 Plain Go conventions come from [`go-foundation`](../go-foundation).
 
-To refresh the skills, copy `.agents/skills/` from a newer `laravel/go` commit, re-apply the script path change (`.agents/skills/writing-laravel-go-apps/scripts/docs-path.sh` → `sh ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-go-plugin}/skills/writing-laravel-go-apps/scripts/docs-path.sh`) and update the commit in `THIRD_PARTY_NOTICES.md`.
+To refresh the skills, copy `.agents/skills/` from a newer `laravel/go` commit, re-apply the script path change (`.agents/skills/writing-laravel-go-apps/scripts/docs-path.sh` → `sh ${PLUGIN_ROOT:-$HOME/.gemini/config/plugins/laravel-go-plugin}/skills/writing-laravel-go-apps/scripts/docs-path.sh`) and update the commit in `THIRD_PARTY_NOTICES.md`.
 
 ## Hooks
 

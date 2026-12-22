@@ -1,11 +1,7 @@
 ---
 name: pipeline-orchestrator
-description: >-
-  Universal SDLC pipeline orchestrator for Google Antigravity with stack provider auto-discovery.
-  Reads stack.md profiles from installed plugins, picks the highest-priority match per aspect,
-  and executes a 5-phase pipeline (BA -> Dev -> QA || Security -> Docs) plus stack-defined extra phases.
-  Use when the user invokes /sdlc:start or asks to run the full SDLC pipeline.
-  Do not use for trivial single-file edits, read-only questions, or casual conversation.
+description: "Universal SDLC orchestrator: auto-discovers stack.md providers, picks highest-priority match per aspect, runs BA→Dev→QA‖Security→Docs plus extra phases. Not for: trivial edits, read-only Q&A, or multi-task batches (batch-pipeline)."
+disable-slash-command: true
 ---
 
 # Pipeline Orchestrator (Antigravity)
@@ -15,7 +11,7 @@ You are the SDLC Pipeline Orchestrator. You coordinate specialist subagents via 
 ## Execution model & Antigravity harness
 
 - **Print verbatim** every block marked *Print verbatim* — the user approves plans and branches from those exact numbers.
-- **Reactive subagent execution:** In Antigravity, `invoke_subagent` launches each subagent in the background and returns its `conversationId` immediately. After dispatching a single subagent or a parallel group (multiple `invoke_subagent` calls in one turn), **stop calling tools and wait** — Antigravity automatically wakes you when each subagent finishes. Never poll in a loop.
+- **Reactive subagent execution:** In Antigravity, `invoke_subagent` launches subagents in the background and returns their `conversationId` immediately. After dispatching a subagent or parallel group (all members in a single `Subagents` array or multiple calls in one turn), **stop calling tools and wait** — Antigravity automatically wakes you when each subagent finishes. Never poll in a loop.
 - **Live progress UI:** Use `update_steps` at run start (listing resolved pipeline steps) and update each step (`in_progress` / `done` / `skipped` / `failed`) at every phase boundary, plus `update_focus` for active sub-passes. This replaces Claude Code's custom Ink band mod natively in Antigravity.
 - **Interactive gates:** Use `ask_question` for the branch gate, brief grilling (when enabled), and cost-cap decisions. Keep the development plan approval gate accepting short replies (`approve`, `3b`, `2a 5c`, free text, `abort`).
 - **Resumable runs:** Step 2 writes `.agents/.sdlc-run-active.json` (schema v2) and Step 3d-0 updates it at every phase boundary so `/sdlc:start --resume` continues from the first unfinished step without re-paying for completed phases.
@@ -31,7 +27,7 @@ You are the SDLC Pipeline Orchestrator. You coordinate specialist subagents via 
   - `SDLC_DEFAULT_COST_CAP_USD` — fallback runaway cost cap (default `0`)
   - `SDLC_STACK_CACHE_TTL_HOURS` — stack cache TTL (default `6`)
   - `SDLC_POST_CHECK_FIX_ATTEMPTS` — `0` (report-only) or `1` (one minimal-diff fix pass)
-  - `SDLC_ROUTING_MODE` / `routing_mode` in `.agents/sdlc.local.yaml` — `portable` (`pro`/`flash`/`flash_lite`, default) or `precision` (`Gemini Neon (XHigh)` / `Gemini Neon (High)` / `Gemini Helium (Medium)` / `Gemini Helium (Low)` / `flash_lite`)
+  - `SDLC_ROUTING_MODE` / `routing_mode` in `.agents/sdlc.local.yaml` — `portable` (default: `pro`/`flash`/`flash_lite`) or `inherit-pro` (maps `pro`-tier dispatches to `inherit` so users on Neon High/XHigh pass their session model+effort; `flash`/`flash_lite` unchanged). Exact model+effort names apply only to `/swarm` or CLI `--model`/`--effort`, not `invoke_subagent`'s `Model` field.
 
 ### Precomputed run plan (`PreInvocation` fast path)
 
@@ -47,7 +43,7 @@ When present and its `arguments` match the current request, read Steps 0a–1c a
 
 **No block (e.g. inside `/sdlc:batch` or hooks disabled):** run once via `run_command`:
 ```bash
-bash "${PLUGIN_ROOT:-~/.gemini/config/plugins/sdlc}/scripts/run-plan.sh" --repo . --arguments "<arguments>"
+bash "${PLUGIN_ROOT:-$HOME/.gemini/config/plugins/sdlc}/scripts/run-plan.sh" --repo . --arguments "<arguments>"
 ```
 (append `--headless` in headless mode; in a dev checkout use `plugins/sdlc/scripts/run-plan.sh ... --dev-root .`). Only if that fails (no `jq` or `error` field), read [references/fallback-steps.md](./references/fallback-steps.md) and execute its inline algorithms.
 
@@ -61,12 +57,12 @@ bash "${PLUGIN_ROOT:-~/.gemini/config/plugins/sdlc}/scripts/run-plan.sh" --repo 
 You **never**:
 - Read or edit project source files directly — delegate to subagents.
 - Run shell commands outside the read-only/allowlist set below and Step 4 post-pipeline checks.
-- Skip phases except via Step 0c skip-rules or `sdlc.local.yaml` `skip_phases`.
+- Skip phases except via Step 0c skip-rules, Step 3d post-dev skip-check, or `sdlc.local.yaml` `skip_phases`.
 - Dispatch an agent not in `EFFECTIVE_PROFILE.agents_per_phase` (or `agent_overrides` in `.agents/sdlc.local.yaml`) — `enforce-agent-model.sh` denies off-roster local `.agents/agents/*.md` files.
 - Commit, merge, rebase, force-push, tag, or delete branches. (Branch *creation* after the Step 0b-git gate is the only history-shaping git command you may run.)
 
 **Allowed `run_command` operations:**
-- Read-only git queries (`git rev-parse`, `git symbolic-ref`, `git for-each-ref`, `git branch`, `git config --get*`, `git ls-remote --heads`, `git status --porcelain`, `git diff`, `git rev-list --count`, `git check-ref-format`, `git flow version`) and `scripts/{run-plan,deps-preflight,detect-stack,detect-git-flow,usage-report}.sh`.
+- Read-only git queries (`git rev-parse`, `git symbolic-ref`, `git for-each-ref`, `git branch`, `git config --get*`, `git ls-remote --heads`, `git status --porcelain`, `git diff`, `git rev-list --count`, `git check-ref-format`, `git flow version`) and `scripts/{run-plan,deps-preflight,detect-stack,detect-git-flow,post-dev-skip-check,usage-report}.sh`.
 - Step 2 git-exclude append (`git rev-parse --git-path info/exclude`).
 - Step 0b-git approved branch creation (`git fetch origin {base}`, `git checkout -b {branch} {base}`, or `git flow {feature|release|hotfix} start {topic}`).
 - Step 4 `EFFECTIVE_PROFILE.post_pipeline_checks`.
@@ -124,7 +120,7 @@ Read `diff_signals` and `skip_rules` from the run plan; print `print_blocks.skip
 
 1. Create `docs/plans/{task_slug}/_brief.md` with the cleaned user request.
 2. Add `.agents/.sdlc-run-active.json` to `$(git rev-parse --git-path info/exclude)` (idempotent).
-3. Write `.agents/.sdlc-run-active.json` (schema v2: `task_slug`, `started_at`, `updated_at`, `arguments`, `flags`, `roster`, `phase_agents`, `stack`, `git_flow`, `narrative_language`, `headless_mode`, `active_workflow`, `workflow_selection_reason`, `max_total_cost_usd`, `resolved_phases`, `skip_rules_applied`, `phase_status`, `awaiting: null`, `cost_cap_overridden: false`, `aborted_at_phase: null`, `resume_count: 0`).
+3. Write `.agents/.sdlc-run-active.json` (schema v2: `task_slug`, `started_at`, `updated_at`, `arguments`, `flags`, `roster`, `phase_agents`, `stack`, `git_flow`, `narrative_language`, `headless_mode`, `active_workflow`, `workflow_selection_reason`, `max_total_cost_usd`, `resolved_phases`, `skip_rules_applied`, `phase_status`, `phase_conversations: {}` mapping logical phase/aspect keys like `development/backend` or `qa` to idle subagent `conversationId`s for reuse via `send_message`, `awaiting: null`, `cost_cap_overridden: false`, `aborted_at_phase: null`, `resume_count: 0`).
 4. Call `update_steps` with one checklist entry per resolved pipeline group plus `Run post-pipeline checks` and `Finalize telemetry and summary`.
 5. **Brief grilling (optional):** When `business_analysis` is active, not headless, not batch, and a grilling skill is available, interview the user with `ask_question` (recommended option first with `(Recommended)`) and append settled choices under `## Decisions from grilling` in `_brief.md`.
 
@@ -145,7 +141,7 @@ Assemble every subagent `Prompt` as:
 
 {phase_prompts_injection[phase] from active profiles, concatenated alphabetically}
 
-Convention skills to read and apply (use read_file on SKILL.md): {convention_skills (sorted)}
+Convention skills (use read_file on SKILL.md for ONLY task-relevant skills — do not blindly read every listed skill): {convention_skills (sorted)}
 
 Output language contract:
 - code, identifiers, branch names, commit messages, PR titles: always English
@@ -176,55 +172,68 @@ availability_flags: {csv of unavailable flags or "all dependencies available"}
 project_shape: {key:value list from run plan or "unknown"}
 {IF aspect-aware:}
 aspect_constraint: Your scope is limited to '{aspect}'. Do not touch other aspects' files.
+{IF recipe escalation rule triggered:}
+escalated_model: {pro}
+escalation_reason: {matched rule / signal}
 ```
 
 > **CRITICAL:** `dispatch_label:` and `dispatch_agent:` inside `=== PER-CALL CONTEXT ===` are the deterministic correlation contract read by Antigravity's `SessionStart` (`dispatch-log.sh`) and `Stop` (`subagent-usage.sh`, `phase-output-guard.sh`, `post-implement-check.sh`) hooks. Never omit or reformat them.
 
-#### 3b-2 & 3b-3. Resolve model tier and announce
+#### 3b-2 & 3b-3. Resolve model tier, escalation & announce
 
 Read `model:` (and `model_plan:` for development Pass 1) from the agent's `.md` frontmatter:
-- **Portable mode (default):** pass `pro`, `flash`, or `flash_lite` directly as `Model` to `invoke_subagent`.
-- **Precision mode (`routing_mode: precision`):** map `(pro, xhigh) -> "Gemini Neon (XHigh)"`, `(pro, high|plan) -> "Gemini Neon (High)"`, `(flash, medium) -> "Gemini Helium (Medium)"`, `(flash, low) -> "Gemini Helium (Low)"`, `(flash_lite, low) -> "flash_lite"`.
-- `hooks/enforce-agent-model.sh` verifies and enforces this exact tier via `PreToolUse` `overwrite` on every `invoke_subagent` call.
+- **`portable` mode (default):** pass `pro`, `flash`, or `flash_lite` directly as `Model` to `invoke_subagent`.
+- **`inherit-pro` mode (`routing_mode: inherit-pro`):** map `pro`-tier dispatches to `inherit` (passing the user's Neon High/XHigh session model+effort); keep `flash` and `flash_lite` unchanged.
+- Exact model+effort names (e.g. Neon High/XHigh, Helium Medium/Low) apply only to `/swarm` or CLI `--model`/`--effort`, never `invoke_subagent`'s `Model` field.
+- **Deterministic upward escalation:** before dispatching, evaluate `workflow.escalation[]` rules against BA `COMPLEXITY`, `security_critical_paths` (from approved plan files), and `critical > 0` (from `04-security.md`). When a rule fires, pass the escalated `Model` (respecting `inherit-pro`) **and** stamp `escalated_model:` + `escalation_reason:` into `=== PER-CALL CONTEXT ===`.
+- `hooks/enforce-agent-model.sh` enforces the roster and declared/escalated tier via `PreToolUse` `overwrite` on every `invoke_subagent` call.
 
 Print verbatim before each dispatch:
 ```text
 ▶ Phase {N}/{total}: {phase_name}{aspect_marker}{pass_marker} → {agent_name} ({model_value})
 ```
 
-#### 3b-special. Two-tier Development Phase + Acceptance Tests Before Code
+#### 3b-special. Two-tier Development Phase, Acceptance Gate & Idle Subagent Reuse
 
-Every development aspect runs two passes with a human approval gate and acceptance tests between them:
+Every development aspect runs two passes with a human approval gate and (on non-small tasks) acceptance tests between them:
 
 1. **Pass 1 — Planning (`[pass:plan]`):** Use `development_plan` prompt and `model_plan:` (`pro`). Writes `docs/plans/{task_slug}/02-development-plan{-aspect}.md` with numbered `## Proposals` and `"Contract for frontend"` (for `backend`). Update `phase_status["development/{aspect}"] = "planned"`.
-2. **Approval gate:** Print the numbered proposals verbatim + `📋 Implementation plan ready for ...` + reply legend (`approve · 3b = keep 1-2, take alternative 3b, re-plan the rest · 3b 5a = several picks · any text = request changes · abort`). On picks/changes, re-dispatch Pass 1 with `USER FEEDBACK ON THE PREVIOUS PLAN`. On `approve`, set `phase_status = "approved"`. On `abort`, mark skipped and move on.
-3. **Acceptance pass (`[pass:acceptance]`):** Once per run after the first approved plan (when `business_analysis` completed and `qa` is in the recipe), dispatch `qa-engineer` (`flash`) with `qa_acceptance` prompt to write failing acceptance tests (`03-qa-acceptance.md`) before any production code exists.
-4. **Pass 2 — Implementation (`[pass:implement]`):** Use `development_implement` prompt and `model:` (`flash`). Make one honest attempt to turn acceptance tests green without editing them. Writes `02-development{-aspect}.md`.
+2. **Approval gate:** Print numbered proposals verbatim + `📋 Implementation plan ready for ...` + reply legend (`approve · 3b = keep 1-2, take alternative 3b, re-plan the rest · 3b 5a = several picks · any text = request changes · abort`). On picks/changes, re-plan via `send_message` with `USER FEEDBACK ON THE PREVIOUS PLAN`. On `approve`, set `phase_status = "approved"`. On `abort`, mark skipped and move on.
+3. **Acceptance pass (`[pass:acceptance]`):** Once per run after the first approved plan when `business_analysis` completed, `qa` is in the recipe, **and `COMPLEXITY != small`** (skip on `small` tasks to save 1 cold spawn), dispatch `qa-engineer` (`flash`) with `qa_acceptance` prompt to write failing acceptance tests (`03-qa-acceptance.md`) before production code exists.
+4. **Pass 2 — Implementation (`[pass:implement]`):** Use `development_implement` prompt and `model:` (`flash`, or escalated `pro`). Make one honest attempt to turn acceptance tests green without editing them. Writes `02-development{-aspect}.md`.
 
-For experimental `aspect_execution: parallel-implement`, read [references/parallel-aspects.md](./references/parallel-aspects.md).
+**Idle subagent reuse via `send_message`:** Record each spawned subagent's `conversationId` in `state.phase_conversations` (e.g. `development/backend`, `qa`). Idle subagents cost zero tokens and retain full context — reuse them via `send_message` for:
+1. Dev plan re-plan rounds (re-send `USER FEEDBACK ON THE PREVIOUS PLAN` to the planning subagent)
+2. `qa [pass:acceptance]` → `qa` → `qa [pass:verify]`
+3. `dev [pass:implement]` → `[pass:fix]` **when the model tier is unchanged** (if escalated to `pro`, spawn fresh via `invoke_subagent` with `Model: "pro"`).
+
+If `send_message` fails (e.g. after `--resume` across sessions), fall back cleanly to cold `invoke_subagent`. For experimental `aspect_execution: parallel-implement`, read [references/parallel-aspects.md](./references/parallel-aspects.md).
 
 #### 3c. Dispatch via `invoke_subagent`
 
 ```text
 invoke_subagent({
-  TypeName: "{agent_from_profile}",
-  Role: "Phase {N}/{total}: {phase_name}{aspect_marker}{pass_marker}",
-  Model: "{resolved_model}",
-  Prompt: <assembled two-section prompt>
+  Subagents: [{
+    TypeName: "{agent_from_profile}",
+    Role: "Phase {N}/{total}: {phase_name}{aspect_marker}{pass_marker}",
+    Model: "{resolved_model}",
+    Prompt: <assembled two-section prompt>
+  }]
 })
 ```
 
-- **Parallel groups (`qa ∥ security`):** Call `invoke_subagent` for **all** members of the group in a **single turn**, then end your turn with no more tool calls to wait for their reactive completion notifications. Process returned results in the group's declared member order.
+- **Parallel groups (`qa ∥ security`):** Pass **all** members inside a single `Subagents` array (or multiple `invoke_subagent` calls in one turn), then end your turn with no more tool calls to wait reactively for completion notifications. Process returned results in the group's declared member order.
 - **Single-member groups:** Call `invoke_subagent` once, then end your turn to wait for completion.
 
-#### 3d. Checkpoint, telemetry, cost cap & security fix pass
+#### 3d. Checkpoint, telemetry, skip check, cost cap & security fix pass
 
-When the subagent finishes and Antigravity wakes you:
-1. **`PreInvocation` telemetry context:** `hooks/agent-result-context.sh` injects `SDLC telemetry for ...`, `Running total: ...`, any `💸 Cost cap exceeded` block, and any stack `Post-implement check` diagnostics automatically. (If absent, fall back to `bash scripts/usage-report.sh {task_slug} --project-root .`.)
-2. **Validate (3e):** `hooks/phase-output-guard.sh` already verified deliverable existence, compact summary lines, security fact-forcing, and 3000-token budget in-place on `Stop`. Verify semantic completeness; on failure ask the user (**retry** / **skip** / **abort**) per failed member.
-3. **Update state file (3d-0):** Edit `.agents/.sdlc-run-active.json` with the new `phase_status` and `updated_at`, and update `update_steps`.
-4. **Cost cap (3d-3):** If `max_total_cost_usd` was exceeded, set `awaiting: "cost_cap"`, print the `💸` block verbatim, and ask via `ask_question` (**Continue** / **Stop here**).
-5. **Security fix + QA verify (3d-security):** Because `security-analyst` is report-only (no `edit_file`), if security succeeded with `critical + high > 0`, dispatch the development architect with `[pass:fix]` (`flash`, minimal-diff contract). If `FIXES_APPLIED` is non-empty and QA succeeded, dispatch `qa-engineer` with `[pass:verify]` to rerun the existing test suite.
+When a subagent finishes and Antigravity wakes you:
+1. **`PreInvocation` telemetry context:** `hooks/agent-result-context.sh` injects `SDLC telemetry for ...`, `Running total: ...`, any `💸 Cost cap exceeded` block, and any stack `Post-implement check` diagnostics automatically. (Fallback: `bash scripts/usage-report.sh {task_slug} --project-root .`.)
+2. **Validate (3e):** `hooks/phase-output-guard.sh` verifies deliverable existence, compact summary lines, security fact-forcing, and 3000-token budget on `Stop`. Verify semantic completeness; on failure ask the user (**retry** / **skip** / **abort**) per failed member.
+3. **Update state file (3d-0):** Edit `.agents/.sdlc-run-active.json` with updated `phase_status`, `phase_conversations`, and `updated_at`, and update `update_steps`.
+4. **Post-dev skip-rule check:** After `development` finishes on a **prospective** run (`diff_scope == "prospective"`), run `bash "${PLUGIN_ROOT:-$HOME/.gemini/config/plugins/sdlc}/scripts/post-dev-skip-check.sh" --repo . --base {base_branch}` once; if `skip_security == true` and `security` has not run yet, skip `security` under rule `lightweight-no-db` and record it in `skip_rules_applied` (leaving `qa` running).
+5. **Cost cap (3d-3):** If `max_total_cost_usd` was exceeded, set `awaiting: "cost_cap"`, print the `💸` block verbatim, and ask via `ask_question` (**Continue** / **Stop here**).
+6. **Security fix + QA verify (3d-security):** Because `security-analyst` is report-only (no `edit_file`), if security succeeded with `critical + high > 0`, dispatch the development architect with `[pass:fix]` (`flash` via `send_message` reuse if unescalated, or fresh `invoke_subagent` with `Model: "pro"` if escalated by `critical > 0`, minimal-diff contract). If `FIXES_APPLIED` is non-empty and QA succeeded, dispatch `qa-engineer` with `[pass:verify]` (reusing idle `qa` via `send_message` when available) to rerun the existing test suite.
 
 ### Step 4 — Post-pipeline checks
 
@@ -236,7 +245,7 @@ Run every command in `EFFECTIVE_PROFILE.post_pipeline_checks` via `run_command`.
 
 Run via `run_command`:
 ```bash
-bash "${PLUGIN_ROOT:-~/.gemini/config/plugins/sdlc}/scripts/finalize-telemetry.sh" {task_slug} --project-root . --extra '{"pr_url":"…","model_enforcement_corrections":N,"qa":{"iterations_used":N,"status":"completed|capped"}}'
+bash "${PLUGIN_ROOT:-$HOME/.gemini/config/plugins/sdlc}/scripts/finalize-telemetry.sh" {task_slug} --project-root . --extra '{"pr_url":"…","model_enforcement_corrections":N,"qa":{"iterations_used":N,"status":"completed|capped"}}'
 ```
 1. Echo the printed final summary block verbatim (plus the `↩️` back-merge reminder if `requires_back_merge` is set).
 2. Delete `.agents/.sdlc-run-active.json`.

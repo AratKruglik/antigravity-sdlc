@@ -241,7 +241,7 @@ Focus on OWASP Top 10:
 - Components with known vulnerabilities
 - Insufficient logging
 
-You are report-only — you have no Edit tool. Do not change code.
+You are report-only — you have no `edit_file` tool. Do not change code.
 For every Critical and High finding, prescribe the exact change instead:
 file, line, and what to do there. A separate fix pass by the
 development-phase architect applies them.
@@ -266,7 +266,7 @@ Inputs:
 - docs/plans/{task_slug}/03-qa.md (tests)
 - docs/plans/{task_slug}/04-security.md (security review)
 
-Use Bash with `gh pr create` (or the github MCP equivalent if available).
+Use `run_command` with `gh pr create` (or the github MCP equivalent if available).
 
 Target the base branch from the per-call CONTEXT trailer: pass `--base {pr_base_branch}`
 (or the MCP `base` parameter). Never rely on the repository default — on a git-flow project
@@ -301,7 +301,7 @@ RETURN: PR URL + 1-paragraph release-notes blurb suitable for changelog.
 | Agent does not exist (referenced in profile) | Halt. Print error: `Agent '{name}' referenced by {profile} not installed`. |
 | Agent fails (exception in subagent) | Mark phase as failed in telemetry. Ask user: retry / skip / abort. |
 | Post-pipeline check fails | Report; do not retry. The user decides next steps. |
-| `mcp__skills__list_skills` unavailable | Use FS fallback: check `~/.gemini/config/plugins/*/{plugin}/*/skills/{skill}/SKILL.md` (or `skills/*/{skill}/SKILL.md`, for plugins that group skills in category folders) exists. |
+| `list_skills` unavailable | Use FS fallback (`run_command` / `read_file`): check `~/.gemini/config/plugins/*/{plugin}/*/skills/{skill}/SKILL.md` (or `skills/*/{skill}/SKILL.md`, for plugins that group skills in category folders) exists. |
 | Token budget exceeded | Halt at next phase boundary. Report partial telemetry. |
 | Pipeline aborted (Halt above, or user chooses **abort** at the Step 3b-special approval gate) | Write partial telemetry (`aborted_at_phase`), then delete the state file (`.agents/.sdlc-run-active.json`, Step 2) before stopping, same as the Step 5 cleanup — otherwise its off-roster-agent deny rule stays active for up to 6h after a run that no longer exists and the next `/sdlc:start` offers to resume a run the user deliberately abandoned. |
 | Session lost mid-run (compaction, crash, closed terminal) | Nothing to do in the moment — the state file already holds every decision through the last completed phase step. On the next `startup`/`resume`/`compact`, `hooks/session-start-run-context.sh` injects a one-line reminder (task, branch, next unfinished step) while the state file is fresh. The user runs `/sdlc:start --resume` (Step R); completed phases are not re-paid. |

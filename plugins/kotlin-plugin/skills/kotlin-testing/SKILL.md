@@ -1,18 +1,7 @@
 ---
 name: kotlin-testing
-description: |
-  Testing Kotlin/JVM code: choosing between JUnit 5 (+ kotlin.test / AssertJ) and Kotest by what the project uses, MockK (mockk, every/coEvery, verify/coVerify, slot, relaxed mocks), coroutine tests with runTest and test dispatchers, Flow tests with Turbine, Ktor testApplication, Testcontainers integration tests, test fixtures and builders, coverage with Kover or JaCoCo.
-
-  Use this skill to:
-  - Write tests in the project's framework and style.
-  - Mock collaborators (including suspend functions) with MockK.
-  - Test coroutines and flows deterministically without real delays.
-  - Test Ktor routes in-process.
-
-  Do not use this skill for:
-  - Java-only test code (see java-foundation:jvm-testing).
-  - Production Kotlin idioms (see kotlin-conventions).
-paths: ["src/test/**", "**/*Test.kt", "**/*Spec.kt"]
+description: "Kotlin/JVM testing: JUnit 5/kotlin.test/AssertJ or Kotest, MockK (every/coEvery/verify/slot), coroutine runTest, Flow Turbine, Ktor testApplication, Testcontainers, Kover/JaCoCo coverage. Not for: Java-only tests or production Kotlin idioms."
+disable-slash-command: true
 ---
 
 # Kotlin Testing

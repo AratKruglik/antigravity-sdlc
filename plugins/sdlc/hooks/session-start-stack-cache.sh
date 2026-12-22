@@ -15,8 +15,7 @@ payload=$(cat 2>/dev/null) || quiet
 command -v jq >/dev/null 2>&1 || quiet
 
 # Skip subagent sessions (they inherit project_shape from the orchestrator)
-last_input=$(json_get "$payload" "lastUserInput")
-[ -z "$(extract_trailer_field "$last_input" "dispatch_agent")" ] || quiet
+is_subagent_payload "$payload" && quiet
 
 cwd=$(resolve_project_root "$payload")
 [ -n "$cwd" ] && [ -d "$cwd" ] || quiet

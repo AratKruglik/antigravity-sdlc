@@ -1,6 +1,7 @@
 ---
 name: writing-laravel-rust-apps
-description: Builds and refactors Laravel for Rust application code using the installed framework's Markdown documentation, resource-oriented handlers, and idiomatic Laravel for Rust patterns. Use when adding features, routes, handlers, models, migrations, validation, jobs, mail, events, scheduling, or any backend application code.
+description: "Laravel for Rust backend development: installed framework Markdown docs, resource-oriented handlers, routes, mail, events, scheduling, idiomatic patterns. Not for: Laravel for Go/PHP, upgrades, or Inertia UI."
+disable-slash-command: true
 ---
 
 # Writing Laravel for Rust Applications
@@ -12,7 +13,7 @@ The `laravel-rust` crate bundles the complete Markdown documentation for the exa
 Locate the docs directory for this project:
 
 ```sh
-bash ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-rust-plugin}/skills/writing-laravel-rust-apps/scripts/docs-path.sh
+bash ${PLUGIN_ROOT:-$HOME/.gemini/config/plugins/laravel-rust-plugin}/skills/writing-laravel-rust-apps/scripts/docs-path.sh
 ```
 
 Start with `<docs>/documentation.md` for the full table of contents, or open the guide you need directly:

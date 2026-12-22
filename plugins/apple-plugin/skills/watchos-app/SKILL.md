@@ -1,18 +1,7 @@
 ---
 name: watchos-app
-description: |
-  watchOS app specifics: single-target SwiftUI watch apps (companion or independent), glanceable design for small screens, navigation on the watch, the Digital Crown, complications and Smart Stack widgets with WidgetKit, background refresh and extended runtime sessions, workouts and HealthKit, WatchConnectivity with the iPhone app, networking and data sync constraints, notifications, power and performance limits.
-
-  Use this skill to:
-  - Build a watch screen that is useful in a two-second glance.
-  - Add or update a complication / Smart Stack widget.
-  - Share data between the iPhone and the watch correctly.
-  - Run workout or health features within watchOS limits.
-
-  Do not use this skill for:
-  - iPhone / iPad targets — see apple-plugin:ios-ipados.
-  - Shared SwiftUI view rules — see apple-plugin:swiftui-conventions.
-paths: ["**/*Watch*/**", "**/*watch*/**"]
+description: "watchOS specifics: glanceable SwiftUI watch apps, Digital Crown, WidgetKit complications/Smart Stack, extended runtime, workouts/HealthKit, WatchConnectivity sync, notifications, power limits. Not for: iOS/iPadOS targets or shared SwiftUI rules."
+disable-slash-command: true
 ---
 
 # watchOS Apps

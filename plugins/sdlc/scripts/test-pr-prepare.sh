@@ -113,5 +113,40 @@ case "$out" in
     *) pass_count=$((pass_count + 1)); printf 'PASS  no credential in pr-prepare output\n' ;;
 esac
 
+# ── ephemeral SDLC runtime artifacts are not committed ────────────────────
+fresh_repo ephemeral
+git -C "$REPO" checkout -q -b feature/with-runtime
+mkdir -p "$REPO/.agents" "$REPO/docs/plans/demo"
+printf 'feature\n' > "$REPO/feature.txt"
+printf '{"task_slug":"demo"}\n' > "$REPO/.agents/.sdlc-run-active.json"
+printf '{"event":"start"}\n' > "$REPO/docs/plans/demo/_usage.jsonl"
+out=$(bash "$PREPARE" --project-root "$REPO" --pr-base main --task-type feature --commit-message "feat: add feature" --push)
+assert_field "ephemeral: sha set"               '.committed_sha | length' 40 "$out"
+assert_field "ephemeral: pushed"                '.pushed' true "$out"
+assert_field "ephemeral: still dirty"           '.dirty' true "$out"
+committed_files=$(git -C "$REPO" show --name-only --format= HEAD)
+assert_field "ephemeral: feature committed"     '.' 1 "$(printf '%s\n' "$committed_files" | grep -cx 'feature.txt')"
+assert_field "ephemeral: run-active excluded"   '.' 0 "$(printf '%s\n' "$committed_files" | grep -c 'sdlc-run-active.json')"
+assert_field "ephemeral: usage excluded"        '.' 0 "$(printf '%s\n' "$committed_files" | grep -c '_usage.jsonl')"
+
+# ── only ephemeral files dirty: warn and do not create empty commit ───────
+out=$(bash "$PREPARE" --project-root "$REPO" --pr-base main --task-type chore --commit-message "chore: noop")
+assert_field "ephemeral-only: no sha"           '.committed_sha' null "$out"
+assert_field "ephemeral-only: no error"         '.commit_error' null "$out"
+assert_field "ephemeral-only: warning"          '.warnings | any(contains("only ephemeral SDLC runtime files were dirty"))' true "$out"
+
+# ── high-confidence secret in staged diff is blocked and unstaged ─────────
+fresh_repo secret
+git -C "$REPO" checkout -q -b feature/with-secret
+fake_tok_a="sk-test"
+fake_tok_b="0123456789abcdefghij"
+printf 'note=ok\nAPI_KEY=%s%s\n' "$fake_tok_a" "$fake_tok_b" > "$REPO/config.env"
+out=$(bash "$PREPARE" --project-root "$REPO" --pr-base main --task-type feature --commit-message "feat: add config" --push)
+assert_field "secret: blocked error"            '.commit_error' "blocked: staged diff contains a high-confidence secret at config.env:2" "$out"
+assert_field "secret: committed_sha null"       '.committed_sha' null "$out"
+assert_field "secret: not pushed"               '.pushed' false "$out"
+assert_field "secret: unstaged"                 '.' "" "\"$(git -C "$REPO" diff --cached --name-only)\""
+assert_field "secret: no commit created"        '.' 0 "$(git -C "$REPO" rev-list --count main..HEAD)"
+
 printf '\n%d passed, %d failed\n' "$pass_count" "$fail_count"
 [ "$fail_count" -eq 0 ]

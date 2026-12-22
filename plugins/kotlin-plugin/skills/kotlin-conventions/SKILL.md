@@ -1,19 +1,7 @@
 ---
 name: kotlin-conventions
-description: |
-  Idiomatic Kotlin for JVM projects: null safety without !!, val and read-only collections, data/sealed/value classes, exhaustive when, scope functions (let/apply/also/run/with) used sparingly, extension functions, default and named arguments, Result vs exceptions, collections vs sequences, Java interop annotations, package and file layout, Kotlin coding conventions. Stack-agnostic within Kotlin/JVM.
-
-  Use this skill to:
-  - Model domain types with data, sealed and value classes.
-  - Handle absence and errors explicitly and exhaustively.
-  - Keep code readable — no scope-function chains or clever one-liners.
-  - Interoperate with Java libraries without platform-type surprises.
-
-  Do not use this skill for:
-  - Coroutines and Flow (see kotlin-coroutines).
-  - Testing (see kotlin-testing).
-  - Gradle/Maven dependency management (see java-foundation:build-tooling).
-paths: ["**/*.kt"]
+description: "Kotlin/JVM idioms: null safety without !!, val/read-only collections, data/sealed/value classes, exhaustive when, scope functions, extensions, Result vs exceptions, sequences, Java interop. Not for: Coroutines/Flow, testing, or Gradle/Maven."
+disable-slash-command: true
 ---
 
 # Kotlin Conventions

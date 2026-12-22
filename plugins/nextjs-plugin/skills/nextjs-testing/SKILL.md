@@ -1,20 +1,7 @@
 ---
 name: nextjs-testing
-description: |
-  Testing strategies for Next.js: Server Components, Client Components, Server Actions, Route Handlers, end-to-end with Playwright. Vitest/Jest configuration, React Testing Library patterns, msw for network mocks.
-
-  Use this skill to:
-  - Pick the right test layer for what you're testing.
-  - Configure Vitest or Jest for Next.js.
-  - Test Server Components without running them in isolation.
-  - Test Server Actions and Route Handlers as pure functions.
-  - Set up Playwright for e2e and integration of RSC.
-
-  Do not use this skill for:
-  - General Next.js conventions (see nextjs-conventions).
-  - RSC vs Client model (see server-component-patterns).
-  - Plain Node.js test patterns (see nodejs-plugin equivalents).
-paths: ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}", "e2e/**"]
+description: "Next.js testing: Vitest/Jest + RTL, msw mocks, Server/Client Component tests, Server Actions & Route Handlers, Playwright e2e. Not for: conventions, RSC model (server-component-patterns), or plain Node tests."
+disable-slash-command: true
 ---
 
 # Next.js Testing Patterns

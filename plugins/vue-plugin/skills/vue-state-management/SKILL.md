@@ -1,21 +1,7 @@
 ---
 name: vue-state-management
-description: |
-  State management decision tree for Vue 3 SPAs: ref/reactive locally, composables for shared logic, Pinia for app-wide state, provide/inject for DI, TanStack Query Vue for server state. Vuex pointer for Vue 2 legacy.
-
-  Use this skill to:
-  - Pick the right state tool for the data shape (local / shared / server / form).
-  - Implement a Pinia store (Setup syntax preferred).
-  - Use provide/inject correctly with InjectionKey<T>.
-  - Set up TanStack Query Vue for server state.
-  - Migrate from Vuex (with caution; only if BA asks).
-
-  Do not use this skill for:
-  - General SFC conventions (see vue-conventions).
-  - Form state (see vue-forms — vee-validate handles that).
-  - Routing state (see vue-routing — use vue-router useRoute).
-  - Testing stores (see vue-testing).
-paths: ["src/**/*.vue", "src/**/*.ts"]
+description: "Vue 3 state: ref/reactive, composables, Pinia Setup stores, provide/inject (InjectionKey<T>), TanStack Query Vue, Vuex legacy pointer. Not for: SFC conventions, form state (vee-validate), routing state, or testing."
+disable-slash-command: true
 ---
 
 # Vue 3 State Management Patterns

@@ -101,7 +101,7 @@ inferred the name must degrade; a rule that was told the name must halt.
   ❌ Workflow '{WORKFLOW_NAME}' not found.
      Searched: <project>/.agents/sdlc-recipes/{WORKFLOW_NAME}.yaml
                ~/.gemini/config/plugins/sdlc/recipes/{WORKFLOW_NAME}.yaml
-     Available: {list all *.yaml in the recipes/ directory via Glob, excluding test-fixtures/}
+     Available: {list all *.yaml in the recipes/ directory, excluding test-fixtures/}
      Omit --workflow=NAME to use the default workflow.
   ```
 
@@ -116,7 +116,7 @@ inferred the name must degrade; a rule that was told the name must halt.
 ## Step 2: Read, parse, and validate
 
 `read_file` the located file. Parse YAML. Validate the parsed structure against
-`schemas/workflow.schema.json` (Read the schema, verify `required` fields are
+`schemas/workflow.schema.json` (`read_file` the schema, verify `required` fields are
 present, types match, and no unknown properties exist). If validation fails → **HALT**:
 
 ```text
@@ -216,6 +216,51 @@ the same principle Step 1b applies to unmeasurable `match` constraints.
 
 Removal is per member, so the Step 4 collapse table applies again afterwards: a group reduced
 to one member becomes a plain phase, and an emptied group is dropped.
+
+### Step 4c: Evaluate `escalation:` rules
+
+A recipe may declare an optional top-level `escalation:` array (validated against
+`schemas/workflow.schema.json`) containing objects with `{phase, pass?, when, model}`:
+
+```yaml
+escalation:
+  - phase: development
+    pass: implement
+    when: complexity == large
+    model: pro
+  - phase: development
+    pass: implement
+    when: security_critical_paths == true
+    model: pro
+  - phase: security
+    pass: fix
+    when: critical > 0
+    model: pro
+```
+
+Exact supported predicates (anything else is a recipe error → **HALT** with the offending string):
+
+```text
+complexity == small | medium | large
+security_critical_paths == true
+critical > 0
+```
+
+| Predicate | Input source | Evaluated before |
+|---|---|---|
+| `complexity == small \| medium \| large` | BA compact summary `COMPLEXITY:` line | downstream phase/pass (e.g. `development [pass:implement]`) |
+| `security_critical_paths == true` | approved plan or `post-dev-skip-check.sh` `security_critical_paths` signal | downstream phase/pass (e.g. `development [pass:implement]`) |
+| `critical > 0` | security report critical-finding count | `security [pass:fix]` |
+
+Rules are **upward-only**: an escalation rule may raise a phase/pass tier (for example,
+`flash_lite` → `flash` → `pro`), never downgrade it below the agent's declared frontmatter tier.
+If the input for a predicate is missing or has not been produced yet, the rule does not fire and
+the default declared tier stands.
+
+When a rule matches, the orchestrator attaches `escalated_model:` and `escalation_reason:`
+trailers to the subagent dispatch prompt. `hooks/enforce-agent-model.sh` enforces the upward-only
+constraint (including mapping `pro` → `inherit` when `routing_mode: inherit-pro` is active) and
+records the escalation.
 
 ### Apply skip_phases
 

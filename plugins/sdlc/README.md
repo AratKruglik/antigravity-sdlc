@@ -46,10 +46,10 @@ sdlc/
 
 | Hook | Event | Purpose |
 |---|---|---|
-| `enforce-agent-model.sh` | `PreToolUse` / `invoke_subagent` | enforces roster allowlist & rewrites `Model` (`portable`: `pro`/`flash`/`flash_lite`; `precision`: `Gemini Neon`/`Gemini Helium`/`flash_lite`) |
+| `enforce-agent-model.sh` | `PreToolUse` / `invoke_subagent` | enforces roster allowlist & rewrites `Subagents[]` `Model` (`portable`: `pro`/`flash`/`flash_lite`; `inherit-pro`: `inherit`/`flash`/`flash_lite` + recipe escalation) |
 | `dispatch-log.sh` | `PreToolUse` / `invoke_subagent`, `SessionStart` | records each dispatch and correlates subagent `conversation_id` |
 | `subagent-usage.sh` | `Stop` | meters the finished subagent's `transcript.jsonl` (`PLANNER_RESPONSE`) and prices it |
-| `safety-guard.sh` | `PreToolUse` / `run_command\|read_file` | enforces `.agents/sdlc-deny-rules.json` (`.env*` reads, force push, hard reset, `gh pr merge`) |
+| `safety-guard.sh` | `PreToolUse` / `run_command\|read_file\|view_file\|write_file\|write_to_file\|edit_file\|replace_file_content` | enforces `.agents/sdlc-deny-rules.json`, `.env*` exfiltration protection, and read-only agent confinement (`business-analyst`, `security-analyst`) |
 | `pre-commit-guard.sh` | `PreToolUse` / `run_command` | denies `--no-verify` and staged secrets during a run |
 | `config-protection.sh` | `PreToolUse` / `edit_file\|write_file` | shared by stack plugins; denies mid-run tooling-config edits, and (from `sdlc`) edits to `.agents/settings*.json`, `.agents/hooks/`, `.agents/sdlc.local.yaml`, `.agents/sdlc-check.sh` |
 | `post-check-guard.sh` | `Stop` | sends the orchestrator back to the post-pipeline checks once when every phase is done and `05-post-checks.md` is missing |

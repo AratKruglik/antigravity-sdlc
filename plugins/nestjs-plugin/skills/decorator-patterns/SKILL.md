@@ -1,20 +1,7 @@
 ---
 name: decorator-patterns
-description: |
-  NestJS decorator usage: built-in route/param/class decorators, custom decorators via `createParamDecorator` and `SetMetadata`, metadata reflection via `Reflector`. Apply when designing controllers, guards, interceptors, or custom decorators.
-
-  Use this skill to:
-  - Pick the right built-in decorator for routes, params, and DI.
-  - Compose decorators (`@UseGuards(A, B) @UseInterceptors(C)`).
-  - Build custom param decorators (e.g., `@CurrentUser()`).
-  - Use metadata for role-based logic (Reflector + SetMetadata).
-  - Avoid common decorator mistakes.
-
-  Do not use this skill for:
-  - General module/DI patterns (see nest-conventions).
-  - GraphQL-specific decorators (see nest-advanced).
-  - ORM entity decorators (see nest-data-layer).
-paths: ["src/**/*.ts"]
+description: "NestJS decorators: built-in route/param/class decorators, Guard/Interceptor composition, custom createParamDecorator, SetMetadata/Reflector RBAC. Not for: modules/DI (nest-conventions), GraphQL (nest-advanced), or ORM entities."
+disable-slash-command: true
 ---
 
 # NestJS Decorator Patterns

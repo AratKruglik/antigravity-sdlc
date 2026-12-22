@@ -1,19 +1,7 @@
 ---
 name: python-tooling
-description: |
-  Python project tooling: pyproject.toml as the single source of truth, package managers (pip, Poetry, uv, pipenv), virtual environments, lockfiles, ruff (lint + format), mypy (type checking), and console scripts / entry points. Stack-agnostic — referenced by every Python plugin in the marketplace.
-
-  Use this skill to:
-  - Read pyproject.toml (or requirements.txt / Pipfile) to learn which package manager and Python version the project uses.
-  - Install, add, and remove dependencies with the project's package manager.
-  - Run ruff for formatting and linting, mypy for type checking.
-  - Define console scripts and entry points for CLI applications.
-
-  Do not use this skill for:
-  - Language idioms — see python-foundation:python-conventions.
-  - Testing patterns — see python-foundation:pytest-testing.
-  - Framework-specific tooling (django management commands, flask CLI) — see framework plugin skills.
-paths: ["pyproject.toml", "ruff.toml", "setup.cfg", "requirements*.txt", "tox.ini"]
+description: "Python tooling: pyproject.toml, pip/Poetry/uv/pipenv, venvs/lockfiles, ruff lint/format, mypy, console scripts/entry points. Not for: Python idioms, pytest, or Django/Flask CLIs."
+disable-slash-command: true
 ---
 
 # Python Tooling (stack-agnostic)

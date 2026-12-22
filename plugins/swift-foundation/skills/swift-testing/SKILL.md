@@ -1,17 +1,7 @@
 ---
 name: swift-testing
-description: |
-  Testing Swift code: Swift Testing (@Suite, @Test, #expect, #require, parameterized arguments, traits, tags, confirmation for events), XCTest for existing suites (XCTAssert*, setUp/tearDown, expectations), async and actor-isolated tests, protocol-based test doubles, deterministic time and randomness, swift test / xcodebuild test, coverage. Stack-agnostic — referenced by swift-plugin and apple-plugin.
-
-  Use this skill to:
-  - Pick the framework the project already uses for the target you test.
-  - Write focused, deterministic tests for logic, async code and actors.
-  - Replace network, disk and clock dependencies with test doubles.
-
-  Do not use this skill for:
-  - SwiftUI previews, UI tests and snapshot tests — see apple-plugin:apple-testing.
-  - Server HTTP-level tests — the swift-plugin stack prompt covers Vapor / Hummingbird testing helpers.
-paths: ["**/Tests/**", "**/*Tests.swift", "**/*Test.swift"]
+description: "Swift testing: Swift Testing (@Suite/@Test/#expect/#require/confirmation), XCTest, async/actor-isolated tests, protocol doubles, deterministic time, swift test/xcodebuild, coverage. Not for: SwiftUI/UI/snapshot tests (apple-testing) or server HTTP tests."
+disable-slash-command: true
 ---
 
 # Swift Testing

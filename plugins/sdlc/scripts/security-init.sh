@@ -45,7 +45,31 @@ YAML_BEGIN='# >>> sdlc-marketplace managed (do not edit inside this block) >>>'
 YAML_END='# <<< sdlc-marketplace managed <<<'
 MD_BEGIN='<!-- >>> sdlc-marketplace managed (do not edit inside this block) >>> -->'
 MD_END='<!-- <<< sdlc-marketplace managed <<< -->'
-JS_STACKS=" nodejs nestjs nextjs react vue angular react-native inertia-vue inertia-react "
+# Built-in fallback stack -> foundation map (used when catalog.json is absent or lacks an entry).
+foundation_for_stack() {
+    case "$1" in
+        nodejs|nestjs|nextjs|react|vue|angular|react-native|inertia-vue|inertia-react) printf '%s' "js-foundation" ;;
+        laravel|symfony)              printf '%s' "php-foundation" ;;
+        python|django|fastapi|flask)  printf '%s' "python-foundation" ;;
+        java|spring-boot|kotlin)      printf '%s' "java-foundation" ;;
+        aspnet-core)                  printf '%s' "csharp-foundation" ;;
+        dart|flutter)                 printf '%s' "dart-foundation" ;;
+        swift|apple)                  printf '%s' "swift-foundation" ;;
+        laravel-rust)                 printf '%s' "rust-foundation" ;;
+        laravel-go)                   printf '%s' "go-foundation" ;;
+    esac
+}
+
+catalog_file=""
+for candidate in \
+    "$(dirname "${plugins_root%/}")/catalog.json" \
+    "${dev_root:+${dev_root%/}/catalog.json}" \
+    "${SCRIPT_DIR}/../../../catalog.json"; do
+    if [ -n "$candidate" ] && [ -f "$candidate" ]; then
+        catalog_file="$candidate"
+        break
+    fi
+done
 
 # Plugin directory name from a path under the plugins root: installed layout is
 # {marketplace}/{plugin}/{version}/…, a dev checkout is plugins/{plugin}/….
@@ -71,20 +95,46 @@ plugin_dir_of_name() {
 
 detect=$(bash "${SCRIPT_DIR}/detect-stack.sh" --repo "$repo" --plugins-root "$plugins_root")
 
-# Active plugin list, in merge order: sdlc core, js-foundation when a JS/TS stack matched,
-# then every matched stack plugin by descending priority.
-active=()
-active+=("sdlc")
-js_active=false
+# Active plugin list, in merge order: sdlc core, matched foundations (sorted alphabetically,
+# deduplicated), then every matched stack plugin by descending priority (deduplicated).
+active=("sdlc")
+foundations_raw=""
 while IFS= read -r stack; do
-    case "$JS_STACKS" in *" ${stack} "*) js_active=true ;; esac
+    [ -n "$stack" ] || continue
+    matched_f=""
+    if [ -n "$catalog_file" ]; then
+        matched_f=$(jq -r --arg s "$stack" '
+            .plugins[]? | select(.stack == $s) | .dependencies[]? | select(endswith("-foundation"))
+        ' "$catalog_file" 2>/dev/null)
+    fi
+    if [ -z "$matched_f" ]; then
+        matched_f=$(foundation_for_stack "$stack")
+    fi
+    if [ -n "$matched_f" ]; then
+        foundations_raw="${foundations_raw}${matched_f}"$'\n'
+    fi
 done < <(jq -r '.matched_profiles[].stack' <<<"$detect")
-[ "$js_active" = true ] && active+=("js-foundation")
+
+if [ -n "$foundations_raw" ]; then
+    while IFS= read -r fnd; do
+        [ -n "$fnd" ] || continue
+        active+=("$fnd")
+    done < <(printf '%s' "$foundations_raw" | sort -u)
+fi
+
+add_active_unique() {
+    local cand="$1" existing
+    for existing in "${active[@]}"; do
+        [ "$existing" = "$cand" ] && return 0
+    done
+    active+=("$cand")
+}
+
 while IFS= read -r src; do
     [ -n "$src" ] || continue
     name=$(plugin_name_of_dir "$(dirname "${plugins_root}/${src}")")
     [ "$name" = "sdlc" ] && continue
-    active+=("$name")
+    add_active_unique "$name"
 done < <(jq -r '.matched_profiles | sort_by(-.priority, .stack)[] | .source' <<<"$detect")
 
 join_csv() {
@@ -313,8 +363,8 @@ echo
 echo "Files written:"
 printf '  %-36s — %s rules (sources: %s)%s\n' ".agents/security-patterns.yaml" "$total_rules" "$sources_csv" "$([ "$yaml_status" = skipped ] && printf ' [skipped]')"
 printf '  %-36s — %s stacks%s\n' ".agents/sdlc-security-guidance.md" "${#guidance_sources[@]}" "$([ "$md_status" = skipped ] && printf ' [skipped]')"
-printf '  %-36s — %s deny rules added (%s)\n' ".agents/settings.json" "$settings_added" "$settings_status"
-printf '  %-36s — %s deny rules armed (%s)\n' ".agents/sdlc-deny-rules.json" "$(jq 'length' <<<"$DENY_RULES")" "$([ "$dry_run" = true ] && printf 'dry-run' || printf 'active')"
+printf '  %-36s — %s deny rules added (%s) — team-auditable record\n' ".agents/settings.json" "$settings_added" "$settings_status"
+printf '  %-36s — %s deny rules armed (%s) — active workspace runtime guard\n' ".agents/sdlc-deny-rules.json" "$(jq 'length' <<<"$DENY_RULES")" "$([ "$dry_run" = true ] && printf 'dry-run' || printf 'active')"
 echo
 echo "Rules by source:"
 for rc in "${rule_counts[@]:-}"; do
@@ -325,11 +375,13 @@ printf '  %-20s %s rules\n' "Total:" "$total_rules"
 echo
 if [ "$guard_active" = true ]; then
     echo "Safety enforcement (Antigravity):"
-    echo "  PreToolUse safety-guard hook: ✅ active (enforces .agents/sdlc-deny-rules.json on run_command & read_file)"
+    echo "  PreToolUse safety-guard hook: ✅ active (enforces .agents/sdlc-deny-rules.json as active workspace runtime guard on run_command & read_file)"
+    echo "  Team-auditable deny rules:    ✅ .agents/settings.json (native Antigravity CLI user settings live at ~/.gemini/antigravity-cli/settings.json)"
     echo "  Security-analyst context:     ✅ .agents/security-patterns.yaml + .agents/sdlc-security-guidance.md (loaded by /sdlc:start & /sdlc:audit)"
 else
     echo "Safety enforcement (Antigravity):"
     echo "  PreToolUse safety-guard hook: ⚠️ not detected in sdlc/hooks.json — reinstall the sdlc plugin with agy plugin install"
+    echo "  Team-auditable deny rules:    ✅ .agents/settings.json (native Antigravity CLI user settings live at ~/.gemini/antigravity-cli/settings.json)"
     echo "  Security-analyst context:     ✅ .agents/security-patterns.yaml + .agents/sdlc-security-guidance.md (loaded by /sdlc:start & /sdlc:audit)"
 fi
 echo

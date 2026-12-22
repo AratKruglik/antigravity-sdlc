@@ -1,5 +1,28 @@
 # Changelog
 
+## [2.1.0] - 2026-12-22
+
+### Added
+- **Declarative recipe escalation:** added `escalation:` rules across `schemas/workflow.schema.json`, all 5 workflow recipes (`default`, `bugfix`, `hotfix`, `refactor`, `docs-only`), `RESOLVER.md`, `run-plan.sh`, and `enforce-agent-model.sh` for deterministic upward-only model escalation (`complexity == large`, `security_critical_paths == true`, `critical > 0`).
+- **`routing_mode: inherit-pro`:** added across `enforce-agent-model.sh`, `MODEL-ROUTING.md`, and `pipeline-orchestrator` (`pro` slots inherit the parent session's selected model/thinking tier while `flash`/`flash_lite` stay pinned; legacy `routing_mode: precision` logs a one-time advisory and falls back to `portable`).
+- **Shared stack formatter hook:** added `plugins/sdlc/hooks/format-file.sh` across all 25 stack plugins with `$w` workspace path resolution, valid `{}` stdout, and cross-plugin atomic `mkdir` deduplication per `toolCall.id`/`stepIdx`.
+- **Prospective post-dev skip evaluation:** added `plugins/sdlc/scripts/post-dev-skip-check.sh` enabling the `lightweight-no-db` skip-rule on prospective `/sdlc:start` runs.
+- **Idle subagent reuse & acceptance gating:** added idle subagent reuse via `send_message` in `pipeline-orchestrator` (preserving warm prefix caches across sequential follow-ups) and `COMPLEXITY != small` gating on `[pass:acceptance]`.
+- **Read-only agent confinement & exfiltration guards:** added read-only confinement for `business-analyst` and `security-analyst` in `safety-guard.sh` (`write_file` allowlist restricted to `docs/plans/`, read-only `run_command` allowlist), `.env*` shell exfiltration blocking, and dynamic `.agents/sdlc-deny-rules.json` enforcement.
+- **9-foundation security init & installer flags:** updated `/sdlc:security-init` (`security-init.sh`) to resolve all 9 language foundations and added `--plugins-path` plus a 20K token budget warning in `scripts/install.sh`.
+
+### Changed
+- **116-skill 20K metadata budget optimization:** added `disable-model-invocation: true` (10 command skills) and `disable-slash-command: true` (106 internal/convention skills), removed dead `paths:` frontmatter (87 skills), tightened all descriptions under 1024 chars with negative triggers, and split `angular-state-and-rx` and `flask-conventions` (>500 lines) with progressive disclosure references — reducing total `--all` metadata overhead from ~28.6K to ~15K tokens.
+- **Architect agent deduplication:** trimmed boilerplate across the 8 heaviest stack architects (`angular`, `react-native`, `nestjs`, `inertia-react`, `nextjs`, `inertia-vue`, `vue`, `react`) to defer to `architect-conventions` (`-1,459 lines / -48.5 KB`).
+- **Unified pricing, caps & batch runtime:** aligned `batch-plan.sh` default baseline to `$0.75` (Gemini 4 `pricing.json` rates), unified recipe caps (`hotfix`: `$3.00`, `docs-only`: `$0.15`), and updated `batch-pipeline/SKILL.md` to native Antigravity `Workspace: "branch"` + `Subagents[]`.
+- **Agent tools & MCP parity:** added `run_command` + `send_message` (`commandExecutionPolicy: sandbox`) to `business-analyst` and `security-analyst`; added `inheritMcp: true` + Antigravity MCP naming to `document-writer`, `laravel-architect`, `artisan-specialist`, and `laravel-plugin/stack.md`.
+
+### Fixed
+- **Native `Subagents[]` hook enforcement & logging:** updated `enforce-agent-model.sh` and `dispatch-log.sh` for Antigravity's real `toolCall.args.Subagents[]` array, removed invalid `"Gemini Neon (XHigh)"` enum strings, and closed bare-name plugin shadowing in roster enforcement.
+- **Subagent lifecycle isolation:** added `is_subagent_payload()` (`rootConversationId != conversationId` + trailer check) in `_telemetry-lib.sh` and wired it into `session-start-run-context.sh`, `session-start-stack-cache.sh`, `agent-result-context.sh`, `user-prompt-run-plan.sh`, and `post-check-guard.sh`.
+- **Accurate telemetry & dedup:** fixed double-counted `cache_read_tokens` in `subagent-usage.sh`, fixed `usage-report.sh` pending/start matching, added `stat` mtime/size short-circuit + composite cursor in `agent-result-context.sh`, and keyed `phase-output-guard.sh` dedup by `(agent_id, phase, pass)`.
+- **Stack hooks, scripts & CI:** removed broken `bash -c '...'` wrappers on `config-protection` across all 25 stack `hooks.json`, fixed `post-implement-check.sh` to skip parent/`[pass:plan]` and inspect full working-tree diffs, hardened `pre-commit-guard.sh` & `pr-prepare.sh` secret/ephemeral-file guards, added `--repo` & standalone skill roots to `deps-preflight.sh`/`doctor.sh`, removed all unexpanded `${PLUGIN_ROOT:-~` tilde paths and residual Claude Code refs, made `validate-schemas.sh` portable across Go `yq` v4 / PyYAML / python-`yq`, and fixed `shellcheck -S warning` findings across shell scripts.
+
 ## [2.0.3] - 2026-12-19
 
 ### Fixed

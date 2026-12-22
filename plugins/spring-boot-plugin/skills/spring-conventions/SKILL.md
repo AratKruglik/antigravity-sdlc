@@ -1,19 +1,7 @@
 ---
 name: spring-conventions
-description: |
-  Spring Boot coding conventions: REST controller design, service layer, dependency injection, configuration, DTO patterns, exception handling, and Bean Validation. Apply on any Spring Boot project. Works alongside spring-boot-plugin:spring-data-jpa for persistence and java-foundation:java-conventions for domain objects.
-
-  Use this skill to:
-  - Structure REST endpoints with @RestController, proper HTTP semantics, and DTO mapping.
-  - Enforce constructor injection and @ConfigurationProperties over @Value on fields.
-  - Write @Service classes with transactional boundaries at the right layer.
-  - Handle errors consistently with @RestControllerAdvice and ProblemDetail (RFC 9457).
-
-  Do not use this skill for:
-  - JPA entity and repository patterns — see spring-boot-plugin:spring-data-jpa.
-  - Spring Security configuration — see the security phase injection in stack.md.
-  - Build tool configuration — see java-foundation:build-tooling.
-paths: ["src/main/java/**", "src/main/resources/**"]
+description: "Spring Boot conventions: @RestController REST design, DTOs, constructor DI, @ConfigurationProperties, @Service @Transactional, Bean Validation, @RestControllerAdvice ProblemDetail. Not for: JPA (spring-data-jpa), Spring Security, or Maven/Gradle."
+disable-slash-command: true
 ---
 
 # Spring Boot Conventions

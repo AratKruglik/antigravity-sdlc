@@ -1,17 +1,7 @@
 ---
 name: macos-app
-description: |
-  macOS app specifics: SwiftUI scenes on the Mac (WindowGroup, Window, DocumentGroup, Settings, MenuBarExtra, UtilityWindow), opening and managing windows, menus and commands (CommandMenu, CommandGroup, keyboard shortcuts, focused values), Mac-idiomatic UI (Table, Inspector, toolbars, sidebar, context menus, hover), document-based apps and file access, App Sandbox and security-scoped bookmarks, hardened runtime and notarization constraints, AppKit interop, login items and menu-bar apps, Mac Catalyst vs native.
-
-  Use this skill to:
-  - Make a feature feel native on the Mac instead of a stretched iPad screen.
-  - Add windows, menu commands, settings and keyboard shortcuts.
-  - Read and write user files correctly under the App Sandbox.
-
-  Do not use this skill for:
-  - iPad apps running on Mac via Catalyst or "Designed for iPad" — see apple-plugin:ios-ipados.
-  - Shared SwiftUI view rules — see apple-plugin:swiftui-conventions.
-paths: ["**/*Mac*/**", "**/*mac*/**", "**/*.entitlements"]
+description: "macOS app specifics: SwiftUI scenes (WindowGroup, DocumentGroup, Settings, MenuBarExtra), CommandMenu/shortcuts, Table/Inspector, App Sandbox, security-scoped bookmarks, notarization, AppKit interop. Not for: iPad/Catalyst (ios-ipados) or shared SwiftUI rules."
+disable-slash-command: true
 ---
 
 # macOS Apps

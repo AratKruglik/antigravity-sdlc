@@ -1,21 +1,7 @@
 ---
 name: react-routing
-description: |
-  Routing libraries for React SPAs: React Router v6/v7 (most common), TanStack Router (typed, modern), wouter (minimal). Detect what's installed and apply matching patterns. Lazy loading, navigation guards, typed params.
-
-  Use this skill to:
-  - Configure routes (declarative or file-based).
-  - Use navigation hooks (useNavigate, useParams, useSearchParams).
-  - Lazy-load routes for code splitting.
-  - Implement protected routes / auth guards.
-  - Type-safe params via Zod or framework's built-ins.
-
-  Do not use this skill for:
-  - General React conventions (see react-conventions).
-  - State management (see react-state-management).
-  - Form handling (see react-forms).
-  - Next.js routing (different model — see nextjs-plugin).
-paths: ["src/**/*.tsx", "src/**/*.jsx"]
+description: "React SPA routing: React Router v6/v7, TanStack Router, wouter, lazy routes, useNavigate/useParams/useSearchParams, auth guards, typed params. Not for: Next.js routing (nextjs-plugin), conventions, state, or forms."
+disable-slash-command: true
 ---
 
 # React Routing Patterns

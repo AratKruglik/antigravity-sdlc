@@ -1,19 +1,7 @@
 ---
 name: sqlalchemy-patterns
-description: |
-  Flask-specific delta on top of python-foundation:sqlalchemy-patterns: Flask-SQLAlchemy extension setup, db.Model declarative models (3.x Mapped style and 2.x legacy db.Column), synchronous db.session lifecycle bound to the app context, Flask-Migrate integration. Used by flask-architect (model definitions) and flask-migrate-specialist (column finalization and migration). Activated automatically by flask-plugin/stack.md.
-
-  Use this skill to:
-  - Set up the SQLAlchemy and Migrate extensions with the app-factory pattern.
-  - Write Flask-SQLAlchemy models with the db.Model base.
-  - Query with db.session and manage the request-scoped session lifecycle.
-  - Integrate Flask-Migrate for Alembic-based migrations managed via flask db commands.
-
-  Do not use this skill for:
-  - Framework-agnostic model, column, relationship, and querying rules — see python-foundation:sqlalchemy-patterns (load it first).
-  - Flask routing and template/API patterns — see flask-plugin:flask-conventions.
-  - Migration execution (flask db migrate, flask db upgrade) — that's flask-migrate-specialist's job.
-paths: ["**/*.py"]
+description: "Flask SQLAlchemy delta: Flask-SQLAlchemy setup, db.Model (3.x Mapped & 2.x Column), request-scoped db.session lifecycle, Flask-Migrate Alembic wiring. Not for: core SQLAlchemy 2.0 rules (python-foundation:sqlalchemy-patterns), routing, or running migrations."
+disable-slash-command: true
 ---
 
 # SQLAlchemy Patterns for Flask (sync delta)

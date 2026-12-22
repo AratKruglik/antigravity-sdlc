@@ -152,4 +152,4 @@ These run after the documentation phase. They are advisory — failures are repo
 
 ## MCP integration
 
-Flask has no standard MCP server. Agents use the Flask CLI and Python via Bash (or `docker compose exec -T app …` in Dockerized setups) for running the server, migrations, and tests. The pipeline runs fully without any MCP server.
+Flask has no standard MCP server. Agents use the Flask CLI and Python via `run_command` (or `docker compose exec -T app …` in Dockerized setups) for running the server, migrations, and tests. The pipeline runs fully without any MCP server.

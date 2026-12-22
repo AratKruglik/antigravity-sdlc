@@ -1,21 +1,7 @@
 ---
 name: react-state-management
-description: |
-  State management decision tree for React SPAs: useState/useReducer, Context API, Zustand, Jotai, Redux Toolkit, TanStack Query, SWR. Detect what's installed and apply matching patterns.
-
-  Use this skill to:
-  - Pick the right state tool for the data shape (local / shared UI / server / form).
-  - Use Context correctly (and know when to switch to Zustand/Jotai).
-  - Implement a Zustand or Jotai store.
-  - Set up TanStack Query for server state with caching, pagination, mutations.
-  - Avoid common mistakes (overusing Redux, prop drilling, forgetting query invalidation).
-
-  Do not use this skill for:
-  - General hook conventions (see react-conventions).
-  - Form state specifically (see react-forms).
-  - Routing state (see react-routing).
-  - Testing stores/queries (see react-testing).
-paths: ["src/**/*.tsx", "src/**/*.ts"]
+description: "React SPA state: useState/useReducer, Context, Zustand, Jotai, Redux Toolkit, TanStack Query, SWR, cache invalidation/pagination/mutations. Not for: hook rules (react-conventions), forms, routing, or testing."
+disable-slash-command: true
 ---
 
 # React State Management Patterns

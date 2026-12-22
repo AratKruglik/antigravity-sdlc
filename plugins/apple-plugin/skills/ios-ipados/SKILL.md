@@ -1,17 +1,7 @@
 ---
 name: ios-ipados
-description: |
-  iPhone and iPad specifics for Apple apps: device families and size classes, adaptive layouts across iPhone, iPad and foldable iPhone screens, iPad multitasking and resizable windows, multiple scenes, pointer, hardware keyboard shortcuts, drag and drop, Apple Pencil, app lifecycle and background work (BGTaskScheduler, background URLSession), push and local notifications, permissions and Info.plist usage descriptions, privacy manifests, WidgetKit / Live Activities / App Intents extensions, Mac Catalyst and "Designed for iPad" on Mac.
-
-  Use this skill to:
-  - Make a screen correct on every iPhone and iPad size the target supports.
-  - Add a system capability (notifications, background refresh, location, camera) with the right plist keys and permission flow.
-  - Add or extend a widget, Live Activity or App Intent.
-
-  Do not use this skill for:
-  - Mac-native (AppKit / SwiftUI macOS) targets — see apple-plugin:macos-app.
-  - watchOS targets — see apple-plugin:watchos-app.
-paths: ["**/*.swift", "**/Info.plist", "**/*.entitlements", "**/PrivacyInfo.xcprivacy"]
+description: "iPhone & iPad specifics: size classes, adaptive layouts, multitasking, scenes, pointer/keyboard/Apple Pencil, BGTaskScheduler, push/local notifications, Info.plist privacy, WidgetKit, Live Activities, App Intents, Catalyst. Not for: macOS-native or watchOS."
+disable-slash-command: true
 ---
 
 # iOS and iPadOS

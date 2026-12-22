@@ -100,13 +100,16 @@ if [ "$tool" = jq ]; then
         | ($u.model | ascii_downcase) as $m
         | ([ ($pricing.match // [])[] | . as $rule | select($m | test($rule.pattern; "i")) | .tier ] | first // null) as $tier
         | (if $tier != null then $pricing.tiers[$tier] else null end) as $p
+        # Antigravity PLANNER_RESPONSE.input_tokens includes cache_read_tokens,
+        # whereas _usage.jsonl stores uncached input_tokens (finalize-telemetry.sh sums in + cw + cr).
+        | (($u.input - $u.cr) | if . < 0 then 0 else . end) as $uncached
         | {
             event: "stop", ts: $ts, agent_id: $id, agent_type: $at, model: $u.model,
-            input_tokens: $u.input, output_tokens: $u.output,
+            input_tokens: $uncached, output_tokens: $u.output,
             cache_creation_input_tokens: 0, cache_read_input_tokens: $u.cr,
             turns: $u.turns,
             cost_usd: (if $p == null then null else
-                ((((($u.input - $u.cr) | if . < 0 then 0 else . end) * $p.input
+                ((($uncached * $p.input
                   + $u.cr * $p.input * $p.cache_read_multiplier
                   + $u.output * $p.output) / 1000000) * 1000000 | round / 1000000) end),
             pricing_note: (if $p == null then "unknown model (quota-metered)" else null end),
@@ -143,8 +146,12 @@ cost = None
 if p:
     uncached = max(0, inp - cr)
     cost = round((uncached * p["input"] + cr * p["input"] * p["cache_read_multiplier"] + out * p["output"]) / 1e6, 6)
+else:
+    uncached = max(0, inp - cr)
+# Antigravity PLANNER_RESPONSE.input_tokens includes cache_read_tokens;
+# _usage.jsonl stores uncached input_tokens (finalize-telemetry.sh sums in + cw + cr).
 print(json.dumps({"event":"stop","ts":ts,"agent_id":cid,"agent_type":at,"model":model,
-    "input_tokens":inp,"output_tokens":out,"cache_creation_input_tokens":0,"cache_read_input_tokens":cr,
+    "input_tokens":uncached,"output_tokens":out,"cache_creation_input_tokens":0,"cache_read_input_tokens":cr,
     "turns":len(msgs),"cost_usd":cost,"pricing_note":None if p else "unknown model (quota-metered)",
     "last_message_chars":int(last_chars),"usage_source":"measured"}, separators=(",",":")))
 PY

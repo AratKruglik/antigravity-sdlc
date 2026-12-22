@@ -101,4 +101,4 @@ These run after the documentation phase. Advisory — failures are reported but 
 
 ## MCP integration
 
-Python has no standard MCP server equivalent. Agents use the Python CLI via Bash (or `docker compose exec -T app python ...` in Dockerized setups) for running scripts, executing the package, and running the test suite. The pipeline runs fully without any MCP server.
+Python has no standard MCP server equivalent. Agents use the Python CLI via `run_command` (or `docker compose exec -T app python ...` in Dockerized setups) for running scripts, executing the package, and running the test suite. The pipeline runs fully without any MCP server.

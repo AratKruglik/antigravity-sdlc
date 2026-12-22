@@ -1,18 +1,7 @@
 ---
 name: go-conventions
-description: |
-  Go language conventions for any Go codebase: errors as values (wrapping with %w, errors.Is / errors.As, sentinel and typed errors, no panic for expected failures), context.Context propagation and cancellation, small interfaces declared by the consumer, struct design and useful zero values, goroutines, channels and sync without leaks or races, generics where they remove duplication, package layout and naming (Effective Go, Go Code Review Comments). Stack-agnostic — referenced by laravel-go-plugin.
-
-  Use this skill to:
-  - Write Go that passes gofmt, go vet and the project's linters.
-  - Handle errors and cancellation the idiomatic way.
-  - Choose where an interface goes and how a package is named.
-
-  Do not use this skill for:
-  - go.mod, formatting and linting setup — see go-foundation:go-tooling.
-  - Tests — see go-foundation:go-testing.
-  - Framework APIs (routing, models, queues) — see the stack plugin's skills.
-paths: ["**/*.go"]
+description: "Go idioms: %w error wrapping, errors.Is/As, context.Context cancellation, consumer-defined interfaces, zero-value structs, goroutines/channels/sync leak & race safety, generics, Effective Go naming. Not for: go.mod/linting (go-tooling), tests, or framework APIs."
+disable-slash-command: true
 ---
 
 # Go Conventions

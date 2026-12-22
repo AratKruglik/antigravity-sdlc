@@ -562,6 +562,7 @@ discover_stack_files() {
             [ -n "$entry" ] || continue
             p=$(jq -r '.path // empty' <<<"$entry" 2>/dev/null)
             [ -n "$p" ] || continue
+            # shellcheck disable=SC2088
             case "$p" in
                 '~/'*) p="${HOME}/${p#\~/}" ;;
                 '/'*)  ;;

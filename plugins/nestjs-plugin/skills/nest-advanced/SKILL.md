@@ -1,18 +1,7 @@
 ---
 name: nest-advanced
-description: |
-  GraphQL, WebSockets, and microservices patterns for NestJS. Apply only when the relevant package is in dependencies (`@nestjs/graphql`, `@nestjs/websockets`, `@nestjs/microservices`). Each section is orientation, not exhaustive — defer to NestJS docs for deep dives.
-
-  Use this skill to:
-  - Wire a GraphQL resolver (code-first) with class-validator inputs.
-  - Build a WebSocket gateway with auth and room management.
-  - Set up a microservice transport (TCP/RabbitMQ/NATS/Redis/Kafka) and message handlers.
-
-  Do not use this skill for:
-  - REST controllers (see nest-conventions + decorator-patterns).
-  - ORM (see nest-data-layer).
-  - Auth strategies (see security-analyst phase guidance).
-paths: ["src/**/*.ts"]
+description: "NestJS advanced transports (when installed): @nestjs/graphql code-first resolvers, @nestjs/websockets gateways/rooms, @nestjs/microservices (TCP/RabbitMQ/NATS/Redis/Kafka). Not for: REST controllers, ORM, or auth strategies."
+disable-slash-command: true
 ---
 
 # NestJS Advanced Surfaces

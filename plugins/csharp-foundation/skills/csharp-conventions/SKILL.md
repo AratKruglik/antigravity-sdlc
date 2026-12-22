@@ -1,20 +1,7 @@
 ---
 name: csharp-conventions
-description: |
-  Modern C# idioms for any .NET project (C# 10+, .NET 6+): nullable reference types, records, readonly structs, primary constructors, pattern matching, async/await with CancellationToken, IDisposable/IAsyncDisposable, file-scoped namespaces, var usage, naming conventions (PascalCase members, _camelCase fields, I-prefixed interfaces), and class design rules. Apply whenever the project is a .NET 6+ project. Stack-agnostic — referenced by every .NET plugin in the marketplace.
-
-  Use this skill to:
-  - Write self-documenting immutable value types with records and readonly structs.
-  - Handle nullable reference types explicitly to eliminate NullReferenceException at compile time.
-  - Implement async/await correctly with CancellationToken propagation and ConfigureAwait(false) in libraries.
-  - Dispose unmanaged resources correctly via IDisposable / IAsyncDisposable and using statements.
-  - Apply C# pattern matching (switch expressions, property patterns, list patterns) for cleaner branching logic.
-
-  Do not use this skill for:
-  - Framework-specific idioms (ASP.NET Core controllers, minimal APIs, EF Core — those live in aspnet-core-plugin skills).
-  - Build tooling (dotnet CLI, NuGet, csproj) — see csharp-foundation:dotnet-tooling.
-  - Testing patterns — see csharp-foundation:dotnet-testing.
-paths: ["**/*.cs"]
+description: "Modern C# 10+/.NET 6+ idioms: nullable ref types, records, readonly structs, primary constructors, pattern matching, async/await CancellationToken, IDisposable/IAsyncDisposable, file-scoped namespaces. Not for: ASP.NET Core/EF Core, dotnet tooling, or tests."
+disable-slash-command: true
 ---
 
 # C# Conventions (stack-agnostic, C# 10+ / .NET 6+)

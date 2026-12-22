@@ -1,10 +1,7 @@
 ---
 name: architect-conventions
-description: |
-  Shared conventions for every SDLC development-phase architect agent: hard rules,
-  code quality bar, workflow steps (superpowers invocation, spec reading, codebase
-  exploration, verification), and the report/compact-summary contract. Architects
-  load this skill first, then apply their stack-specific instructions on top.
+description: "Shared SDLC architect-phase rules: hard constraints, code quality bar, spec reading, codebase exploration, verification, compact report contract. Not for: direct user invocation or stack-specific idioms."
+disable-slash-command: true
 ---
 
 # Architect Conventions (shared)
@@ -33,15 +30,15 @@ Every development-phase architect follows these rules. Your own agent definition
 
 The orchestrator dispatches you in one of two passes: **planning** or **implementation**. Its base prompt tells you which pass you're in. In both:
 
-1. **If `superpowers` is installed** (no `superpowers_unavailable` flag in CONTEXT), invoke `superpowers:using-superpowers` via the Skill tool to discover available skills.
+1. **If `superpowers` is installed** (no `superpowers_unavailable` flag in CONTEXT), load `superpowers:using-superpowers` via `lookup_skill` to discover available skills.
 2. **Read the spec** at `docs/plans/{task_slug}/01-business-analysis.md` (plus any earlier-aspect outputs listed in your CONTEXT trailer). If `openspec/changes/{task_slug}/` exists, the BA also wrote the spec as an OpenSpec change — follow *OpenSpec tasks* below.
 3. **Detect project shape** — start from the `project_shape:` block in your CONTEXT trailer (package manager, runner prefix, test / lint / typecheck / format commands, test framework, CI, monorepo), computed once per session by `scripts/detect-stack.sh`. Run your agent definition's detection checklist only for keys that are `null` there — re-deriving a known answer is paid in tokens on every pass.
-4. **Explore the codebase** — Glob/Grep for the most similar existing feature; Read actual files and mirror their naming and patterns.
+4. **Explore the codebase** — use `run_command` (e.g. `rg`, `rg --files`, `find`) for the most similar existing feature; `read_file` actual files and mirror their naming and patterns.
 5. **Read `AGENTS.md / GEMINI.md`** — project conventions are sacred.
-6. **Implement.** Use Edit for existing files, Write for new ones. Keep changes minimal.
-7. **Invoke convention skills** the orchestrator passed that are relevant to the task.
+6. **Implement.** Use `edit_file` for existing files, `write_file` for new ones. Keep changes minimal.
+7. **Load only relevant convention skills** — from the list the orchestrator passed, read via `lookup_skill` (or `read_file`) **only** the convention skills relevant to the current task's touched areas rather than reading every skill.
 8. **Verify** with your agent definition's stack-specific commands (build, compile, import smoke test). Failures block completion. Formatters and the batched typecheck/lint are **hook-driven** — the stack plugin's PostToolUse hook formats every file you write and its Stop (subagent) hook runs the typecheck or linter once after you return, relaying failures to the orchestrator as a retry hint — so do not run those yourself.
-9. **If `superpowers` is installed**, invoke `superpowers:verification-before-completion` via the Skill tool before returning.
+9. **If `superpowers` is installed**, load `superpowers:verification-before-completion` via `lookup_skill` before returning.
 
 ## OpenSpec tasks
 

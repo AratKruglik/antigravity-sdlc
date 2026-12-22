@@ -1,19 +1,7 @@
 ---
 name: composer-tooling
-description: |
-  Composer conventions for any PHP project: dependency management, version constraints, PSR-4 autoloading, scripts, platform requirements, and the composer.json vs composer.lock contract. Stack-agnostic — referenced by every PHP plugin in the marketplace.
-
-  Use this skill to:
-  - Read composer.json to detect the PHP version, framework, and key packages before writing code.
-  - Add dependencies with correct version constraints and the right require vs require-dev placement.
-  - Configure PSR-4 autoloading and regenerate the autoloader after adding namespaces.
-  - Use composer scripts and platform config consistently.
-
-  Do not use this skill for:
-  - PHP language idioms — see php-foundation:php-conventions.
-  - Testing setup and runners — see php-foundation:php-testing.
-  - Framework-specific package guidance (Laravel/Symfony bundles) — those live in framework plugin skills.
-paths: ["composer.json", "composer.lock"]
+description: "PHP Composer tooling: composer.json/composer.lock, version constraints, require vs require-dev, PSR-4 autoloading, scripts, platform config. Not for: PHP idioms, testing, or Laravel/Symfony bundle specifics."
+disable-slash-command: true
 ---
 
 # Composer Tooling (stack-agnostic)

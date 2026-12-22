@@ -1,20 +1,7 @@
 ---
 name: java-conventions
-description: |
-  Modern Java idioms for any JVM project (Java 17+): records, sealed types, text blocks, pattern matching, Optional discipline, streams, immutability, null safety, package layout, var usage, and code organisation. Apply when the project is a Java 17+ project. Stack-agnostic — referenced by every Java plugin in the marketplace.
-
-  Use this skill to:
-  - Write self-documenting, immutable-by-default value types with records.
-  - Model closed type hierarchies with sealed classes and interfaces.
-  - Handle optionality explicitly with Optional instead of returning null.
-  - Write expressive pipelines with Stream API without performance footguns.
-  - Lay out packages consistently (feature-first or layer-first) and keep class responsibilities tight.
-
-  Do not use this skill for:
-  - Framework-specific idioms (Spring annotations, JPA mappings — those live in framework plugin skills).
-  - Build tooling (Maven/Gradle) — see java-foundation:build-tooling.
-  - Testing patterns — see java-foundation:jvm-testing.
-paths: ["**/*.java"]
+description: "Java 17+ idioms: records, sealed types, text blocks, pattern matching, Optional discipline, Streams, immutability, null safety, var, package layout. Not for: Spring/JPA annotations, Maven/Gradle tooling, or JUnit testing."
+disable-slash-command: true
 ---
 
 # Java Conventions (stack-agnostic, Java 17+)

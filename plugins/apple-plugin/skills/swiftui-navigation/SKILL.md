@@ -1,17 +1,7 @@
 ---
 name: swiftui-navigation
-description: |
-  Navigation in SwiftUI apps: NavigationStack with value-based navigationDestination and a programmatic path, NavigationSplitView for iPad and Mac, TabView (including the sidebar-adaptable style), sheets, full-screen covers, popovers, inspectors, alerts and confirmation dialogs, router / coordinator objects, deep links (custom URL schemes, Universal Links), state restoration, UIKit navigation interop.
-
-  Use this skill to:
-  - Add a destination the same way existing ones are added.
-  - Drive navigation from models (deep links, notifications, post-save redirects).
-  - Handle incoming URLs safely.
-
-  Do not use this skill for:
-  - Platform-specific window and scene management — see apple-plugin:macos-app and apple-plugin:ios-ipados.
-  - Screen state — see apple-plugin:swiftui-state.
-paths: ["**/*.swift", "**/*.entitlements", "**/apple-app-site-association"]
+description: "SwiftUI navigation: NavigationStack/navigationDestination, NavigationSplitView, TabView, sheets, popovers, inspectors, alerts, coordinators, URL schemes, Universal Links, state restoration. Not for: window/scene management (macos-app/ios-ipados) or state."
+disable-slash-command: true
 ---
 
 # SwiftUI Navigation

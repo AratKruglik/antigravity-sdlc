@@ -1,11 +1,12 @@
 ---
 name: auth-and-authorization
-description: Implements authentication, login flows, session/request guards, policies, and permission checks in Laravel for Rust. Use when working on login, registration, logout, protected routes, policies, email verification, password resets, or social login.
+description: "Laravel for Rust auth: login/registration/logout, session/request guards, policies, permissions, email verification, password resets, social login. Not for: Laravel for Go/PHP, DB schema, or frontend Inertia."
+disable-slash-command: true
 ---
 
 # Authentication & Authorization
 
-Consult the installed framework docs (locate via `bash ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-rust-plugin}/skills/writing-laravel-rust-apps/scripts/docs-path.sh`) for complete details: `authentication.md`, `authorization.md`, `passwords.md`, `verification.md`, and `social-login.md`.
+Consult the installed framework docs (locate via `bash ${PLUGIN_ROOT:-$HOME/.gemini/config/plugins/laravel-rust-plugin}/skills/writing-laravel-rust-apps/scripts/docs-path.sh`) for complete details: `authentication.md`, `authorization.md`, `passwords.md`, `verification.md`, and `social-login.md`.
 
 ## Authentication
 

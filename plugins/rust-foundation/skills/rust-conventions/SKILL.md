@@ -1,19 +1,7 @@
 ---
 name: rust-conventions
-description: |
-  Rust language conventions for any Rust codebase: ownership and borrowing, value types and enums for state, error handling (Result, ?, thiserror for libraries, no unwrap/expect on input), Option without panics, traits and generics (impl Trait vs dyn Trait), async/await on tokio (no blocking on the runtime, Send futures, cancellation), shared state (Arc, Mutex, channels), unsafe discipline, visibility and module layout, and Rust API naming. Stack-agnostic — referenced by laravel-rust-plugin.
-
-  Use this skill to:
-  - Write Rust that compiles cleanly under the project's edition and lints.
-  - Choose between owned and borrowed data, struct and enum, generics and trait objects.
-  - Model failures and absence without panics.
-  - Name and lay out modules the way the rest of the Rust ecosystem does.
-
-  Do not use this skill for:
-  - Cargo.toml, features, formatting and clippy setup — see rust-foundation:cargo-tooling.
-  - Tests — see rust-foundation:rust-testing.
-  - Framework APIs (routing, models, queues) — see the stack plugin's skills.
-paths: ["**/*.rs"]
+description: "Rust idioms: ownership/borrowing, enums, Result/?/thiserror (no unwrap on input), Option, traits/generics (impl vs dyn), Tokio async (Send/no blocking), Arc/Mutex/channels, unsafe discipline. Not for: Cargo tooling, tests, or framework APIs."
+disable-slash-command: true
 ---
 
 # Rust Conventions

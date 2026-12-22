@@ -41,16 +41,41 @@ root=$(resolve_project_root "$payload")
 state=$(fresh_state_json "$root") || allow
 
 conv_id=$(json_get "$payload" "conversationId")
+root_conv_id=$(json_get "$payload" "rootConversationId")
+if [ -n "$root_conv_id" ] && [ "$root_conv_id" = "$conv_id" ]; then
+    allow
+fi
+
 last_input=$(json_get "$payload" "lastUserInput")
 agent=$(bare_agent "$(extract_trailer_field "$last_input" "dispatch_agent")")
+dispatch_label=$(extract_trailer_field "$last_input" "dispatch_label")
+pass=""
+if [ -n "$dispatch_label" ]; then
+    parse_description "$dispatch_label"
+    pass="$PARSED_PASS"
+fi
 slug=$(json_get "$state" "task_slug")
 
-if [ -z "$agent" ] && [ -n "$slug" ] && [ -n "$conv_id" ] && command -v jq >/dev/null 2>&1; then
+if { [ -z "$agent" ] || [ -z "$pass" ]; } && [ -n "$slug" ] && [ -n "$conv_id" ] && command -v jq >/dev/null 2>&1; then
     log_try="${root}/docs/plans/${slug}/_usage.jsonl"
     if [ -f "$log_try" ]; then
-        agent=$(jq -R 'fromjson? // empty' "$log_try" 2>/dev/null \
-            | jq -rs --arg id "$conv_id" '[.[] | select(.event == "start" and .agent_id == $id) | .agent_type] | last // empty' 2>/dev/null)
+        if [ -z "$agent" ]; then
+            agent=$(jq -R 'fromjson? // empty' "$log_try" 2>/dev/null \
+                | jq -rs --arg id "$conv_id" '[.[] | select(.event == "start" and .agent_id == $id) | .agent_type] | last // empty' 2>/dev/null)
+        fi
+        if [ -z "$pass" ]; then
+            pass=$(jq -R 'fromjson? // empty' "$log_try" 2>/dev/null \
+                | jq -rs --arg id "$conv_id" '[.[] | select(.event == "start" and .agent_id == $id) | .pass] | last // empty' 2>/dev/null)
+        fi
     fi
+fi
+
+# Planning pass writes no code
+[ "$pass" != "plan" ] || allow
+if [ -z "$pass" ]; then
+    case "$dispatch_label" in
+        *"[pass:plan]"*) allow ;;
+    esac
 fi
 
 # Must be a matching stack architect subagent (never the parent orchestrator)
@@ -60,10 +85,13 @@ if [ -n "$agents_regex" ]; then
 fi
 
 base=$(json_get "$state" "git_flow.base_branch")
-[ -n "$base" ] || allow
-
 command -v git >/dev/null 2>&1 || allow
-changed=$(cd "$root" 2>/dev/null && git diff --name-only "${base}...HEAD" 2>/dev/null) || allow
+changed=$(cd "$root" 2>/dev/null && {
+    [ -n "$base" ] && git diff --name-only "${base}...HEAD" 2>/dev/null || true
+    git diff --name-only 2>/dev/null || true
+    git diff --cached --name-only 2>/dev/null || true
+    git ls-files --others --exclude-standard 2>/dev/null || true
+} | grep -vE '^(docs/plans/|\.agents/)' | head -1) || true
 [ -n "$changed" ] || allow
 
 runner_resolve "$lang" "$root" "$hint" "$@" || allow

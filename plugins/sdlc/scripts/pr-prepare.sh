@@ -93,13 +93,80 @@ if [ -n "$pr_base" ]; then
     else warn "pr_base '${pr_base}' does not resolve locally or on origin"; fi
 fi
 
+unstage_ephemeral_runtime_files() {
+    local has_head=false staged_new path
+    git rev-parse --verify --quiet HEAD >/dev/null 2>&1 && has_head=true
+    if [ "$has_head" = true ]; then
+        staged_new=$(git diff-index --cached --diff-filter=A --name-only HEAD 2>/dev/null)
+    else
+        staged_new=$(git ls-files --cached 2>/dev/null)
+    fi
+    while IFS= read -r path; do
+        [ -n "$path" ] || continue
+        case "$path" in
+            .agents/.sdlc-run-active.json|.agents/.sdlc-git-flow.json|docs/plans/*/_usage.jsonl|docs/plans/*/_telemetry.json|docs/plans/_model-enforcement.log)
+                if [ "$has_head" = true ]; then
+                    git reset -q HEAD -- "$path" 2>/dev/null || true
+                else
+                    git rm --cached -q -- "$path" 2>/dev/null || true
+                fi
+                ;;
+        esac
+    done <<<"$staged_new"
+}
+
+find_staged_secret() {
+    local pattern='sk-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|gho_[A-Za-z0-9]{36}|-----BEGIN [A-Z ]*PRIVATE KEY'
+    git diff --cached -U0 --no-ext-diff --no-color --src-prefix=a/ --dst-prefix=b/ 2>/dev/null | LC_ALL=C grep -Eq "$pattern" || return 1
+    local file="" lineno=0 line content
+    while IFS= read -r line; do
+        case "$line" in
+            '+++ /dev/null')
+                file=""
+                ;;
+            '+++ b/'*)
+                file="${line#+++ b/}"
+                ;;
+            '@@ '*)
+                if [[ "$line" =~ \+([0-9]+) ]]; then
+                    lineno=$((BASH_REMATCH[1] - 1))
+                fi
+                ;;
+            '+'*)
+                lineno=$((lineno + 1))
+                [ -n "$file" ] || continue
+                content="${line#+}"
+                if printf '%s\n' "$content" | LC_ALL=C grep -Eq "$pattern"; then
+                    printf '%s:%s' "$file" "$lineno"
+                    return 0
+                fi
+                ;;
+        esac
+    done < <(git diff --cached -U0 --no-ext-diff --no-color --src-prefix=a/ --dst-prefix=b/ 2>/dev/null)
+    return 1
+}
+
 committed_sha=""; commit_error=""; pushed=false; push_error=""
 if [ -n "$commit_message" ]; then
     if [ -n "$(git status --porcelain 2>/dev/null)" ]; then
-        if git add -A 2>/dev/null && git commit -q -m "$commit_message" 2>/dev/null; then
-            committed_sha=$(git rev-parse HEAD 2>/dev/null)
+        if ! git add -A 2>/dev/null; then
+            commit_error="git add failed"
         else
-            commit_error="git commit failed"
+            unstage_ephemeral_runtime_files
+            if git diff --cached --quiet 2>/dev/null; then
+                warn "nothing to commit: only ephemeral SDLC runtime files were dirty"
+            elif secret_hit=$(find_staged_secret); then
+                if git rev-parse --verify --quiet HEAD >/dev/null 2>&1; then
+                    git reset -q HEAD 2>/dev/null || true
+                else
+                    git rm --cached -r -q . 2>/dev/null || true
+                fi
+                commit_error="blocked: staged diff contains a high-confidence secret at ${secret_hit}"
+            elif git commit -q -m "$commit_message" 2>/dev/null; then
+                committed_sha=$(git rev-parse HEAD 2>/dev/null)
+            else
+                commit_error="git commit failed"
+            fi
         fi
     else
         warn "nothing to commit: working tree clean"

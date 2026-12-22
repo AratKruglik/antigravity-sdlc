@@ -1,21 +1,7 @@
 ---
 name: react-conventions
-description: |
-  React component structure, hooks rules, file naming, project layout, composition patterns, performance idioms, and effects discipline. Apply when implementing or modifying React SPA code.
-
-  Use this skill to:
-  - Structure a new component or feature folder.
-  - Apply hooks correctly (rules, naming, dependency arrays).
-  - Compose components via children, render props, or compound patterns.
-  - Write effects only when needed (and avoid common misuses).
-  - Pick performance escape hatches (memo, useMemo, useCallback) when justified.
-
-  Do not use this skill for:
-  - State management lib choice (see react-state-management).
-  - Routing primitives (see react-routing).
-  - Form patterns (see react-forms).
-  - Testing (see react-testing).
-paths: ["src/**/*.tsx", "src/**/*.jsx", "src/**/*.ts", "src/**/*.js"]
+description: "React SPA conventions: component/folder structure, hooks rules & deps, composition (children/compound), effects discipline, memo/useMemo/useCallback. Not for: state libs, routing, forms, or testing."
+disable-slash-command: true
 ---
 
 # React Conventions

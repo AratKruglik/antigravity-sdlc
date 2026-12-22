@@ -23,7 +23,7 @@ and update the `summary` block below. One way to list candidate runs:
 ```bash
 for f in docs/plans/*/_usage.jsonl; do
   slug=$(basename "$(dirname "$f")")
-  bash "${PLUGIN_ROOT:-~/.gemini/config/plugins/sdlc}/scripts/usage-report.sh" "$slug" --project-root . \
+  bash "${PLUGIN_ROOT:-$HOME/.gemini/config/plugins/sdlc}/scripts/usage-report.sh" "$slug" --project-root . \
     | jq -r '[.task_slug,
               (if .usage_source_summary.unmeasured == 0 and .usage_source_summary.not_started == 0
                then "measured" else "partial" end),
@@ -51,8 +51,8 @@ pipeline-orchestrator skill body, stack-profile globbing and parsing, workflow r
 schema validation, and the development-phase approval-gate exchanges, all of which run on the
 session model.
 
-So the numbers here are a floor, not a bill. When comparing against an Anthropic Console
-invoice, expect the invoice to be higher; that gap is the orchestrator, not a metering bug.
+So the numbers here are a floor, not a bill. When comparing against Antigravity PAYG / quota usage,
+expect the total usage to be higher; that gap is the orchestrator, not a metering bug.
 
 ## Summary
 

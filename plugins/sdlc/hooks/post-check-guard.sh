@@ -26,9 +26,7 @@ command -v jq >/dev/null 2>&1 || allow
 [ "$(json_get "$payload" "fullyIdle")" != "false" ] || allow
 
 # Never fire inside a phase subagent
-last_input=$(json_get "$payload" "lastUserInput")
-[ -z "$(extract_trailer_field "$last_input" "dispatch_agent")" ] || allow
-[ -z "$(extract_trailer_field "$last_input" "dispatch_label")" ] || allow
+is_subagent_payload "$payload" && allow
 
 root=$(resolve_project_root "$payload")
 state=$(fresh_state_json "$root") || allow

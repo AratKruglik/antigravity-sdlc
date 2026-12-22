@@ -1,21 +1,7 @@
 ---
 name: rn-conventions
-description: |
-  React Native project structure, Expo vs bare workflow detection, app.json/app.config.js patterns, asset handling, fonts, styling approaches, hot-reload-friendly idioms.
-
-  Use this skill to:
-  - Detect Expo (managed/dev-client/EAS/ejected) vs bare RN workflow.
-  - Pick correct project layout for each workflow.
-  - Configure app.json / app.config.js with bundle ID, splash, icons, deep link schemes.
-  - Handle assets, fonts, images correctly.
-  - Pick a styling approach (StyleSheet / NativeWind / restyle / styled-components).
-
-  Do not use this skill for:
-  - Platform-specific branching (see rn-platform-specific).
-  - Navigation (see rn-navigation).
-  - Storage (see rn-state-and-storage).
-  - Testing (see rn-testing).
-paths: ["**/*.tsx", "**/*.ts", "**/*.jsx", "**/*.js"]
+description: "React Native structure: Expo (managed/dev-client/EAS) vs bare workflow, app.json/app.config.js, assets/fonts, StyleSheet/NativeWind/restyle. Not for: platform branching, navigation, state/storage, or testing."
+disable-slash-command: true
 ---
 
 # React Native Conventions

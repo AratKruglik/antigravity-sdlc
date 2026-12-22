@@ -1,21 +1,7 @@
 ---
 name: vue-routing
-description: |
-  Vue Router v4 (Vue 3 default) — route configuration, nested routes, dynamic segments, navigation guards, lazy loading, typed routes, route meta, programmatic navigation. Vue Router v3 (Vue 2) pointer only.
-
-  Use this skill to:
-  - Configure routes with createRouter + createWebHistory.
-  - Use useRoute / useRouter composables in components.
-  - Lazy-load route components for code splitting.
-  - Implement auth guards via meta + beforeEach.
-  - Type route params for safer access.
-
-  Do not use this skill for:
-  - General Vue conventions (see vue-conventions).
-  - State management (see vue-state-management).
-  - Forms (see vue-forms).
-  - Testing routes (see vue-testing).
-paths: ["src/**/*.vue", "src/**/*.ts"]
+description: "Vue Router v4 (Vue 2 v3 pointer): createRouter/createWebHistory, nested/dynamic/typed routes, lazy loading, useRoute/useRouter, meta + beforeEach auth guards. Not for: SFC conventions, state, forms, or testing."
+disable-slash-command: true
 ---
 
 # Vue Router v4 Patterns

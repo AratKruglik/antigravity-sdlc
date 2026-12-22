@@ -1,20 +1,7 @@
 ---
 name: server-component-patterns
-description: |
-  React Server Components vs Client Components in Next.js: the boundary discipline, "use client" / "use server" directives, Server Actions, what serializes across the boundary, common pitfalls.
-
-  Use this skill to:
-  - Decide whether a component should be RSC or Client.
-  - Push the "use client" boundary as deep as possible.
-  - Implement Server Actions correctly (auth, validation, revalidation).
-  - Compose RSC and Client components without breaking the model.
-  - Pass data across the boundary safely.
-
-  Do not use this skill for:
-  - General Next.js conventions (see nextjs-conventions).
-  - Specific data-fetching APIs and caching (see nextjs-data-fetching).
-  - Routing (see nextjs-routing).
-paths: ["app/**", "src/app/**"]
+description: "Next.js RSC vs Client Components: \"use client\"/\"use server\" boundary discipline, Server Actions (auth/validation/revalidation), serialization rules. Not for: general conventions, caching APIs, or routing."
+disable-slash-command: true
 ---
 
 # RSC + Server Actions Patterns

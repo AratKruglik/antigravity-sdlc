@@ -2,11 +2,11 @@
   "nodejs-plugin-formatter": {
     "PostToolUse": [
       {
-        "matcher": "edit_file|write_file",
+        "matcher": "edit_file|write_file|replace_file_content|write_to_file",
         "hooks": [
           {
             "type": "command",
-            "command": "payload=$(cat 2>/dev/null || true); f=$(printf '%s' \"$payload\" | jq -r '.toolCall.args.Path // .toolCall.args.path // empty' 2>/dev/null || printf '%s' \"$payload\" | python3 -c 'import json,sys; d=json.load(sys.stdin).get(\"toolCall\",{}).get(\"args\",{}); print(d.get(\"Path\") or d.get(\"path\") or \"\")' 2>/dev/null || true); w=$(printf '%s' \"$payload\" | jq -r '.cwd // .workspacePaths[0] // empty' 2>/dev/null || true); [ -n \"$w\" ] || w=\"$PWD\"; case \"$f\" in *.js|*.jsx|*.ts|*.tsx|*.mjs|*.cjs) n=run-tool.sh; s=\"\"; for c in \"${PLUGIN_ROOT:-}/../sdlc/hooks/$n\" \"${HOME}/.gemini/config/plugins/sdlc/hooks/$n\" \"${PWD}/.agents/plugins/sdlc/hooks/$n\" \"${PWD}/plugins/sdlc/hooks/$n\"; do if [ -f \"$c\" ]; then s=\"$c\"; break; fi; done; [ -n \"$s\" ] || exit 0; [ -f package.json ] && grep -q '\"prettier\"' package.json 2>/dev/null && bash \"$s\" --cwd \"$w\" --lang node --quiet -- npx --no-install prettier --write \"$f\"; [ -f package.json ] && grep -q '\"eslint\"' package.json 2>/dev/null && bash \"$s\" --cwd \"$w\" --lang node --quiet -- npx --no-install eslint --fix \"$f\"; exit 0;; esac; printf \"{}\\n\"",
+            "command": "n=format-file.sh; s=\"\"; for c in \"${PLUGIN_ROOT:-}/../sdlc/hooks/$n\" \"${HOME}/.gemini/config/plugins/sdlc/hooks/$n\" \"${PWD}/.agents/plugins/sdlc/hooks/$n\" \"${PWD}/plugins/sdlc/hooks/$n\"; do [ -f \"$c\" ] && { s=\"$c\"; break; }; done; if [ -n \"$s\" ]; then exec bash \"$s\" --lang node --ext '*.js|*.jsx|*.ts|*.tsx|*.mjs|*.cjs' --mode node; fi; printf '{}\\n'",
             "timeout": 30
           }
         ]
@@ -16,11 +16,11 @@
   "nodejs-plugin-config-protection": {
     "PreToolUse": [
       {
-        "matcher": "edit_file|write_file",
+        "matcher": "edit_file|write_file|replace_file_content|write_to_file",
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'n=config-protection.sh; s=\"\"; for c in \"${PLUGIN_ROOT:-}/../sdlc/hooks/$n\" \"${HOME}/.gemini/config/plugins/sdlc/hooks/$n\" \"${PWD}/.agents/plugins/sdlc/hooks/$n\" \"${PWD}/plugins/sdlc/hooks/$n\"; do if [ -f \"$c\" ]; then s=\"$c\"; break; fi; done; if [ -n \"$s\" ]; then exec bash \"$s\" 'eslint.config.js' 'eslint.config.mjs' '.eslintrc*' 'biome.json*' 'tsconfig.json' '.editorconfig'; fi; printf \"{\\\"decision\\\":\\\"allow\\\"}\\n\"'",
+            "command": "n=config-protection.sh; s=\"\"; for c in \"${PLUGIN_ROOT:-}/../sdlc/hooks/$n\" \"${HOME}/.gemini/config/plugins/sdlc/hooks/$n\" \"${PWD}/.agents/plugins/sdlc/hooks/$n\" \"${PWD}/plugins/sdlc/hooks/$n\"; do [ -f \"$c\" ] && { s=\"$c\"; break; }; done; if [ -n \"$s\" ]; then exec bash \"$s\" 'eslint.config.js' 'eslint.config.mjs' '.eslintrc*' 'biome.json*' 'tsconfig.json' '.editorconfig'; fi; printf '{\"decision\":\"allow\"}\\n'",
             "timeout": 10
           }
         ]

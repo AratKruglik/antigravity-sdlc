@@ -29,6 +29,7 @@ payload=$(cat 2>/dev/null) || quiet
 [ -n "$payload" ] || quiet
 
 [ "$(json_get "$payload" "hookEventName")" = "PreInvocation" ] || quiet
+is_subagent_payload "$payload" && quiet
 inv_num=$(json_get "$payload" "invocationNum")
 [ "${inv_num:-0}" = "0" ] || quiet
 

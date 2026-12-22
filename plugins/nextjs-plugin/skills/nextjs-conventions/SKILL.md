@@ -1,21 +1,7 @@
 ---
 name: nextjs-conventions
-description: |
-  Next.js project structure, App Router conventions, file-based routing primitives, layouts, error boundaries, metadata, image and font optimization, configuration. Apply when implementing or modifying Next.js features.
-
-  Use this skill to:
-  - Pick the correct file convention (page/layout/loading/error/not-found/route/template/default).
-  - Structure a feature within the App Router tree.
-  - Set up metadata for SEO and OpenGraph.
-  - Configure next.config.js for headers, redirects, image domains.
-  - Use built-in fonts and images correctly.
-
-  Do not use this skill for:
-  - Server vs Client component boundaries (see server-component-patterns).
-  - Data fetching patterns (see nextjs-data-fetching).
-  - Complex routing (parallel/intercepting routes — see nextjs-routing).
-  - Testing (see nextjs-testing).
-paths: ["app/**", "pages/**", "src/**", "next.config.*"]
+description: "Next.js App Router conventions: page/layout/loading/error/not-found/route/template files, feature layout, Metadata/OpenGraph, next.config.js, Image/font optimization. Not for: RSC boundaries, data caching, advanced routing, or testing."
+disable-slash-command: true
 ---
 
 # Next.js Conventions

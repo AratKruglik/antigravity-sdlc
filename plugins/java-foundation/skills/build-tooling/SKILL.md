@@ -1,18 +1,7 @@
 ---
 name: build-tooling
-description: |
-  Maven and Gradle build tool conventions for Java projects: build tool detection, wrapper usage, dependency management, BOMs, plugin configuration, semver, and multi-module layouts. Stack-agnostic — referenced by every Java plugin in the marketplace.
-
-  Use this skill to:
-  - Detect which build tool is in use and invoke it correctly.
-  - Manage dependencies safely (BOMs, version properties, no wildcard versions).
-  - Configure compiler, test, and code-quality plugins.
-  - Handle multi-module projects.
-
-  Do not use this skill for:
-  - Framework-specific build plugins (Spring Boot Gradle plugin — in spring-boot-plugin:spring-conventions).
-  - CI/CD pipeline config.
-paths: ["pom.xml", "build.gradle*", "settings.gradle*", "gradle/**"]
+description: "Java build tooling (Maven/Gradle): wrapper usage, BOMs, dependency/version properties, compiler/test/quality plugins, multi-module layouts. Not for: Spring Boot Gradle plugin (spring-conventions) or CI/CD config."
+disable-slash-command: true
 ---
 
 # Build Tooling (Maven & Gradle, stack-agnostic)

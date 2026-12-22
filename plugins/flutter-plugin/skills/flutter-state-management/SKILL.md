@@ -1,19 +1,7 @@
 ---
 name: flutter-state-management
-description: |
-  State management in Flutter apps: detecting the installed approach and following it — Riverpod 2/3 (Notifier/AsyncNotifier, code-gen @riverpod, ref.watch/read/listen, overrides), Bloc/Cubit (events, sealed states, BlocBuilder/BlocListener/BlocSelector, hydrated_bloc), Provider (ChangeNotifier), and plain ValueNotifier/ChangeNotifier. Modelling loading/empty/error/data states, repository boundaries, side effects, dependency injection.
-
-  Use this skill to:
-  - Pick the right primitive inside the library the project already uses.
-  - Model async screen state so loading, error and empty are never forgotten.
-  - Keep business logic out of widgets and testable without Flutter.
-  - Trigger one-off effects (snackbars, navigation) without rebuild bugs.
-
-  Do not use this skill for:
-  - Ephemeral widget state like text controllers (see flutter-conventions — StatefulWidget).
-  - Navigation (see flutter-navigation).
-  - Testing notifiers and blocs (see flutter-testing).
-paths: ["lib/**/*.dart"]
+description: "Flutter state management: Riverpod 2/3 (Notifier/AsyncNotifier/@riverpod), Bloc/Cubit (sealed states, hydrated_bloc), Provider/ChangeNotifier, loading/empty/error/data modeling, side effects, DI. Not for: ephemeral widget state, navigation, or tests."
+disable-slash-command: true
 ---
 
 # Flutter State Management

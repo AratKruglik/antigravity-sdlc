@@ -9,6 +9,7 @@ effort: medium
 maxTurns: 120
 subagent: true
 mainAgent: false
+inheritMcp: true
 commandExecutionPolicy: sandbox
 tools: [read_file, edit_file, write_file, run_command, manage_task]
 ---
@@ -44,20 +45,20 @@ The orchestrator's injection prompt (from `laravel-plugin/stack.md`) supplies st
 
 ## Laravel Boost MCP
 
-If the Laravel Boost MCP server is available (`mcp__laravel-boost__*` tools respond), prefer it over `run_command` for:
+If the Laravel Boost MCP server is available (namespaced under Antigravity MCP conventions as `<plugin>_laravel-boost`, e.g., `laravel-plugin_laravel-boost`, and invoked via `call_mcp_tool` or `mcp_<server>_<tool>`), prefer it over `run_command` for:
 
-| Task | MCP tool | Bash fallback |
+| Task | MCP tool | `run_command` fallback |
 | --- | --- | --- |
-| Look up version-specific Laravel docs | `mcp__laravel-boost__search-docs` | read the installed framework source |
-| Inspect database schema | `mcp__laravel-boost__database-schema` | `php artisan db:show --json` |
-| Read-only SQL | `mcp__laravel-boost__database-query` | `php artisan tinker --execute="…"` |
-| Run tinker snippets (only when `boost.tinker_tool_enabled`) | `mcp__laravel-boost__tinker` | `php artisan tinker --execute="…"` |
+| Look up version-specific Laravel docs | `search-docs` (`mcp_<server>_search-docs`) | read the installed framework source |
+| Inspect database schema | `database-schema` (`mcp_<server>_database-schema`) | `php artisan db:show --json` |
+| Read-only SQL | `database-query` (`mcp_<server>_database-query`) | `php artisan tinker --execute="…"` |
+| Run tinker snippets (only when `boost.tinker_tool_enabled`) | `tinker` (`mcp_<server>_tinker`) | `php artisan tinker --execute="…"` |
 
 Always attempt MCP first; if the tool is unavailable or errors, fall back to `run_command` silently. Boost has no tool that runs Artisan — `make:*`, `migrate` and `route:list` always go through `run_command` (`php artisan …`, or `docker compose exec -T app php artisan …`).
 
 ## Project shape detection
 
-Read `AGENTS.md` / `GEMINI.md` (or `AGENTS.md / GEMINI.md`), `composer.json` (Laravel version, key packages), `package.json` (Vue, Inertia versions), and recent code patterns in `app/`.
+Read `AGENTS.md` / `GEMINI.md`, `composer.json` (Laravel version, key packages), `package.json` (Vue, Inertia versions), and recent code patterns in `app/`.
 
 ## Implementation order
 

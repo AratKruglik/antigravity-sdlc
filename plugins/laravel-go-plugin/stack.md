@@ -20,7 +20,7 @@ The frontend of a starter-kit application is Inertia + React (`@inertiajs/react`
 
 ## Project skills take precedence
 
-Laravel for Go starter-kit applications ship their own agent skills in `.agents/skills/` (the same eight skills this plugin bundles, possibly edited by the team), and a team may add more in `.claude/skills/`. Those are the source of truth for the project; this plugin's copies are the fallback for projects that do not have them.
+Laravel for Go starter-kit applications ship their own agent skills in `.agents/skills/` (primary in Antigravity — the same eight skills this plugin bundles, possibly edited by the team), and a team may also have legacy skills in `.claude/skills/` as an optional fallback. Those are the source of truth for the project; this plugin's copies are the fallback for projects that do not have them.
 
 ## Agents per phase
 
@@ -53,7 +53,7 @@ documentation: document-writer              # core agent
 For development phase (backend aspect), inject:
 > You are working on a **Laravel for Go** application (`go.laravel.com`; the application module is always named `app`, so its packages import as `app/models`, `app/handlers/...`). Never transplant Laravel PHP or other Go web framework APIs — the framework has its own.
 >
-> **Project skills first.** Before applying any `laravel-go-plugin:*` skill, list `.agents/skills/*/SKILL.md` (and `.claude/skills/*/SKILL.md` if present) in the project root and `read_file` every one that covers Laravel for Go. Where a project skill and a plugin skill cover the same topic — the same skill name, or the same subject — follow the project skill and the scripts it ships; use the plugin skill only for topics the project skills do not cover. Also follow `AGENTS.md` / `GEMINI.md` / `CLAUDE.md` in the project root: the project's architecture rules there override the starter-kit defaults described in the skills.
+> **Project skills first.** Before applying any `laravel-go-plugin:*` skill, list `.agents/skills/*/SKILL.md` (and `.claude/skills/*/SKILL.md` if present as an optional legacy fallback) in the project root and `read_file` every one that covers Laravel for Go. Where a project skill and a plugin skill cover the same topic — the same skill name, or the same subject — follow the project skill and the scripts it ships; use the plugin skill only for topics the project skills do not cover. Also follow `AGENTS.md` / `GEMINI.md` in the project root: the project's architecture rules there override the starter-kit defaults described in the skills.
 >
 > **Framework docs.** The `go.laravel.com` module bundles Markdown documentation for the exact installed version. Locate it with the project's `.agents/skills/writing-laravel-go-apps/scripts/docs-path.sh` when it exists, otherwise with the `docs-path.sh` command shown by the `laravel-go-plugin:writing-laravel-go-apps` skill, and read the relevant guide before using or changing a framework API.
 >
@@ -66,10 +66,10 @@ For development phase (backend aspect), inject:
 > If superpowers is available, invoke superpowers:verification-before-completion before returning.
 
 For development phase (frontend aspect), inject:
-> The backend is **Laravel for Go**. Before writing pages, `Read` the project's `.agents/skills/inertia-frontend/SKILL.md` (or the same skill under `.claude/skills/`); when the project has none, apply `laravel-go-plugin:inertia-frontend`. That skill — not the Laravel PHP conventions — defines the page layout, the `<Form>` / `useForm` usage, flash messages and the verification commands (`npm run types:check`, `npm run check`, `npm run build`). Page props come from `inertia.Render("Page", inertia.Props{...})` in the Go handlers (fields serialized through their `json` tags); shared props come from the `Share` function of `inertia.Middleware` in `bootstrap/app.go`. Routes are Go handlers — there is no Ziggy or Wayfinder unless the project's `package.json` installs one.
+> The backend is **Laravel for Go**. Before writing pages, `read_file` the project's `.agents/skills/inertia-frontend/SKILL.md` (or the same skill under `.claude/skills/` as an optional legacy fallback); when the project has none, apply `laravel-go-plugin:inertia-frontend`. That skill — not the Laravel PHP conventions — defines the page layout, the `<Form>` / `useForm` usage, flash messages and the verification commands (`npm run types:check`, `npm run check`, `npm run build`). Page props come from `inertia.Render("Page", inertia.Props{...})` in the Go handlers (fields serialized through their `json` tags); shared props come from the `Share` function of `inertia.Middleware` in `bootstrap/app.go`. Routes are Go handlers — there is no Ziggy or Wayfinder unless the project's `package.json` installs one.
 
 For qa phase, inject:
-> Laravel for Go testing. Project skills first: `Read` the project's `.agents/skills/testing-laravel-go-apps/SKILL.md` (or the same skill under `.claude/skills/`) and follow it; fall back to `laravel-go-plugin:testing-laravel-go-apps`. Use the framework's HTTP feature tests and subsystem fakes (queue, mail, events, notifications, HTTP client, storage) as documented in `<docs>/testing.md`, and `go-foundation:go-testing` for plain Go units. Run: `go test ./...` (filter with `-run`; add `-race` for concurrent code). Never point tests at a shared or production database.
+> Laravel for Go testing. Project skills first: `read_file` the project's `.agents/skills/testing-laravel-go-apps/SKILL.md` (or the same skill under `.claude/skills/` as an optional legacy fallback) and follow it; fall back to `laravel-go-plugin:testing-laravel-go-apps`. Use the framework's HTTP feature tests and subsystem fakes (queue, mail, events, notifications, HTTP client, storage) as documented in `<docs>/testing.md`, and `go-foundation:go-testing` for plain Go units. Run: `go test ./...` (filter with `-run`; add `-race` for concurrent code). Never point tests at a shared or production database.
 
 For security phase, inject:
 > Check Laravel for Go–specific issues in addition to OWASP Top 10:

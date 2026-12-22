@@ -38,7 +38,6 @@ slug=$(json_get "$state" "task_slug")
 
 last_input=$(json_get "$payload" "lastUserInput")
 dispatch_label=$(extract_trailer_field "$last_input" "dispatch_label")
-agent_type=$(bare_agent "$(extract_trailer_field "$last_input" "dispatch_agent")")
 
 log="${root}/docs/plans/${slug}/_usage.jsonl"
 
@@ -59,8 +58,8 @@ fi
 # Only check tracked phase subagents (not the parent orchestrator or nested helpers)
 [ -n "$phase" ] || allow
 
-# Never block twice for the same conversationId
-if [ -f "$log" ] && grep -qF "\"event\":\"guard_block\",\"agent_id\":\"${conv_id}\"" "$log" 2>/dev/null; then
+# Never block twice for the same (agent_id, phase, pass)
+if [ -f "$log" ] && grep -qF "\"event\":\"guard_block\",\"agent_id\":\"${conv_id}\",\"phase\":\"${phase}\",\"pass\":\"${pass}\"" "$log" 2>/dev/null; then
     allow
 fi
 
@@ -142,6 +141,6 @@ fi
 
 reason="Phase handoff contract not yet satisfied for ${phase}${aspect:+ — $aspect}${pass:+ [pass:$pass]}:${problems}"
 mkdir -p "$(dirname "$log")" 2>/dev/null || true
-append_row "$log" "$(jq -cn --arg id "$conv_id" --arg ts "$(now_iso)" '{event:"guard_block", agent_id:$id, ts:$ts, hook_event:"Stop"}')"
+append_row "$log" "$(jq -cn --arg id "$conv_id" --arg ph "$phase" --arg pa "$pass" --arg ts "$(now_iso)" '{event:"guard_block", agent_id:$id, phase:$ph, pass:$pa, ts:$ts, hook_event:"Stop"}')"
 jq -cn --arg r "$reason" '{decision:"continue", reason:$r}'
 exit 0

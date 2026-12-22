@@ -1,18 +1,7 @@
 ---
 name: dart-testing
-description: |
-  Testing pure Dart code with package:test: file layout, group/test/setUp structure, matchers, async and stream expectations, mocktail mocks and fakes (mockito when the project already uses it), test tags and platforms, coverage. Stack-agnostic — referenced by every Dart plugin in the marketplace. Flutter widget, golden and integration tests live in flutter-plugin:flutter-testing.
-
-  Use this skill to:
-  - Write fast, isolated unit tests for Dart classes and functions.
-  - Mock collaborators at boundaries without over-mocking.
-  - Test Futures, Streams, timers and errors correctly.
-  - Run the suite and collect coverage the way CI does.
-
-  Do not use this skill for:
-  - Widget tests, goldens, integration_test — see flutter-plugin:flutter-testing.
-  - Language idioms — see dart-foundation:dart-conventions.
-paths: ["test/**", "**/*_test.dart"]
+description: "Pure Dart testing with package:test: group/test/setUp, matchers, async/Stream expectations, mocktail/mockito doubles, tags, coverage. Not for: Flutter widget/golden/integration tests (flutter-testing) or Dart idioms."
+disable-slash-command: true
 ---
 
 # Dart Testing (package:test)

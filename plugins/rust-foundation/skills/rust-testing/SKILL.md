@@ -1,17 +1,7 @@
 ---
 name: rust-testing
-description: |
-  Testing Rust code: unit tests in #[cfg(test)] modules, integration tests in tests/, async tests with #[tokio::test], assertions and error-path tests, trait-based test doubles, fixtures and builders, deterministic time and randomness, cargo test filtering, doc tests, and coverage with cargo-llvm-cov. Stack-agnostic — referenced by laravel-rust-plugin.
-
-  Use this skill to:
-  - Decide where a test goes and what it should exercise.
-  - Test async code and failure paths without flakiness.
-  - Replace external systems with test doubles at the right seam.
-
-  Do not use this skill for:
-  - Framework HTTP / database test helpers — see the stack plugin's testing skill, which takes precedence.
-  - Language idioms — see rust-foundation:rust-conventions.
-paths: ["**/tests/**/*.rs", "**/*_test.rs", "**/*_tests.rs"]
+description: "Rust testing: #[cfg(test)] unit & tests/ integration tests, #[tokio::test], trait test doubles, fixtures, deterministic time, cargo test filters, doc tests, cargo-llvm-cov. Not for: framework test helpers or Rust idioms."
+disable-slash-command: true
 ---
 
 # Rust Testing

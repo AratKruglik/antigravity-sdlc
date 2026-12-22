@@ -1,18 +1,7 @@
 ---
 name: pytest-testing
-description: |
-  pytest testing patterns for any Python project: test structure, fixtures, parametrize, conftest.py, monkeypatch, tmp_path, markers, unittest.mock (MagicMock, patch), pytest-cov coverage, and best practices. Stack-agnostic — referenced by every Python plugin in the marketplace.
-
-  Use this skill to:
-  - Organise tests with conftest.py shared fixtures and a clear test/src layout.
-  - Write parametrized tests to cover multiple inputs without duplication.
-  - Mock external dependencies (HTTP, DB, filesystem) with unittest.mock and monkeypatch.
-  - Measure and enforce code coverage with pytest-cov.
-
-  Do not use this skill for:
-  - Framework-specific test types (Django TestCase / WebTestCase, FastAPI TestClient, Flask test client — see framework plugin skills).
-  - Language idioms — see python-foundation:python-conventions.
-paths: ["tests/**", "**/test_*.py", "**/*_test.py", "**/conftest.py"]
+description: "Python pytest patterns: conftest.py fixtures, parametrize, monkeypatch, tmp_path, markers, unittest.mock/patch, pytest-cov coverage. Not for: Django/FastAPI/Flask test clients or Python idioms."
+disable-slash-command: true
 ---
 
 # pytest Testing Patterns (stack-agnostic)

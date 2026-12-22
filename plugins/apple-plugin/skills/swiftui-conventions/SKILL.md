@@ -1,19 +1,7 @@
 ---
 name: swiftui-conventions
-description: |
-  SwiftUI conventions for Apple apps: app and scene structure, view composition and identity, modifiers and custom ViewModifiers, layout (stacks, Grid, ViewThatFits, Layout), lists and lazy containers, async work with .task, environment values (@Entry), design-system tokens from the asset catalog, Dynamic Type, Dark Mode, accessibility, String Catalog localization, #Preview, UIKit / AppKit interop, performance. Platform specifics live in ios-ipados, macos-app and watchos-app.
-
-  Use this skill to:
-  - Build screens out of small, previewable views that match the rest of the app.
-  - Keep side effects out of view bodies.
-  - Make every new screen accessible, localized and theme-aware.
-  - Bridge to UIKit / AppKit only where SwiftUI cannot do the job.
-
-  Do not use this skill for:
-  - Where state lives and how it flows — see apple-plugin:swiftui-state.
-  - Navigation, deep links, sheets — see apple-plugin:swiftui-navigation.
-  - Tests and previews as tests — see apple-plugin:apple-testing.
-paths: ["**/*.swift"]
+description: "SwiftUI conventions: scenes, view composition, ViewModifier, Grid/ViewThatFits/Layout, lazy lists, .task, @Entry environment, Dynamic Type, Dark Mode, a11y, String Catalog l10n, #Preview, UIKit/AppKit interop. Not for: state, navigation, or tests."
+disable-slash-command: true
 ---
 
 # SwiftUI Conventions

@@ -1,20 +1,7 @@
 ---
 name: nextjs-data-fetching
-description: |
-  Data fetching, caching, and revalidation patterns in Next.js App Router. Covers native fetch caching, ISR/SSG/SSR per-route choice, generateStaticParams, 'use cache' / unstable_cache, revalidatePath/updateTag/revalidateTag, Route Handlers, dynamic vs static rendering.
-
-  Use this skill to:
-  - Pick the right rendering mode (SSG / ISR / SSR / streaming) per route.
-  - Use native fetch caching options correctly.
-  - Build Route Handlers that match REST conventions.
-  - Invalidate cached data after mutations.
-  - Use generateStaticParams for dynamic SSG.
-
-  Do not use this skill for:
-  - RSC vs Client boundaries (see server-component-patterns).
-  - Routing primitives (see nextjs-routing).
-  - General conventions (see nextjs-conventions).
-paths: ["app/**", "pages/**", "src/**"]
+description: "Next.js App Router data fetching & caching: fetch cache, SSG/ISR/SSR/streaming, generateStaticParams, use cache/unstable_cache, revalidatePath/revalidateTag/updateTag, Route Handlers. Not for: RSC boundaries, routing, or conventions."
+disable-slash-command: true
 ---
 
 # Next.js Data Fetching Patterns

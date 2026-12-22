@@ -1,19 +1,7 @@
 ---
 name: dotnet-testing
-description: |
-  xUnit, Moq/NSubstitute, FluentAssertions, and coverlet patterns for any .NET project. Covers test structure ([Fact]/[Theory]/[InlineData]), mocking discipline, fluent assertions, integration test setup with WebApplicationFactory, and coverage measurement. Stack-agnostic — referenced by every .NET plugin in the marketplace.
-
-  Use this skill to:
-  - Write clear, maintainable unit tests with xUnit [Fact] and [Theory].
-  - Mock dependencies with Moq or NSubstitute without overusing mocks.
-  - Write expressive assertions with FluentAssertions.
-  - Measure coverage with coverlet and enforce a minimum threshold.
-
-  Do not use this skill for:
-  - ASP.NET Core-specific integration tests (WebApplicationFactory, HttpClient — those are in the qa-phase prompt of aspnet-core-plugin/stack.md).
-  - EF Core in-memory or SQL Server LocalDB test patterns (aspnet-core-plugin:efcore-patterns).
-  - C# language idioms — see csharp-foundation:csharp-conventions.
-paths: ["**/*Tests/**", "**/*Test*.cs"]
+description: "Testing .NET projects: xUnit ([Fact]/[Theory]/[InlineData]), Moq/NSubstitute mocking discipline, FluentAssertions, WebApplicationFactory basics, coverlet coverage. Not for: ASP.NET Core integration helpers, EF Core tests, or C# idioms."
+disable-slash-command: true
 ---
 
 # .NET Testing Patterns (stack-agnostic)

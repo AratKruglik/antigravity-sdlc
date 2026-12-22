@@ -1,6 +1,7 @@
 ---
 name: discover
-description: Desk research on a new-service idea before anything is built — alternatives, first segment, value proposition, kill-level hypotheses and a verdict, written to docs/discovery/. Typed only.
+description: "Desk research on a new-service idea (alternatives, segment, value prop, kill-level hypotheses, verdict) saved to docs/discovery/. Typed only. Not for: coding or technical specs (use /sdlc:plan)."
+disable-model-invocation: true
 ---
 
 # /sdlc:discover
@@ -18,7 +19,7 @@ Usage: /sdlc:discover "<service idea>"
        e.g. /sdlc:discover "Shared grocery lists for small offices that order in bulk"
 ```
 
-**Headless** when `SDLC_NONINTERACTIVE` is `true` or `1`, or it is unset and `SDLC_NONINTERACTIVE` is `true`. Headless runs ask nothing: skip Step 3, and resolve every prompt below as noted.
+**Headless** when `SDLC_NONINTERACTIVE` is `true` or `1`. Headless runs ask nothing: skip Step 3, and resolve every prompt below as noted.
 
 **Language.** If most word characters in `$ARGUMENTS` are Cyrillic, `narrative_language = uk`; otherwise `en`. Talk to the owner and write the documents in that language. Headings and labels stay in English (`## Intake decisions`, `## Test results`, `[user]`, …): the researcher and later runs look for them by name.
 
@@ -26,7 +27,7 @@ Usage: /sdlc:discover "<service idea>"
 
 The directory is `docs/discovery/{slug}/` under the current working directory — deliberately not `docs/plans/`, where the pipeline keeps its runs.
 
-**Find an earlier run first.** `Glob` `docs/discovery/*/_brief.md` and read the first non-empty line after each title: it holds the verbatim idea from that run. If one equals `$ARGUMENTS` exactly, reuse that directory's slug. This, not recomputing the slug, is what makes **update** reachable — a slug derived twice from the same idea can differ.
+**Find an earlier run first.** Use `run_command` (e.g. `find docs/discovery -maxdepth 2 -name _brief.md 2>/dev/null` or `rg --files docs/discovery -g '_brief.md'`) and read the first non-empty line after each title: it holds the verbatim idea from that run. If one equals `$ARGUMENTS` exactly, reuse that directory's slug. This, not recomputing the slug, is what makes **update** reachable — a slug derived twice from the same idea can differ.
 
 Otherwise make a new slug from `$ARGUMENTS`: transliterate any non-Latin text to Latin, lowercase, replace every run of characters other than `a-z` and `0-9` with one dash, trim dashes at both ends, cut to at most 40 characters. If nothing usable is left, use `discovery-{YYYYMMDD}` (today's date). If that directory already exists for a different idea, append `-2`, `-3`, … until it is free.
 
@@ -85,7 +86,11 @@ Owner statements about themselves and their decisions are `[user]`. Owner claims
 
 ## Step 5 — Research
 
-One `invoke_subagent` call:
+One `invoke_subagent` call using the `Subagents` array schema:
+
+```text
+Subagents: [{ TypeName: "product-researcher", Model: "pro", Role: "Product Researcher", Prompt: ... }]
+```
 
 - `TypeName: "product-researcher"`
 - `Model: "pro"` — always pass it explicitly: without it the model-enforcement hook rewrites the call and logs the correction under the pipeline's plans directory in the owner's project.

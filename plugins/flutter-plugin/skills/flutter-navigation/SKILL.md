@@ -1,19 +1,7 @@
 ---
 name: flutter-navigation
-description: |
-  Navigation in Flutter apps: detecting go_router / auto_route / Navigator, adding routes and nested navigation (ShellRoute / StatefulShellRoute for tab bars), typed routes with go_router_builder, path and query parameters, auth redirects and guards, deep links / Android App Links / iOS Universal Links, passing data between screens, returning results, web URL strategy.
-
-  Use this skill to:
-  - Register a new screen in the router the project already uses.
-  - Pass parameters safely and validate deep-link input.
-  - Protect routes behind authentication with redirects.
-  - Keep tab state with stateful shell routes.
-
-  Do not use this skill for:
-  - Widget structure (see flutter-conventions).
-  - State that drives navigation decisions (see flutter-state-management).
-  - Testing routes (see flutter-testing).
-paths: ["lib/**/*.dart", "**/AndroidManifest.xml", "**/Info.plist", "**/*.entitlements"]
+description: "Flutter navigation: go_router/auto_route/Navigator, ShellRoute/StatefulShellRoute tabs, go_router_builder typed routes, params, auth redirects, App/Universal Links, web URL strategy. Not for: widget structure, state, or routing tests."
+disable-slash-command: true
 ---
 
 # Flutter Navigation

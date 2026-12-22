@@ -13,8 +13,42 @@ set -uo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
 require_tool jq "Install with: brew install jq | apt-get install jq"
-require_tool yq "Install the mikefarah yq v4 binary: brew install yq"
 require_tool node "Install Node.js 20+ — ajv-cli runs on it."
+
+YAML_BACKEND=""
+if command -v yq >/dev/null 2>&1 && yq --version 2>&1 | grep -qiE 'mikefarah|version v4'; then
+    YAML_BACKEND="mikefarah"
+elif command -v python3 >/dev/null 2>&1 && python3 -c 'import yaml' >/dev/null 2>&1; then
+    YAML_BACKEND="pyyaml"
+elif command -v yq >/dev/null 2>&1; then
+    YAML_BACKEND="kislyuk"
+else
+    printf 'ERROR: a YAML-to-JSON converter is required. Install mikefarah yq v4 (brew install yq) or python3-yaml (pip install pyyaml).\n' >&2
+    exit 2
+fi
+
+yaml_to_json() {
+    case "$YAML_BACKEND" in
+        mikefarah)
+            yq -o=json '.' "$@"
+            ;;
+        pyyaml)
+            python3 -c '
+import json, sys, yaml
+if len(sys.argv) > 1:
+    with open(sys.argv[1], "r", encoding="utf-8") as fh:
+        data = yaml.safe_load(fh)
+else:
+    data = yaml.safe_load(sys.stdin)
+json.dump(data, sys.stdout, default=str)
+sys.stdout.write("\n")
+' "$@"
+            ;;
+        kislyuk)
+            yq '.' "$@"
+            ;;
+    esac
+}
 
 if command -v ajv >/dev/null 2>&1; then
     AJV=(ajv)
@@ -48,7 +82,7 @@ mkdir -p "$STACK_DIR"
 for f in "$REPO_ROOT"/plugins/*/stack.md; do
     [ -e "$f" ] || continue
     plugin=$(basename "$(dirname "$f")")
-    if ! frontmatter "$f" | yq -o=json '.' > "$STACK_DIR/$plugin.json" 2>"$WORK/yq.err"; then
+    if ! frontmatter "$f" | yaml_to_json > "$STACK_DIR/$plugin.json" 2>"$WORK/yq.err"; then
         report fail "stack.md ($plugin): frontmatter is not parseable YAML"
         indent < "$WORK/yq.err"
         rm -f "$STACK_DIR/$plugin.json"
@@ -79,7 +113,7 @@ mkdir -p "$WORKFLOW_DIR"
 for f in "$REPO_ROOT"/plugins/sdlc/recipes/*.yaml; do
     [ -e "$f" ] || continue
     recipe=$(basename "$f" .yaml)
-    if ! yq -o=json '.' "$f" > "$WORKFLOW_DIR/$recipe.json" 2>"$WORK/yq.err"; then
+    if ! yaml_to_json "$f" > "$WORKFLOW_DIR/$recipe.json" 2>"$WORK/yq.err"; then
         report fail "recipe ($recipe): not parseable YAML"
         indent < "$WORK/yq.err"
         rm -f "$WORKFLOW_DIR/$recipe.json"

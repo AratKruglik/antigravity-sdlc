@@ -1,17 +1,7 @@
 ---
 name: go-testing
-description: |
-  Testing Go code with the standard testing package: table-driven tests with t.Run subtests, t.Helper, t.Cleanup and t.TempDir, error-path assertions with errors.Is / errors.As, net/http/httptest for handlers and clients, fakes behind consumer-defined interfaces, deterministic time, the race detector, go test filtering, testdata fixtures, and coverage. Stack-agnostic — referenced by laravel-go-plugin.
-
-  Use this skill to:
-  - Decide where a test goes and what it should exercise.
-  - Write table-driven tests that read well and fail clearly.
-  - Replace external systems with test doubles at the right seam.
-
-  Do not use this skill for:
-  - Framework HTTP / database test helpers — see the stack plugin's testing skill, which takes precedence.
-  - Language idioms — see go-foundation:go-conventions.
-paths: ["**/*_test.go", "**/testdata/**"]
+description: "Go testing: table-driven t.Run tests, t.Helper/t.Cleanup/t.TempDir, errors.Is/As checks, httptest handlers/clients, interface fakes, deterministic time, -race detector, testdata, coverage. Not for: framework test helpers or Go idioms."
+disable-slash-command: true
 ---
 
 # Go Testing

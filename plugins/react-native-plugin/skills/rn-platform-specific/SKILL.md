@@ -1,21 +1,7 @@
 ---
 name: rn-platform-specific
-description: |
-  iOS / Android platform-specific code in React Native: Platform.OS, Platform.select, .ios.tsx / .android.tsx file extensions, native modules, permissions, safe area handling, status bar.
-
-  Use this skill to:
-  - Branch code at runtime via Platform.OS / Platform.select.
-  - Use file extensions for whole-component swaps.
-  - Link and use native modules (Expo SDK or autolinked bare).
-  - Handle permissions across platforms.
-  - Configure status bar and safe area correctly.
-
-  Do not use this skill for:
-  - General project structure (see rn-conventions).
-  - Navigation (see rn-navigation).
-  - Storage (see rn-state-and-storage).
-  - Testing (see rn-testing).
-paths: ["**/*.ios.*", "**/*.android.*", "ios/**", "android/**"]
+description: "React Native platform code: Platform.OS/Platform.select, .ios.tsx/.android.tsx extensions, Expo/autolinked native modules, permissions, safe area, status bar. Not for: structure, navigation, storage, or testing."
+disable-slash-command: true
 ---
 
 # Platform-Specific Patterns

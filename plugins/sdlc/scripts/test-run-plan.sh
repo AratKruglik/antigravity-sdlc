@@ -79,6 +79,7 @@ assert_field "github-flow: creation method"            '.git_flow.branch_creatio
 assert_field "github-flow: current is base"            '.git_flow.current_branch_is_base' "true" "$out"
 assert_field "github-flow: narrative language"         '.narrative_language' "en" "$out"
 assert_field "github-flow: workflow"                   '.workflow.active_workflow' "default" "$out"
+assert_field "github-flow: escalation rules"           '.workflow.escalation | length' "3" "$out"
 assert_field "github-flow: selection reason"           '.workflow.workflow_selection_reason' "task_type=feature" "$out"
 assert_field "github-flow: resolved groups"            '.workflow.resolved_phases | tojson' '[["business_analysis"],["development"],["qa","security"],["documentation"]]' "$out"
 assert_field "github-flow: parallel group"             '.workflow.parallel_groups[0]' "qa ∥ security" "$out"
@@ -110,7 +111,8 @@ assert_field "git-flow: runners-up recorded"           '.git_flow.task_type_runn
 assert_field "git-flow: hotfix branches from release"  '.git_flow.base_branch' "release/1.0" "$out"
 assert_field "git-flow: back-merge to develop"         '.git_flow.requires_back_merge' "develop" "$out"
 assert_field "git-flow: hotfix workflow"               '.workflow.active_workflow' "hotfix" "$out"
-assert_field "git-flow: recipe cap"                    '.workflow.max_total_cost_usd * 1' "8" "$out"
+assert_field "git-flow: escalation rules"              '.workflow.escalation | length' "2" "$out"
+assert_field "git-flow: recipe cap"                    '.workflow.max_total_cost_usd * 1' "3" "$out"
 assert_field "git-flow: cost cap source"               '.workflow.cost_cap_source' "recipe" "$out"
 assert_field "git-flow: BA not in hotfix recipe"       '.workflow.resolved_phases | flatten | index("business_analysis")' "null" "$out"
 assert_contains "git-flow: back-merge line rendered"   "Requires back-merge to develop" "$(jq -r '.print_blocks.git_flow' <<<"$out")"
@@ -224,6 +226,7 @@ assert_field "project-local: selected by flag"         '.workflow.workflow_selec
 assert_field "project-local: flagged"                  '.workflow.project_local' "true" "$out"
 assert_field "project-local: phases"                   '.workflow.resolved_phases | tojson' '[["development"],["documentation"]]' "$out"
 assert_field "project-local: cap"                      '.workflow.max_total_cost_usd' "1.5" "$out"
+assert_field "project-local: no escalation rules"      '.workflow.escalation | length' "0" "$out"
 assert_contains "project-local: line marks it"         "workflow: spike (project-local)" "$(jq -r '.print_blocks.workflow' <<<"$out")"
 
 out=$(run_plan "$PL" --arguments "Quick spike on caching")
@@ -294,6 +297,43 @@ assert_field "headless: applies"                       '.git_flow.headless_decis
 assert_field "headless: creates on base branch"        '.git_flow.headless_decision.branch_action' "create" "$out"
 assert_field "headless: preflight print suppressed"    '.print_blocks.preflight' "" "$out"
 assert_contains "headless: stderr line"                "GIT-FLOW: model=github-flow" "$(jq -r '.print_blocks.git_flow_headless_stderr' <<<"$out")"
+
+# --- post-dev-skip-check.sh -------------------------------------------------------
+SKIP_CHECK="${SCRIPT_DIR}/post-dev-skip-check.sh"
+
+SC1=$(fresh_repo sc1 main)
+git -C "$SC1" checkout -q -b feature/benign
+printf 'seed\nhello\n' > "$SC1/README.md"
+mkdir -p "$SC1/docs/plans"
+printf 'const x = eval("ignored");\n' > "$SC1/docs/plans/plan.md"
+out=$(bash "$SKIP_CHECK" --repo "$SC1" --base main)
+assert_field "post-dev benign: skip_security"            '.skip_security' "true" "$out"
+assert_field "post-dev benign: security_critical_paths"  '.security_critical_paths' "false" "$out"
+assert_field "post-dev benign: docs/plans excluded"      '.content_hit' "null" "$out"
+assert_field "post-dev benign: loc_touched"              '.loc_touched' "1" "$out"
+
+SC2=$(fresh_repo sc2 main)
+git -C "$SC2" checkout -q -b feature/auth
+printf 'export const ok = true;\n' > "$SC2/auth.ts"
+out=$(bash "$SKIP_CHECK" --repo "$SC2" --base main)
+assert_field "post-dev auth.ts: security_critical_paths" '.security_critical_paths' "true" "$out"
+assert_field "post-dev auth.ts: skip_security"           '.skip_security' "false" "$out"
+assert_field "post-dev auth.ts: path_hit"                '.path_hit' "auth.ts" "$out"
+
+SC3=$(fresh_repo sc3 main)
+git -C "$SC3" checkout -q -b feature/eval
+printf 'seed\nconst r = eval("1+1");\n' > "$SC3/README.md"
+git_q "$SC3" commit --quiet -am "add eval"
+out=$(bash "$SKIP_CHECK" --repo "$SC3" --base main)
+assert_field "post-dev eval: content_hit present"        '.content_hit != null' "true" "$out"
+assert_field "post-dev eval: skip_security"              '.skip_security' "false" "$out"
+
+SC4=$(fresh_repo sc4 main)
+git -C "$SC4" checkout -q -b feature/large
+seq 1 55 > "$SC4/notes.txt"
+out=$(bash "$SKIP_CHECK" --repo "$SC4" --base main)
+assert_field "post-dev >50 LOC: loc_touched"             '.loc_touched' "55" "$out"
+assert_field "post-dev >50 LOC: skip_security"           '.skip_security' "false" "$out"
 
 echo
 printf '%d passed, %d failed\n' "$pass_count" "$fail_count"

@@ -1,21 +1,7 @@
 ---
 name: vue-forms
-description: |
-  Vue 3 form patterns: native v-model, vee-validate + zod (most common), VueUse helpers, defineModel for custom inputs, controlled vs uncontrolled, field arrays, multi-step wizards.
-
-  Use this skill to:
-  - Wire vee-validate with a validation schema (zod / yup).
-  - Build custom form components with defineModel (Vue 3.4+).
-  - Implement multi-step forms.
-  - Handle async validation.
-  - Integrate forms with TanStack Query mutations or Pinia actions.
-
-  Do not use this skill for:
-  - General SFC conventions (see vue-conventions).
-  - State management (see vue-state-management).
-  - Routing (see vue-routing).
-  - Testing forms (see vue-testing).
-paths: ["src/**/*.vue"]
+description: "Vue 3 forms: v-model, vee-validate + Zod/Yup, VueUse, defineModel custom inputs, field arrays, multi-step wizards, async validation, Pinia/TanStack Query mutations. Not for: SFC conventions, state, routing, or testing."
+disable-slash-command: true
 ---
 
 # Vue 3 Form Patterns

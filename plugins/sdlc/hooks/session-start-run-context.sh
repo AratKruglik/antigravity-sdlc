@@ -15,8 +15,7 @@ command -v jq >/dev/null 2>&1 || quiet
 [ "$(json_get "$payload" "hookEventName")" = "SessionStart" ] || quiet
 
 # Never inject into phase subagents
-last_input=$(json_get "$payload" "lastUserInput")
-[ -z "$(extract_trailer_field "$last_input" "dispatch_agent")" ] || quiet
+is_subagent_payload "$payload" && quiet
 
 root=$(resolve_project_root "$payload")
 state=$(fresh_state_json "$root") || quiet

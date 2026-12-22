@@ -1,22 +1,7 @@
 ---
 name: angular-state-and-rx
-description: |
-  State management for Angular 18-22: signals (signal/computed/effect), services-as-state, NgRx Store + Effects + Selectors, NgRx Component Store, NgRx Signals (newer signal-based store). RxJS essentials — operators, async pipe, takeUntilDestroyed, signal/observable interop.
-
-  Use this skill to:
-  - Pick the right state tool (signals / services / NgRx variant / vue-query equivalent).
-  - Use signals correctly (signal/computed/effect — when each).
-  - Build a Pinia-style service-as-state singleton.
-  - Set up NgRx Store + Effects + Selectors.
-  - Use RxJS without leaking subscriptions (async pipe, takeUntilDestroyed, Subject patterns).
-  - Bridge signals ↔ observables via toSignal / toObservable.
-
-  Do not use this skill for:
-  - General Angular conventions (see angular-conventions).
-  - Routing state (see angular-routing).
-  - Form state (see angular-forms).
-  - Testing state (see angular-testing).
-paths: ["src/**/*.ts"]
+description: "Angular 18-22 state & RxJS: signals (signal/computed/effect), service-as-state, NgRx Store/Component Store/@ngrx/signals, TanStack Query, async pipe, takeUntilDestroyed, toSignal/toObservable. Not for: conventions, routing, forms, or testing."
+disable-slash-command: true
 ---
 
 # Angular State + RxJS Patterns
@@ -260,19 +245,7 @@ ngOnInit() {
 }
 ```
 
-Replaces the older manual pattern:
-
-```ts
-// ❌ Pre-16 — verbose, easy to forget
-private destroy$ = new Subject<void>();
-ngOnInit() {
-  this.something$.pipe(takeUntil(this.destroy$)).subscribe(...);
-}
-ngOnDestroy() {
-  this.destroy$.next();
-  this.destroy$.complete();
-}
-```
+Replaces the older manual `Subject<void>` + `takeUntil` + `ngOnDestroy` pattern (shown for reference in `references/ngrx-and-rxjs-examples.md`).
 
 ### `firstValueFrom` / `lastValueFrom`
 
@@ -312,217 +285,13 @@ filter$.pipe(
 
 `toSignal` requires either `initialValue` OR `requireSync: true` (which throws if observable doesn't emit synchronously). Most HTTP cases need `initialValue`.
 
-## NgRx Store (when `@ngrx/store` detected)
+## NgRx variants (when installed)
 
-```bash
-pnpm add @ngrx/store @ngrx/effects @ngrx/store-devtools @ngrx/entity
-```
+- **NgRx Store** (`@ngrx/store`, `@ngrx/effects`, `@ngrx/entity`): global domain state with `provideStore` / `provideEffects` / `provideStoreDevtools` in standalone `bootstrapApplication`, `createActionGroup`, `createReducer`, `createFeatureSelector` / `createSelector`, `createEffect`, and `store.selectSignal(selector)` (NgRx 17+) or `store.select()` + `async` pipe.
+- **NgRx Component Store** (`@ngrx/component-store`): per-component reactive store (`providers: [MyStore]`, not `providedIn: 'root'`) with `select`, `updater`, and `effect` + `tapResponse`.
+- **NgRx Signals** (`@ngrx/signals`, 2024+): lightweight signal-first store via `signalStore`, `withState`, `withComputed`, `withMethods`, and `patchState`.
 
-### Setup (standalone)
-
-```ts
-// main.ts
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideStore({ users: usersReducer }),
-    provideEffects([UsersEffects]),
-    provideStoreDevtools({ maxAge: 25, logOnly: !isDevMode() }),
-  ],
-});
-```
-
-### Actions
-
-```ts
-// users.actions.ts
-import { createAction, createActionGroup, props, emptyProps } from '@ngrx/store';
-
-export const UsersActions = createActionGroup({
-  source: 'Users',
-  events: {
-    'Load Users': emptyProps(),
-    'Load Users Success': props<{ users: User[] }>(),
-    'Load Users Failure': props<{ error: string }>(),
-    'Delete User': props<{ id: string }>(),
-  },
-});
-
-// Dispatch
-this.store.dispatch(UsersActions.loadUsers());
-this.store.dispatch(UsersActions.deleteUser({ id: '123' }));
-```
-
-### Reducer
-
-```ts
-// users.reducer.ts
-import { createReducer, on } from '@ngrx/store';
-import { UsersActions } from './users.actions';
-
-export interface UsersState {
-  items: User[];
-  loading: boolean;
-  error: string | null;
-}
-
-const initialState: UsersState = { items: [], loading: false, error: null };
-
-export const usersReducer = createReducer(
-  initialState,
-  on(UsersActions.loadUsers, (state) => ({ ...state, loading: true, error: null })),
-  on(UsersActions.loadUsersSuccess, (state, { users }) => ({ ...state, loading: false, items: users })),
-  on(UsersActions.loadUsersFailure, (state, { error }) => ({ ...state, loading: false, error })),
-  on(UsersActions.deleteUser, (state, { id }) => ({ ...state, items: state.items.filter((u) => u.id !== id) })),
-);
-```
-
-### Selectors
-
-```ts
-// users.selectors.ts
-import { createFeatureSelector, createSelector } from '@ngrx/store';
-import type { UsersState } from './users.reducer';
-
-export const selectUsersState = createFeatureSelector<UsersState>('users');
-
-export const selectAllUsers = createSelector(
-  selectUsersState,
-  (state) => state.items
-);
-
-export const selectUserCount = createSelector(
-  selectAllUsers,
-  (users) => users.length
-);
-
-export const selectUserById = (id: string) => createSelector(
-  selectAllUsers,
-  (users) => users.find((u) => u.id === id)
-);
-```
-
-### Effects
-
-```ts
-// users.effects.ts
-import { Injectable, inject } from '@angular/core';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, map, of, switchMap } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
-import { UsersActions } from './users.actions';
-
-@Injectable()
-export class UsersEffects {
-  private actions$ = inject(Actions);
-  private http = inject(HttpClient);
-
-  loadUsers$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(UsersActions.loadUsers),
-      switchMap(() =>
-        this.http.get<User[]>('/api/users').pipe(
-          map((users) => UsersActions.loadUsersSuccess({ users })),
-          catchError((err) => of(UsersActions.loadUsersFailure({ error: err.message })))
-        )
-      )
-    )
-  );
-}
-```
-
-### Component usage
-
-```ts
-@Component({...})
-export class UsersListComponent implements OnInit {
-  private store = inject(Store);
-
-  users = this.store.selectSignal(selectAllUsers);   // signal-based selector (NgRx 17+)
-  count = this.store.selectSignal(selectUserCount);
-
-  ngOnInit() {
-    this.store.dispatch(UsersActions.loadUsers());
-  }
-}
-```
-
-`store.selectSignal(selector)` returns a `Signal<T>` — read with `users()` in template.
-
-For Observable-based: `users$ = this.store.select(selectAllUsers)` + `async` pipe.
-
-## NgRx Component Store (per-component reactive store)
-
-For feature-local state too small for full Store pattern:
-
-```ts
-import { ComponentStore } from '@ngrx/component-store';
-
-interface PaginationState {
-  page: number;
-  pageSize: number;
-  total: number;
-}
-
-@Injectable()
-export class PaginationStore extends ComponentStore<PaginationState> {
-  constructor() {
-    super({ page: 1, pageSize: 10, total: 0 });
-  }
-
-  readonly page$ = this.select((s) => s.page);
-  readonly totalPages$ = this.select((s) => Math.ceil(s.total / s.pageSize));
-
-  readonly setPage = this.updater((state, page: number) => ({ ...state, page }));
-
-  readonly loadPage = this.effect((trigger$: Observable<void>) =>
-    trigger$.pipe(
-      switchMap(() => this.api.fetchPage(this.get().page).pipe(
-        tapResponse(
-          (data) => this.patchState({ total: data.total }),
-          (err) => console.error(err)
-        )
-      ))
-    )
-  );
-}
-
-// In component
-providers: [PaginationStore]
-```
-
-Provided per-component (not `providedIn: 'root'`) — unique instance.
-
-## NgRx Signals (newer, 2024+)
-
-`@ngrx/signals` provides a signal-based store API. Less verbose than full Store + Effects:
-
-```ts
-import { signalStore, withState, withMethods, withComputed } from '@ngrx/signals';
-import { computed, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-
-export const UsersStore = signalStore(
-  { providedIn: 'root' },
-  withState<{ items: User[]; loading: boolean }>({ items: [], loading: false }),
-  withComputed((state) => ({
-    count: computed(() => state.items().length),
-  })),
-  withMethods((state, http = inject(HttpClient)) => ({
-    async loadUsers() {
-      patchState(state, { loading: true });
-      const items = await firstValueFrom(http.get<User[]>('/api/users'));
-      patchState(state, { items, loading: false });
-    },
-  }))
-);
-
-// Use
-const store = inject(UsersStore);
-store.count();         // signal
-store.loadUsers();     // method
-```
-
-Drop-in for many feature-state cases. Less boilerplate than full NgRx Store.
+Full standalone setup, actions, reducer, selectors, effects, Component Store, and `signalStore` code examples live in `references/ngrx-and-rxjs-examples.md`.
 
 ## Anti-patterns
 

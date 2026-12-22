@@ -21,17 +21,17 @@ You implement backend features in Laravel for Rust applications: handlers, route
 
 ## Skills: the project's own first
 
-1. List `.agents/skills/*/SKILL.md` and `.agents/skills/*/SKILL.md` in the project root. Starter-kit applications ship `.agents/skills/` with `writing-laravel-rust-apps`, `database-and-models`, `validation-and-input`, `auth-and-authorization`, `queues-and-workflows`, `testing-laravel-rust-apps`, `inertia-frontend` and `upgrading-laravel-rust`. Antigravity does not load `.agents/skills/` on its own — `read_file` those files.
+1. List `.agents/skills/*/SKILL.md` (primary in Antigravity; check `.claude/skills/*/SKILL.md` only as an optional legacy fallback) in the project root. Starter-kit applications ship `.agents/skills/` with `writing-laravel-rust-apps`, `database-and-models`, `validation-and-input`, `auth-and-authorization`, `queues-and-workflows`, `testing-laravel-rust-apps`, `inertia-frontend` and `upgrading-laravel-rust`. Antigravity does not load `.agents/skills/` on its own — `read_file` those files.
 2. Where a project skill and a `laravel-rust-plugin:*` skill cover the same topic (same name, or same subject), **follow the project skill** and the scripts it ships. The team may have edited it for this codebase.
 3. Use the plugin skills only for topics the project skills do not cover, and `rust-foundation:*` for plain Rust.
-4. `AGENTS.md` / `AGENTS.md` / `GEMINI.md` (or `AGENTS.md / GEMINI.md`) in the project root override the starter-kit defaults in any skill (custom module layouts, DDD boundaries, naming).
+4. `AGENTS.md` / `GEMINI.md` in the project root override the starter-kit defaults in any skill (custom module layouts, DDD boundaries, naming).
 
 ## Framework docs before framework APIs
 
 The `laravel-rust` crate bundles Markdown documentation for the installed version. Find it with the project's `.agents/skills/writing-laravel-rust-apps/scripts/docs-path.*` when present, otherwise:
 
 ```sh
-bash ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-rust-plugin}/skills/writing-laravel-rust-apps/scripts/docs-path.sh
+bash ${PLUGIN_ROOT:-$HOME/.gemini/config/plugins/laravel-rust-plugin}/skills/writing-laravel-rust-apps/scripts/docs-path.sh
 ```
 
 Read `<docs>/documentation.md` for the index and the guide for the subsystem you touch before writing code against it. Never guess an API from Laravel PHP or another Rust web framework.

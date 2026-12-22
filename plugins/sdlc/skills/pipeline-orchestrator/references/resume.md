@@ -45,10 +45,12 @@ not `completed` / `skipped` / `skipped-cost-cap`, and dispatch **only those memb
 | `phase_status` value | What Step 3 does with it |
 |---|---|
 | `pending` | run normally |
-| `planned` (development aspect) | `Glob` the plan file `02-development-plan{-aspect}.md`; if present → go straight to the approval gate (3b-special); if absent (crashed between agent start and file write) → re-run the plan pass |
+| `planned` (development aspect) | check whether `02-development-plan{-aspect}.md` exists via `read_file` or `run_command` (`test -f`); if present → go straight to the approval gate (3b-special); if absent (crashed between agent start and file write) → re-run the plan pass |
 | `approved` (development aspect) | run the acceptance pass first if its conditions hold (3b-special) and `phase_status` has no `qa/acceptance` key yet, then the implementation pass |
 | `failed` | ask the user: retry / skip / abort, exactly as a fresh failure would |
 | `completed`, `skipped`, `skipped-cost-cap` | do not dispatch |
+
+> **Idle subagent handles across sessions:** `phase_conversations` entries persisted by the dead session cannot be resumed via `send_message` after `--resume` across sessions. Clear or ignore stale entries and spawn fresh subagents via `invoke_subagent` (if `send_message` is attempted and fails, fall back cleanly to cold `invoke_subagent`).
 
 Phase numbering (`Phase N/total`) is unchanged — it comes from `resolved_phases`, not from what
 is left to run. Steps 4 and 5 run as usual at the end; Step 5 records `resumed: true`.

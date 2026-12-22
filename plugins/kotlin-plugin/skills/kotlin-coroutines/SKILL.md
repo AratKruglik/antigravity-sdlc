@@ -1,18 +1,7 @@
 ---
 name: kotlin-coroutines
-description: |
-  Kotlin coroutines on the JVM: suspend functions, structured concurrency (coroutineScope, supervisorScope, application-owned scopes), dispatchers and blocking I/O, cancellation and CancellationException rules, timeouts, async/await parallelism, Flow (cold streams, operators, flowOn, StateFlow/SharedFlow), Ktor request coroutines, bridging callbacks and Java futures, dispatcher injection for tests.
-
-  Use this skill to:
-  - Write suspend APIs that are cancellable and do not block threads.
-  - Run independent work in parallel without leaking coroutines.
-  - Expose streams with Flow correctly.
-  - Keep coroutine code testable with injected dispatchers.
-
-  Do not use this skill for:
-  - General Kotlin idioms (see kotlin-conventions).
-  - Testing coroutines (see kotlin-testing — runTest, Turbine).
-paths: ["**/*.kt"]
+description: "Kotlin coroutines & Flow: suspend functions, structured concurrency (coroutineScope/supervisorScope), dispatchers, CancellationException rules, timeouts, async/await, Flow/StateFlow/SharedFlow, Ktor coroutines. Not for: Kotlin idioms or runTest/Turbine testing."
+disable-slash-command: true
 ---
 
 # Kotlin Coroutines

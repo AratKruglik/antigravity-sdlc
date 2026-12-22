@@ -1,6 +1,7 @@
 ---
 name: list-stacks
-description: List all stack profiles found in installed plugins, with priority and detection rules. Useful for verifying setup and debugging stack auto-detection.
+description: "List installed stack profiles with priorities and detection rules for debugging auto-detection. Not for: full diagnostics (use /sdlc:doctor) or code edits."
+disable-model-invocation: true
 ---
 
 # /sdlc:list-stacks

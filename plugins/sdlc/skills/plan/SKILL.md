@@ -1,6 +1,7 @@
 ---
 name: plan
-description: Documentation and a work plan for a feature without writing code — BA specification plus the stack architect's implementation plan, written to docs/plans/. Typed only.
+description: "BA specification and stack architect work plan written to docs/plans/ without editing code. Typed only. Not for: implementation (use /sdlc:start) or security audits (use /sdlc:audit)."
+disable-model-invocation: true
 ---
 
 # /sdlc:plan
@@ -23,7 +24,7 @@ Usage: /sdlc:plan "<feature description>"
 One `run_command` call:
 
 ```bash
-bash "${PLUGIN_ROOT:-~/.gemini/config/plugins/sdlc}/scripts/run-plan.sh" --repo . --arguments "$ARGUMENTS"
+bash "${PLUGIN_ROOT:-$HOME/.gemini/config/plugins/sdlc}/scripts/run-plan.sh" --repo . --arguments "$ARGUMENTS"
 ```
 
 Development checkout fallback: `bash plugins/sdlc/scripts/run-plan.sh --repo . --dev-root . --arguments "…"`. From its JSON take only:
@@ -47,7 +48,7 @@ Mode: plan only (/sdlc:plan) — no code is written in this run.
 
 ## Step 4 — Business analysis
 
-One `invoke_subagent` call, built exactly as `pipeline-orchestrator/SKILL.md` Step 3b-1 builds it: the `business_analysis` base prompt from that skill's "Base prompts per phase" (`references/base-prompts.md`), then the `=== PER-CALL CONTEXT ===` trailer (`branch`/`pr_base_branch`: `none`). Do not copy or paraphrase the base prompt — read it from the skill.
+One `invoke_subagent` call using the `Subagents` array schema (`Subagents: [{ TypeName, Model, Role, Prompt }]`), built exactly as `pipeline-orchestrator/SKILL.md` Step 3b-1 builds it: the `business_analysis` base prompt from that skill's "Base prompts per phase" (`references/base-prompts.md`), then the `=== PER-CALL CONTEXT ===` trailer (`branch`/`pr_base_branch`: `none`). Do not copy or paraphrase the base prompt — read it from the skill.
 
 - `TypeName`: the BA agent (`business-analyst` unless a profile overrides it)
 - `Model`: the agent's `model:` frontmatter tier (`pro`). Always pass it — without it `enforce-agent-model.sh` rewrites the call.
@@ -57,7 +58,7 @@ Print the agent's compact summary.
 
 ## Step 5 — Implementation plan
 
-For each development aspect in canonical order `database → backend → frontend → testing` (one dispatch when `phase_agents.development` is a string), sequentially — the frontend plan reads the backend plan's **Contract for frontend**:
+For each development aspect in canonical order `database → backend → frontend → testing` (one dispatch when `phase_agents.development` is a string), sequentially — the frontend plan reads the backend plan's **Contract for frontend** — make one `invoke_subagent` call using `Subagents: [{ TypeName, Model, Role, Prompt }]`:
 
 - `Prompt`: the `development_plan` base prompt from the skill, `{convention_skills}` filled in, then the per-call trailer with `aspect`, `dispatch_agent: {agent}`, `dispatch_label: Plan: {task_slug} — {aspect} [pass:plan] → {agent}`, and `detailed_output_path: docs/plans/{task_slug}/02-development-plan{-aspect}.md`; `inputs_available` lists `_brief.md`, `01-business-analysis.md` and earlier aspects' plans.
 - `TypeName`: the architect name (bare agent name from `effective_profile.phase_agents.development`)

@@ -160,4 +160,4 @@ These run after the documentation phase. They are advisory — failures are repo
 
 ## MCP integration
 
-Django has no standard MCP server. Agents use `python manage.py` via Bash (or `docker compose exec -T app python manage.py …` in Dockerized setups) for code generation, configuration validation, and shell introspection. The pipeline runs fully without any MCP server.
+Django has no standard MCP server. Agents use `python manage.py` via `run_command` (or `docker compose exec -T app python manage.py …` in Dockerized setups) for code generation, configuration validation, and shell introspection. The pipeline runs fully without any MCP server.

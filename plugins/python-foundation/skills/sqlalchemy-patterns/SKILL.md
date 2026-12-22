@@ -1,20 +1,7 @@
 ---
 name: sqlalchemy-patterns
-description: |
-  Framework-agnostic SQLAlchemy 2.0 core shared by fastapi-plugin and flask-plugin: declarative mapped classes with Mapped/mapped_column, column type selection, relationships with explicit lazy loading and cascades, 2.0-style select() querying, transaction/flush discipline, and Alembic-agnostic migration metadata rules. Framework plugins layer their delta skills (async sessions for FastAPI, Flask-SQLAlchemy integration for Flask) on top of this skill.
-
-  Use this skill to:
-  - Write SQLAlchemy 2.0 declarative models with Mapped[T] annotations and mapped_column().
-  - Pick correct column types (String(N), Numeric, DateTime(timezone=True), Uuid, Enum).
-  - Define relationships with explicit lazy loading strategy and cascade settings.
-  - Query with 2.0-style select() statements and manage flush vs commit boundaries.
-  - Keep model metadata visible to Alembic autogenerate.
-
-  Do not use this skill for:
-  - FastAPI async engine/session lifecycle — see fastapi-plugin:sqlalchemy-patterns.
-  - Flask-SQLAlchemy extension setup and Flask-Migrate — see flask-plugin:sqlalchemy-patterns.
-  - Python idioms — see python-foundation:python-conventions.
-paths: ["**/*.py"]
+description: "Core SQLAlchemy 2.0 (framework-agnostic): declarative Mapped/mapped_column, column types, relationships/lazy/cascade, 2.0 select(), flush vs commit, Alembic metadata. Not for: FastAPI async or Flask-SQLAlchemy deltas, or Python idioms."
+disable-slash-command: true
 ---
 
 # SQLAlchemy 2.0 Patterns (framework-agnostic core)

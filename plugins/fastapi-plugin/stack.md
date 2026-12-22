@@ -73,7 +73,7 @@ For development phase (backend aspect), inject:
 >
 > Read `pyproject.toml` to learn the FastAPI version (0.100+ uses Pydantic v2 by default) and SQLAlchemy version (2.0+ uses `Mapped`/`mapped_column` syntax).
 >
-> Available tools via Bash:
+> Available tools via `run_command`:
 > - `uvicorn app.main:app --reload` — run the dev server
 > - `python -m pytest` — run tests
 >
@@ -145,4 +145,4 @@ These run after the documentation phase. They are advisory — failures are repo
 
 ## MCP integration
 
-FastAPI has no standard MCP server. Agents use the CLI via Bash (or `docker compose exec -T app …` in Dockerized setups) for running the server, migrations, and tests. The pipeline runs fully without any MCP server.
+FastAPI has no standard MCP server. Agents use the CLI via `run_command` (or `docker compose exec -T app …` in Dockerized setups) for running the server, migrations, and tests. The pipeline runs fully without any MCP server.

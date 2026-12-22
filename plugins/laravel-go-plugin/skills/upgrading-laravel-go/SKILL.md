@@ -1,6 +1,7 @@
 ---
 name: upgrading-laravel-go
-description: Upgrades a Laravel for Go application to the latest (or a specified) go.laravel.com release, reads the new version's bundled upgrade guide, applies all applicable breaking-change migrations, and verifies the build and test suite. Use when asked to upgrade, update, or bump Laravel for Go / go.laravel.com.
+description: "Upgrading Laravel for Go (go.laravel.com): read bundled upgrade guide, apply breaking-change migrations, verify build and tests. Not for: Laravel for Rust/PHP or routine feature work."
+disable-slash-command: true
 ---
 
 # Upgrading Laravel for Go
@@ -39,7 +40,7 @@ If `go.mod` uses a local `replace` directive pointing at a local framework check
 Locate the bundled documentation directory for the **newly installed** `go.laravel.com` version:
 
 ```sh
-sh ${PLUGIN_ROOT:-~/.gemini/config/plugins/laravel-go-plugin}/skills/writing-laravel-go-apps/scripts/docs-path.sh
+sh ${PLUGIN_ROOT:-$HOME/.gemini/config/plugins/laravel-go-plugin}/skills/writing-laravel-go-apps/scripts/docs-path.sh
 ```
 
 (Or run `go list -m -f '{{.Dir}}/docs' go.laravel.com` directly.)

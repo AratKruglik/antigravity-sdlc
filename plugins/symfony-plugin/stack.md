@@ -125,4 +125,4 @@ These run after the documentation phase. They are advisory — failures are repo
 
 ## MCP integration
 
-Symfony has no standard MCP server equivalent to Laravel Boost. Agents use `php bin/console` via Bash (or `docker compose exec -T php bin/console …` in Dockerized setups) for code generation, schema inspection, and routing/container introspection. The pipeline runs fully without any MCP server.
+Symfony has no standard MCP server equivalent to Laravel Boost. Agents use `php bin/console` via `run_command` (or `docker compose exec -T php bin/console …` in Dockerized setups) for code generation, schema inspection, and routing/container introspection. The pipeline runs fully without any MCP server.

@@ -32,11 +32,11 @@
 
 Multi-stack AI-assisted SDLC pipelines for **Google Antigravity** (App, CLI `agy`, IDE & Extensions), ported from [`claude-sdlc` v3.0.0](https://github.com/AratKruglik/claude-sdlc) and re-engineered natively for Antigravity's plugin loader, protojson lifecycle hooks, reactive subagent runtime, progressive skill disclosure, and Gemini 4 model tiering.
 
-**v2.0.3** *(ported from `claude-sdlc` v3.0.0)* — **35 native Antigravity plugins** (all validated with `agy plugin validate --strict`): 1 core orchestrator (`sdlc`) + 9 shared foundation libraries + 25 stack providers covering JS/TS, PHP/Laravel/Symfony, Laravel for Rust/Go, JVM/.NET, Python, Dart/Flutter, and Swift/Apple.
+**v2.1.0** *(ported from `claude-sdlc` v3.0.0)* — **35 native Antigravity plugins** (all validated with `agy plugin validate --strict`): 1 core orchestrator (`sdlc`) + 9 shared foundation libraries + 25 stack providers covering JS/TS, PHP/Laravel/Symfony, Laravel for Rust/Go, JVM/.NET, Python, Dart/Flutter, and Swift/Apple.
 
-**Safe to leave running (new in 2.0.0):** irreversible commands (`.env` reads, `git reset --hard`, `git push --force`, `gh pr merge`) are denied deterministically via Antigravity `PreToolUse` (`safety-guard.sh`) + `.agents/settings.json` on top of Antigravity's native Terminal Sandbox; QA writes failing acceptance tests from the spec before the architect writes production code; a `Stop` hook will not let a run end before its post-pipeline checks write `05-post-checks.md`; and a human always merges the PR.
+**Safe to leave running (new in 2.0.0):** irreversible commands (`.env` reads, `git reset --hard`, `git push --force`, `gh pr merge`) are denied deterministically via Antigravity `PreToolUse` (`safety-guard.sh` reading `.agents/sdlc-deny-rules.json`) on top of Antigravity's native Terminal Sandbox; QA writes failing acceptance tests from the spec before the architect writes production code; a `Stop` hook will not let a run end before its post-pipeline checks write `05-post-checks.md`; and a human always merges the PR.
 
-**Quota & limit efficient:** two-tier development phase (`pro` plans, `flash` implements), two-layer model enforcement (`invoke_subagent` + `PreToolUse` `overwrite`), optional **Precision Thinking-Effort Routing** (`Gemini Neon (XHigh)` / `Gemini Neon (High)` / `Gemini Helium (Medium)` / `Gemini Helium (Low)` / `flash_lite`), progressive disclosure under Antigravity's 24 KB skill cap, `PreInvocation` fast-path run planning, skip-rules, and measured `transcript.jsonl` (`PLANNER_RESPONSE`) telemetry. See [MODEL-ROUTING.md](MODEL-ROUTING.md) and [HARNESS-DIFF.md](HARNESS-DIFF.md).
+**Quota & limit efficient:** two-tier development phase (`pro` plans, `flash` implements), two-layer model enforcement (`invoke_subagent` + `PreToolUse` `overwrite`), `portable` (default `pro`/`flash`/`flash_lite`) and `inherit-pro` routing modes, deterministic recipe escalation, idle subagent reuse via `send_message`, progressive disclosure under Antigravity's 24 KB skill cap, `PreInvocation` fast-path run planning, skip-rules, and measured `transcript.jsonl` (`PLANNER_RESPONSE`) telemetry. See [MODEL-ROUTING.md](MODEL-ROUTING.md) and [HARNESS-DIFF.md](HARNESS-DIFF.md).
 
 ---
 
@@ -94,7 +94,8 @@ Instead of copying plugin folders, register your clone directly in Antigravity's
 # Or specify stacks explicitly (dependencies like sdlc + php-foundation + js-foundation are added automatically)
 ~/antigravity-sdlc/scripts/install.sh laravel-plugin inertia-react-plugin --mode link
 
-# Or link all 35 plugins (Antigravity uses progressive disclosure so unused stack skills don't bloat context)
+# Note: --all (35 plugins) adds significant customization metadata across every session.
+# Prefer --auto /path/to/your-project or explicit stacks above unless you need every stack.
 ~/antigravity-sdlc/scripts/install.sh --all --mode link
 ```
 
@@ -309,7 +310,7 @@ Recipes live in `plugins/sdlc/recipes/*.yaml` (or project-local `.agents/sdlc-re
 Antigravity gives you three layered, deterministic safety boundaries:
 
 1. **Antigravity Terminal Sandbox (OS-level, ON by default):** Every subagent with `run_command` ships with `commandExecutionPolicy: sandbox` so shell commands are contained by macOS `sandbox-exec` / Linux namespaces with no unauthorized network or host-filesystem writes.
-2. **Deterministic Deny Rules (`safety-guard.sh` + `.agents/settings.json`):** `/sdlc:security-init` writes Antigravity-format deny rules (`read_file(.env)`, `command(git reset --hard)`, `command(git push --force)`, `command(gh pr merge)`, etc.) into `.agents/settings.json` **and** arms `plugins/sdlc/hooks/safety-guard.sh` (`PreToolUse` on `run_command|read_file`) via `.agents/sdlc-deny-rules.json` — blocking irreversible actions even in Auto or Turbo modes.
+2. **Deterministic Deny Rules (`safety-guard.sh` + `.agents/sdlc-deny-rules.json`):** `/sdlc:security-init` writes `.agents/sdlc-deny-rules.json`, which is the active runtime enforcement enforced by `plugins/sdlc/hooks/safety-guard.sh` (`PreToolUse` on `run_command|read_file`) to block `.env` reads, `git reset --hard`, `git push --force`, `gh pr merge`, etc. even in Auto or Turbo modes. Native Antigravity CLI user permissions live at `~/.gemini/antigravity-cli/settings.json` (and `/sdlc:security-init` also generates workspace `.agents/settings.json` deny entries).
 3. **Run-Scoped Guards & Enforced Post-Checks:**
    - `pre-commit-guard.sh` (`PreToolUse(run_command)`): blocks `git commit --no-verify` and staged secrets (naming `file:line`).
    - `config-protection.sh` (`PreToolUse(edit_file|write_file)`): blocks edits to stack linter/typecheck configs and `.agents/sdlc*` unless `task_type == chore`.
@@ -330,7 +331,7 @@ Every static check is computed in bash + `jq` outside the model via Antigravity'
 | `SessionStart` | `session-start-run-context.sh` | Injects a one-line resume reminder when `.agents/.sdlc-run-active.json` is fresh |
 | `PreInvocation` (`invocationNum==0`) | `user-prompt-run-plan.sh` | Precomputes Steps 0a–1c + task slug for `/sdlc:start` (debounced via `artifactDirectoryPath/scratch/`) |
 | `PreInvocation` (parent wakeup) | `agent-result-context.sh` | Injects newly completed subagent telemetry, running totals, `💸` cost-cap block, and stack `post_check` findings |
-| `PreToolUse(invoke_subagent)` | `enforce-agent-model.sh` | Enforces run roster + declared `model` / `model_plan` tier via `overwrite: {"Model": "..."}` |
+| `PreToolUse(invoke_subagent)` | `enforce-agent-model.sh` | Enforces run roster + declared/escalated `model` / `model_plan` tier via `overwrite: {"Subagents": [...]}` |
 | `PreToolUse(run_command\|read_file)` | `safety-guard.sh`, `pre-commit-guard.sh` | Blocks `.env` reads, destructive git/gh commands, `--no-verify`, and staged secrets |
 | `PreToolUse(edit_file\|write_file)` | `config-protection.sh` | Protects `.agents/sdlc*` and stack linter configs during non-`chore` runs |
 | `PostToolUse(edit_file\|write_file)` | Stack `hooks.json` → `run-tool.sh` | Runs file-scoped stack formatters (`pint`, `prettier`, `ruff`, `gofmt`, `rustfmt`, …) local-first, Docker-second |
@@ -341,19 +342,15 @@ Every static check is computed in bash + `jq` outside the model via Antigravity'
 
 ## Cost Optimization: model + effort
 
-### Two Routing Modes (Portable vs. Precision)
+### Two Routing Modes (`portable` vs. `inherit-pro`)
 
 1. **`portable` (default — works on ALL Antigravity plans: Free, Plus, Pro, Ultra, Team, Enterprise):**
-   Uses Antigravity's universal subagent tier aliases: `pro` (high-leverage planning, BA, security — resolves to **Gemini Neon** / **Carbon** on paid plans), `flash` (bulk implementation, QA, migrations — resolves to **Gemini Helium** / **Hydrogen**, available on all plans), and `flash_lite` (PR documentation).
-2. **`precision` (opt-in for paid Google AI Pro / Ultra / Team / Enterprise plans):**
-   Set `routing_mode: precision` in `.agents/sdlc.local.yaml` (or `export SDLC_ROUTING_MODE=precision`). Unlike Claude Code (where `effort` could not vary per dispatch), Antigravity's `invoke_subagent` supports per-dispatch thinking-effort models from the live Gemini 4 lineup (**Gemini Neon** flagship + **Gemini Helium** fast subagent model + `flash_lite`):
-   - `pro` + `xhigh` (`security-analyst`) → **`Gemini Neon (XHigh)`**
-   - `pro` + `high` / `[pass:plan]` (`business-analyst`, `product-researcher`, all architects' plan pass) → **`Gemini Neon (High)`**
-   - `flash` + `medium` (all architects' implement pass, `qa-engineer`) → **`Gemini Helium (Medium)`**
-   - `flash` + `low` (database specialists) → **`Gemini Helium (Low)`**
-   - `flash_lite` + `low` (`document-writer`) → **`flash_lite`**
+   Uses Antigravity's universal `invoke_subagent` `Model` aliases: `pro` (high-leverage planning, BA, security — resolves to **Gemini Neon** / **Carbon** on paid plans), `flash` (bulk implementation, QA, migrations — resolves to **Gemini Helium** / **Hydrogen**, available on all plans), and `flash_lite` (PR documentation).
+2. **`inherit-pro` (opt-in for paid Google AI Pro / Ultra / Team / Enterprise plans):**
+   Set `routing_mode: inherit-pro` in `.agents/sdlc.local.yaml` (or `export SDLC_ROUTING_MODE=inherit-pro`). Maps `pro`-tier dispatches (`business-analyst`, `security-analyst`, Dev `[pass:plan]`, and escalated dispatches) to `inherit` so your exact session model and effort flow through (e.g. `Gemini Neon` at `High`/`XHigh`), while keeping `flash` and `flash_lite` phases cheap.
+3. **Exact per-worker model+effort names:** Model+effort labels such as `Neon High`/`XHigh` or `Helium Medium`/`Low` apply only to `/swarm` or CLI `--model`/`--effort` flags, not `invoke_subagent`'s `Model` field.
 
-> **Note on Antigravity's built-in `Orchestrator` mode:** Antigravity also offers `Orchestrator (Neon)` and `Orchestrator (Carbon)` for single-agent conversations. For `/sdlc:start`, we recommend selecting **Gemini Neon (Medium)** or **Orchestrator (Neon)** for the main session while subagents run on their phase-specific tiers enforced by `enforce-agent-model.sh`.
+> **Parent session recommendation:** Use **`Gemini Helium (Medium/High)`** (or `Gemini Neon (Low)`) for routine `/sdlc:start` parent sessions instead of `Orchestrator (Neon)` to avoid wasteful double Planner→Executor roundtrips on mechanical orchestrator wakeups. Use `Gemini Neon` (`High` or `XHigh`) with `routing_mode: inherit-pro` for `/sdlc:audit` or high-assurance runs.
 
 ### model+effort table for all agents
 
@@ -448,7 +445,7 @@ Development-phase agents carry a second tier in `model_plan` — resolved for th
 Place `.agents/sdlc.local.yaml` at your project root to customize any pipeline setting without touching installed plugins:
 
 ```yaml
-routing_mode: portable         # portable (pro/flash/flash_lite) or precision (Gemini Neon / Helium / flash_lite)
+routing_mode: portable         # portable (pro/flash/flash_lite) or inherit-pro (maps pro -> inherit)
 
 post_pipeline_checks:
   - "composer test"

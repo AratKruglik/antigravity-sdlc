@@ -1,20 +1,7 @@
 ---
 name: flutter-conventions
-description: |
-  Flutter project structure and widget conventions: app vs package detection, feature-first vs layer-first layout, widget composition and const discipline, StatelessWidget vs StatefulWidget lifecycle, BuildContext rules, keys, theming with ThemeData/ColorScheme/ThemeExtension, responsive and adaptive layout, accessibility (Semantics, text scaling, tap targets), localization with gen-l10n, assets and fonts, flavors, platform channels, secure storage, performance.
-
-  Use this skill to:
-  - Build screens from small, const, testable widgets.
-  - Manage widget lifecycle (controllers, subscriptions, animations) without leaks.
-  - Read styling from the theme and keep screens responsive and accessible.
-  - Add strings, assets, permissions and platform code the way the project already does.
-
-  Do not use this skill for:
-  - State management choice and patterns (see flutter-state-management).
-  - Routing and deep links (see flutter-navigation).
-  - Testing (see flutter-testing).
-  - Plain Dart idioms (see dart-foundation:dart-conventions).
-paths: ["lib/**/*.dart", "**/pubspec.yaml", "**/l10n.yaml", "**/*.arb"]
+description: "Flutter widgets & layout: feature-first structure, const discipline, Stateless/Stateful lifecycle, BuildContext, ThemeData/ColorScheme/ThemeExtension, responsive UI, Semantics a11y, gen-l10n, assets, flavors, platform channels. Not for: state, routing, testing, or Dart idioms."
+disable-slash-command: true
 ---
 
 # Flutter Conventions

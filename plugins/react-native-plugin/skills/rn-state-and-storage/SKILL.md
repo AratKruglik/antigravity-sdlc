@@ -1,21 +1,7 @@
 ---
 name: rn-state-and-storage
-description: |
-  State management and storage choice in React Native. State libs work mostly the same as web (Zustand, Jotai, Redux Toolkit, TanStack Query, Context); storage choice is RN-specific — AsyncStorage, MMKV, SecureStore, Keychain. Hydration patterns, splash screen handling, secrets discipline.
-
-  Use this skill to:
-  - Pick state management lib (matches web React intuition).
-  - Pick storage by sensitivity (AsyncStorage / MMKV / SecureStore / Keychain).
-  - Hydrate state on app start without UI flicker.
-  - Persist Zustand store across app restarts.
-  - Avoid storing secrets in plaintext storage.
-
-  Do not use this skill for:
-  - General project conventions (see rn-conventions).
-  - Platform-specific code (see rn-platform-specific).
-  - Navigation (see rn-navigation).
-  - Testing state/storage (see rn-testing).
-paths: ["**/*.tsx", "**/*.ts"]
+description: "React Native state & storage: Zustand/Jotai/Redux Toolkit/TanStack Query/Context plus AsyncStorage, MMKV, SecureStore, Keychain, hydration, splash screen, secrets. Not for: conventions, platform code, navigation, or testing."
+disable-slash-command: true
 ---
 
 # State Management and Storage in RN

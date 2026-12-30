@@ -162,7 +162,24 @@ for agent in $(jq -r '.[]' <<<"$agents"); do
 done
 force="${SDLC_MODEL_FORCE:-}"
 override="${SDLC_ROUTING_MODE:-}"
-[ "$override" = "inherit" ] && override=""
+routing_mode_raw=""
+routing_mode_source="default"
+if [ -n "${SDLC_ROUTING_MODE:-}" ]; then
+    routing_mode_raw="$SDLC_ROUTING_MODE"
+    routing_mode_source="env"
+elif [ -f "${repo}/.agents/sdlc.local.yaml" ]; then
+    yaml_mode=$(awk '/^routing_mode:[[:space:]]*/ { sub(/^routing_mode:[[:space:]]*/, ""); sub(/[[:space:]]*#.*$/, ""); gsub(/["'\'' ]/, ""); print; exit }' "${repo}/.agents/sdlc.local.yaml" 2>/dev/null)
+    if [ -n "$yaml_mode" ]; then
+        routing_mode_raw="$yaml_mode"
+        routing_mode_source="config"
+    fi
+fi
+case "$routing_mode_raw" in
+    portable|inherit-pro|inherit-all|flash-only) routing_mode="$routing_mode_raw" ;;
+    inherit) routing_mode="inherit-all" ;;
+    "") routing_mode="portable" ;;
+    *) routing_mode="portable" ;;
+esac
 plugin_options=$(jq -cn \
     --arg ni "${SDLC_NONINTERACTIVE:-}" --arg cap "${SDLC_DEFAULT_COST_CAP_USD:-}" \
     --arg ttl "${SDLC_STACK_CACHE_TTL_HOURS:-}" --arg fix "${SDLC_POST_CHECK_FIX_ATTEMPTS:-}" \
@@ -171,8 +188,11 @@ plugin_options=$(jq -cn \
     {noninteractive: ($ni | v), default_cost_cap_usd: ($cap | v), stack_cache_ttl_hours: ($ttl | v),
      post_check_fix_attempts: ($fix | v), sdlc_noninteractive_env: (if $env_ni == "" then null else $env_ni end),
      noninteractive_overridden_by_env: ($env_ni != "" and $ni != "")}')
-model_routing=$(jq -cn --arg o "$override" --arg f "$force" --argjson d "$declared" --argjson po "$plugin_options" '
-    {subagent_model_override: (if $o == "" then null else $o end), subagent_model_force: ($f == "1"),
+model_routing=$(jq -cn --arg rm "$routing_mode" --arg rms "$routing_mode_source" --arg rmr "$routing_mode_raw" \
+    --arg o "$override" --arg f "$force" --argjson d "$declared" --argjson po "$plugin_options" '
+    {routing_mode: $rm, routing_mode_source: $rms,
+     routing_mode_raw: (if $rmr == "" then null else $rmr end),
+     subagent_model_override: (if $o == "" then null else $o end), subagent_model_force: ($f == "1"),
      override_active: ($f == "1"), declared_tiers: $d, plugin_options: $po}')
 
 # ── 6. shadowing + run marker ───────────────────────────────────────────────────────────────
@@ -385,14 +405,25 @@ fi
 echo
 
 echo "Model routing:"
+rm_mode=$(jq -r '.routing_mode' <<<"$model_routing")
+rm_src=$(jq -r '.routing_mode_source' <<<"$model_routing")
+rm_raw=$(jq -r '.routing_mode_raw // empty' <<<"$model_routing")
 if [ "$(jq -r '.override_active' <<<"$model_routing")" = true ]; then
     echo "  ⚠️  SDLC_MODEL_FORCE=1 — OVERRIDES all model enforcement."
-    echo "      Every phase will run on $(jq -r '.subagent_model_override // "the session model"' <<<"$model_routing") regardless of"
-    echo "      agent frontmatter. Cost estimates in README/telemetry do not apply."
+    echo "      Every phase bypasses agent frontmatter and routing_mode (${rm_mode})."
+    echo "      Cost estimates in README/telemetry do not apply."
 else
     echo "  ✅ no routing override"
-    o=$(jq -r '.subagent_model_override // empty' <<<"$model_routing")
-    [ -n "$o" ] && echo "  ℹ️  SDLC_ROUTING_MODE=${o} — informational; it does not override the parameter or frontmatter on its own"
+    echo "  routing_mode: ${rm_mode} (${rm_src})"
+    case "$rm_mode" in
+        portable)    echo "      pro/flash/flash_lite aliases (harness falls back automatically on limited plans)" ;;
+        inherit-pro) echo "      pro -> inherit (session model+effort); flash/flash_lite unchanged" ;;
+        inherit-all) echo "      all tiers -> inherit (uses current session model for every phase)" ;;
+        flash-only)  echo "      pro capped to flash (incl. escalations); flash_lite unchanged" ;;
+    esac
+    if [ -n "$rm_raw" ] && [ "$rm_raw" != "$rm_mode" ] && [ "$rm_raw" != "inherit" ]; then
+        echo "  ℹ️  raw routing_mode='${rm_raw}' treated as '${rm_mode}'"
+    fi
 fi
 echo "  declared tiers for active profile ($(jq -r '.active_profile // "none"' <<<"$stack_json")):"
 jq -r '.declared_tiers | to_entries[] | "    \(.key | . + (" " * (20 - length | if . < 1 then 1 else . end)))\(if .value.missing then "⚠️  agent file not found" elif .value.model_plan then "\(.value.model_plan) (plan) / \(.value.model) (implement)" else (.value.model // "—") end)"' <<<"$model_routing"

@@ -161,6 +161,48 @@ out=$(jq -cn --arg cwd "$REPO" '{
 assert_eq "legacy precision falls back to portable pro" "pro" "$(jq -r '.overwrite.Subagents[0].Model' <<<"$out")"
 assert_contains "legacy precision logs advisory" "legacy routing_mode=precision" "$(cat "${REPO}/docs/plans/_model-enforcement.log")"
 
+# 1e-2. Fallback modes: inherit-all (and alias inherit) + flash-only
+out=$(jq -cn --arg cwd "$REPO" '{
+  hookEventName: "PreToolUse", cwd: $cwd, conversationId: "parent-1",
+  toolCall: { id: "t3ia", name: "invoke_subagent", args: {
+    Subagents: [
+      { TypeName: "sdlc:security-analyst", Role: "Phase 3/4: security", Model: "pro", Prompt: "dispatch_label: Phase 3/4: security" },
+      { TypeName: "sdlc:developer", Role: "Phase 2/4: development [pass:implement]", Model: "flash", Prompt: "dispatch_label: Phase 2/4: development [pass:implement]" },
+      { TypeName: "sdlc:document-writer", Role: "Phase 4/4: documentation", Model: "flash_lite", Prompt: "dispatch_label: Phase 4/4: documentation" }
+    ]
+  }}
+}' | SDLC_ROUTING_MODE=inherit-all bash "${HOOK_DIR}/enforce-agent-model.sh")
+assert_eq "inherit-all security->inherit" "inherit" "$(jq -r '.overwrite.Subagents[0].Model' <<<"$out")"
+assert_eq "inherit-all dev implement->inherit" "inherit" "$(jq -r '.overwrite.Subagents[1].Model' <<<"$out")"
+assert_eq "inherit-all docs->inherit" "inherit" "$(jq -r '.overwrite.Subagents[2].Model' <<<"$out")"
+
+out=$(jq -cn --arg cwd "$REPO" '{
+  hookEventName: "PreToolUse", cwd: $cwd, conversationId: "parent-1",
+  toolCall: { id: "t3ib", name: "invoke_subagent", args: {
+    Subagents: [
+      { TypeName: "sdlc:developer", Role: "Phase 2/4: development [pass:implement]", Model: "flash", Prompt: "dispatch_label: Phase 2/4: development [pass:implement]" }
+    ]
+  }}
+}' | SDLC_ROUTING_MODE=inherit bash "${HOOK_DIR}/enforce-agent-model.sh")
+assert_eq "inherit alias dev implement->inherit" "inherit" "$(jq -r '.overwrite.Subagents[0].Model' <<<"$out")"
+
+out=$(jq -cn --arg cwd "$REPO" '{
+  hookEventName: "PreToolUse", cwd: $cwd, conversationId: "parent-1",
+  toolCall: { id: "t3fo", name: "invoke_subagent", args: {
+    Subagents: [
+      { TypeName: "sdlc:security-analyst", Role: "Phase 3/4: security", Model: "pro", Prompt: "dispatch_label: Phase 3/4: security" },
+      { TypeName: "sdlc:developer", Role: "Phase 2/4: development [pass:plan]", Model: "pro", Prompt: "dispatch_label: Phase 2/4: development [pass:plan]" },
+      { TypeName: "sdlc:developer", Role: "Phase 2/4: development [pass:implement]", Model: "pro", Prompt: "dispatch_label: Phase 2/4: development [pass:implement]\nescalated_model: pro\nescalation_reason: complexity == large" },
+      { TypeName: "sdlc:document-writer", Role: "Phase 4/4: documentation", Model: "pro", Prompt: "dispatch_label: Phase 4/4: documentation" }
+    ]
+  }}
+}' | SDLC_ROUTING_MODE=flash-only bash "${HOOK_DIR}/enforce-agent-model.sh")
+assert_eq "flash-only security->flash" "flash" "$(jq -r '.overwrite.Subagents[0].Model' <<<"$out")"
+assert_eq "flash-only dev plan->flash" "flash" "$(jq -r '.overwrite.Subagents[1].Model' <<<"$out")"
+assert_eq "flash-only caps escalated implement->flash" "flash" "$(jq -r '.overwrite.Subagents[2].Model' <<<"$out")"
+assert_eq "flash-only docs->flash_lite" "flash_lite" "$(jq -r '.overwrite.Subagents[3].Model' <<<"$out")"
+
+
 # 1f. Upward-only escalation (upgrade flash->pro allowed; downgrade pro->flash rejected)
 out=$(jq -cn --arg cwd "$REPO" '{
   hookEventName: "PreToolUse", cwd: $cwd, conversationId: "parent-1",

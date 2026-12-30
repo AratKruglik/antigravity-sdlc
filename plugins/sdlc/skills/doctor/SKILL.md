@@ -23,7 +23,7 @@ bash "${PLUGIN_ROOT:-$HOME/.gemini/config/plugins/sdlc}/scripts/doctor.sh" --rep
 1. **Dependencies & plugins** — scans `~/.gemini/config/plugins/`, `.agents/plugins/`, and `plugins.json` for `sdlc`, foundation libraries, stack plugins, and optional external skills (`runtime-dependencies.json`).
 2. **Stack detection** — always computes fresh via `scripts/detect-stack.sh` and compares against the `SessionStart` stack cache age and agreement.
 3. **Git flow** — always computes fresh via `scripts/detect-git-flow.sh` and flags any stale `.agents/.sdlc-git-flow.json` cache.
-4. **Model routing** — reports `routing_mode` (`portable` vs `inherit-pro`), checks agent frontmatter tiers (`pro` / `flash` / `flash_lite`), and detects local `.agents/agents/` name collisions.
+4. **Model routing** — reports `routing_mode` (`portable` / `inherit-pro` / `inherit-all` / `flash-only`), checks agent frontmatter tiers (`pro` / `flash` / `flash_lite`), and detects local `.agents/agents/` name collisions.
 5. **Run state** — reports active or stale (>6h) `.agents/.sdlc-run-active.json`.
 6. **Safety setup** — audits `.agents/sdlc-deny-rules.json` (the active workspace guard) and `.agents/settings.json` against `references/deny-rules.json`, checks `.agents/sdlc-check.sh`, and notes Antigravity Terminal Sandbox status.
 7. **Cost baseline** — reads `docs/cost-baseline.md` (and seeds it from `templates/cost-baseline.md` if absent, never overwriting an existing file).

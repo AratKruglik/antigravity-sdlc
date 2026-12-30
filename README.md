@@ -342,13 +342,19 @@ Every static check is computed in bash + `jq` outside the model via Antigravity'
 
 ## Cost Optimization: model + effort
 
-### Two Routing Modes (`portable` vs. `inherit-pro`)
+### Routing Modes & Fallback (`portable` / `inherit-pro` / `inherit-all` / `flash-only`)
+
+`invoke_subagent`'s `Model` field accepts only **4 abstract tier aliases**: `"inherit" | "flash_lite" | "flash" | "pro"`. These are **not** legacy Gemini Pro/Flash model names — the Antigravity harness maps them to the live lineup available on your plan and falls back automatically when a frontier model is unavailable.
 
 1. **`portable` (default — works on ALL Antigravity plans: Free, Plus, Pro, Ultra, Team, Enterprise):**
-   Uses Antigravity's universal `invoke_subagent` `Model` aliases: `pro` (high-leverage planning, BA, security — resolves to **Gemini Neon** / **Carbon** on paid plans), `flash` (bulk implementation, QA, migrations — resolves to **Gemini Helium** / **Hydrogen**, available on all plans), and `flash_lite` (PR documentation).
+   Uses Antigravity's universal aliases: `pro` (high-leverage planning, BA, security — resolves to **Gemini Neon** / **Carbon** on paid plans, or automatically falls back to **Gemini Helium** / **Hydrogen** on limited plans), `flash` (bulk implementation, QA, migrations — **Gemini Helium** / **Hydrogen**), and `flash_lite` (PR documentation).
 2. **`inherit-pro` (opt-in for paid Google AI Pro / Ultra / Team / Enterprise plans):**
    Set `routing_mode: inherit-pro` in `.agents/sdlc.local.yaml` (or `export SDLC_ROUTING_MODE=inherit-pro`). Maps `pro`-tier dispatches (`business-analyst`, `security-analyst`, Dev `[pass:plan]`, and escalated dispatches) to `inherit` so your exact session model and effort flow through (e.g. `Gemini Neon` at `High`/`XHigh`), while keeping `flash` and `flash_lite` phases cheap.
-3. **Exact per-worker model+effort names:** Model+effort labels such as `Neon High`/`XHigh` or `Helium Medium`/`Low` apply only to `/swarm` or CLI `--model`/`--effort` flags, not `invoke_subagent`'s `Model` field.
+3. **`inherit-all` (alias: `inherit` — explicit session fallback):**
+   Maps **all** tiers (`pro`, `flash`, `flash_lite`) to `inherit` so every subagent uses the current session model.
+4. **`flash-only` (explicit no-`pro` fallback / quota saver):**
+   Caps `pro` (including escalated dispatches) to `flash`, keeping `flash_lite` unchanged.
+5. **Exact per-worker model+effort names:** Model+effort labels such as `Neon High`/`XHigh` or `Helium Medium`/`Low` apply only to `/swarm` or CLI `--model`/`--effort` flags, not `invoke_subagent`'s `Model` field.
 
 > **Parent session recommendation:** Use **`Gemini Helium (Medium/High)`** (or `Gemini Neon (Low)`) for routine `/sdlc:start` parent sessions instead of `Orchestrator (Neon)` to avoid wasteful double Planner→Executor roundtrips on mechanical orchestrator wakeups. Use `Gemini Neon` (`High` or `XHigh`) with `routing_mode: inherit-pro` for `/sdlc:audit` or high-assurance runs.
 
@@ -360,7 +366,7 @@ Development-phase agents carry a second tier in `model_plan` — resolved for th
 |---|---|---|---|---|---|
 | `business-analyst` | sdlc | `pro` | — | `high` | Requirement errors cascade through every later phase; small token volume, maximum leverage |
 | `security-analyst` | sdlc | `pro` | — | `xhigh` | Non-obvious vulnerabilities (TOCTOU, JWT confusion, SSRF) need deep reasoning, and a miss here is silent |
-| `developer` | sdlc | `flash` | `pro` | `medium` | Vanilla fallback — Pro plans, Flash executes against the approved plan |
+| `developer` | sdlc | `flash` | `pro` | `medium` | Vanilla fallback — `pro` plans, `flash` executes against the approved plan |
 | `qa-engineer` | sdlc | `flash` | — | `medium` | Writes failing acceptance tests before code, then tests against them; 3-attempt cap keeps quota bounded |
 | `document-writer` | sdlc | `flash_lite` | — | `low` | Structured PR & release notes from known artifacts; lowest quota footprint |
 | `product-researcher` | sdlc | `pro` | — | `high` | Desk research for `/sdlc:discover`; runs once per idea, outside the pipeline |
@@ -445,7 +451,7 @@ Development-phase agents carry a second tier in `model_plan` — resolved for th
 Place `.agents/sdlc.local.yaml` at your project root to customize any pipeline setting without touching installed plugins:
 
 ```yaml
-routing_mode: portable         # portable (pro/flash/flash_lite) or inherit-pro (maps pro -> inherit)
+routing_mode: portable         # portable | inherit-pro | inherit-all (alias: inherit) | flash-only
 
 post_pipeline_checks:
   - "composer test"

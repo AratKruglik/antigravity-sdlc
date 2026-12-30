@@ -151,13 +151,20 @@ assert_eq "case5 role alias collision" "laravel-architect" "$(jq -r '.local_agen
 assert_contains "case5 human: shadowing warning" "shadows profile agent" "$(doctor_text "$PROJ")"
 rm -rf "$PROJ/.agents/agents"
 
-# ── Case 6: routing override and git config block ──
+# ── Case 6: routing override, routing_mode, and git config block ──
+assert_eq "case6 default routing_mode portable" "portable" "$(jq -r '.model_routing.routing_mode' <<<"$(doctor_json "$PROJ")")"
 OUT=$(SDLC_MODEL_FORCE=1 SDLC_ROUTING_MODE=opus doctor_json "$PROJ")
 assert_eq "case6 override active" "true" "$(jq -r '.model_routing.override_active' <<<"$OUT")"
 assert_eq "case6 override model" "opus" "$(jq -r '.model_routing.subagent_model_override' <<<"$OUT")"
 assert_contains "case6 human: force warning" "SDLC_MODEL_FORCE=1" "$(SDLC_MODEL_FORCE=1 SDLC_ROUTING_MODE=opus doctor_text "$PROJ")"
-printf 'git:\n  model: git-flow\n  develop_branch: develop\n' > "$PROJ/.agents/sdlc.local.yaml"
+OUT=$(SDLC_ROUTING_MODE=inherit-all doctor_json "$PROJ")
+assert_eq "case6 env routing_mode inherit-all" "inherit-all" "$(jq -r '.model_routing.routing_mode' <<<"$OUT")"
+assert_eq "case6 env routing_mode source" "env" "$(jq -r '.model_routing.routing_mode_source' <<<"$OUT")"
+printf 'routing_mode: flash-only\ngit:\n  model: git-flow\n  develop_branch: develop\n' > "$PROJ/.agents/sdlc.local.yaml"
 OUT=$(doctor_json "$PROJ")
+assert_eq "case6 config routing_mode flash-only" "flash-only" "$(jq -r '.model_routing.routing_mode' <<<"$OUT")"
+assert_eq "case6 config routing_mode source" "config" "$(jq -r '.model_routing.routing_mode_source' <<<"$OUT")"
+assert_contains "case6 human: routing_mode line" "routing_mode: flash-only (config)" "$(doctor_text "$PROJ")"
 assert_eq "case6 git source config" "config" "$(jq -r '.git_flow.source' <<<"$OUT")"
 assert_eq "case6 config keys" "model,develop_branch" "$(jq -r '.git_flow.config_override_keys | join(",")' <<<"$OUT")"
 assert_contains "case6 human: config overrides" "config overrides detection: model=git-flow" "$(doctor_text "$PROJ")"

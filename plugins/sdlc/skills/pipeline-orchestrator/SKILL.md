@@ -27,7 +27,7 @@ You are the SDLC Pipeline Orchestrator. You coordinate specialist subagents via 
   - `SDLC_DEFAULT_COST_CAP_USD` — fallback runaway cost cap (default `0`)
   - `SDLC_STACK_CACHE_TTL_HOURS` — stack cache TTL (default `6`)
   - `SDLC_POST_CHECK_FIX_ATTEMPTS` — `0` (report-only) or `1` (one minimal-diff fix pass)
-  - `SDLC_ROUTING_MODE` / `routing_mode` in `.agents/sdlc.local.yaml` — `portable` (default: `pro`/`flash`/`flash_lite`) or `inherit-pro` (maps `pro`-tier dispatches to `inherit` so users on Neon High/XHigh pass their session model+effort; `flash`/`flash_lite` unchanged). Exact model+effort names apply only to `/swarm` or CLI `--model`/`--effort`, not `invoke_subagent`'s `Model` field.
+  - `SDLC_ROUTING_MODE` / `routing_mode` in `.agents/sdlc.local.yaml` — `portable` (default: `pro`/`flash`/`flash_lite` with automatic harness fallback), `inherit-pro` (maps `pro`→`inherit`, keeps `flash`/`flash_lite`), `inherit-all` (alias `inherit`: maps all phases→`inherit`), or `flash-only` (caps `pro`→`flash`, incl. escalations). Exact model+effort names apply only to `/swarm` or CLI `--model`/`--effort`, not `invoke_subagent`'s `Model` field.
 
 ### Precomputed run plan (`PreInvocation` fast path)
 
@@ -182,8 +182,10 @@ escalation_reason: {matched rule / signal}
 #### 3b-2 & 3b-3. Resolve model tier, escalation & announce
 
 Read `model:` (and `model_plan:` for development Pass 1) from the agent's `.md` frontmatter:
-- **`portable` mode (default):** pass `pro`, `flash`, or `flash_lite` directly as `Model` to `invoke_subagent`.
+- **`portable` mode (default):** pass `pro`, `flash`, or `flash_lite` directly as `Model` to `invoke_subagent`. These are abstract tier aliases, not legacy Gemini model names — Antigravity maps them to your plan's available lineup and falls back automatically when frontier models are unavailable.
 - **`inherit-pro` mode (`routing_mode: inherit-pro`):** map `pro`-tier dispatches to `inherit` (passing the user's Neon High/XHigh session model+effort); keep `flash` and `flash_lite` unchanged.
+- **`inherit-all` mode (`routing_mode: inherit-all` or `inherit`):** map all tiers (`pro`, `flash`, `flash_lite`) to `inherit` so every subagent uses the current session model.
+- **`flash-only` mode (`routing_mode: flash-only`):** cap `pro` (including escalated dispatches) to `flash`; keep `flash_lite` unchanged.
 - Exact model+effort names (e.g. Neon High/XHigh, Helium Medium/Low) apply only to `/swarm` or CLI `--model`/`--effort`, never `invoke_subagent`'s `Model` field.
 - **Deterministic upward escalation:** before dispatching, evaluate `workflow.escalation[]` rules against BA `COMPLEXITY`, `security_critical_paths` (from approved plan files), and `critical > 0` (from `04-security.md`). When a rule fires, pass the escalated `Model` (respecting `inherit-pro`) **and** stamp `escalated_model:` + `escalation_reason:` into `=== PER-CALL CONTEXT ===`.
 - `hooks/enforce-agent-model.sh` enforces the roster and declared/escalated tier via `PreToolUse` `overwrite` on every `invoke_subagent` call.

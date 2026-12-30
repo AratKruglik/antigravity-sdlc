@@ -12,9 +12,13 @@
 > | **Orchestrator** (`Orchestrator (Neon)` / `(Carbon)`) | Planner + Executor pair | 512K | Paid Pro, Ultra, Enterprise | Single-agent conversations; **not** recommended for `/sdlc:start` parent sessions (adds double Planner→Executor roundtrips on mechanical wakeups) |
 > | **Claude Opus 5.5 / Sonnet 5.5** (partner models) | Thinking | — | Paid Pro (non-trial), Ultra, Enterprise | Priced automatically in `references/pricing.json` if selected |
 >
+> **Why `pro` / `flash` / `flash_lite` appear everywhere:** Google Antigravity's `invoke_subagent` `Model` field **only** accepts 4 abstract tier aliases — `"inherit" | "flash_lite" | "flash" | "pro"`. They are **not** legacy Gemini Pro/Flash model names; the Antigravity harness maps each alias to the live lineup available on your plan (and falls back automatically on plans without `Gemini Neon`/`Carbon`, e.g. to `Gemini Helium`/`Hydrogen`).
+>
 > **Routing modes (`routing_mode` in `.agents/sdlc.local.yaml` or `SDLC_ROUTING_MODE`):**
-> - **`portable` (default):** passes universal `invoke_subagent` `Model` aliases (`pro` / `flash` / `flash_lite`) across Free, Plus, trial, and paid plans.
-> - **`inherit-pro`:** maps `pro`-tier dispatches (`business-analyst`, `security-analyst`, Dev `[pass:plan]`) to `inherit` so paid-plan users pass their exact session model and effort (e.g. `Gemini Neon` at `High` or `XHigh`) while keeping `flash` and `flash_lite` cheap.
+> - **`portable` (default):** passes universal `invoke_subagent` `Model` aliases (`pro` / `flash` / `flash_lite`) across Free, Plus, trial, and paid plans; the harness handles automatic fallback when frontier models are unavailable.
+> - **`inherit-pro`:** maps `pro`-tier dispatches (`business-analyst`, `security-analyst`, Dev `[pass:plan]`, and escalations) to `inherit` so paid-plan users pass their exact session model and effort (e.g. `Gemini Neon` at `High` or `XHigh`) while keeping `flash` and `flash_lite` cheap.
+> - **`inherit-all` (alias: `inherit`):** maps **every** phase (`pro`, `flash`, `flash_lite`) to `inherit` — use when you want every subagent on your current session model instead of harness tier aliases.
+> - **`flash-only`:** caps `pro` (including escalated dispatches) to `flash`, keeping `flash_lite` unchanged — explicit fallback for plans without `pro` access or strict quota conservation.
 > - **`/swarm` & CLI `--model` / `--effort`:** exact per-worker model+effort strings apply only to `/swarm` or CLI `--model`/`--effort` flags, not `invoke_subagent`'s `Model` field.
 >
 > **Parent session recommendation:** select **`Gemini Helium (Medium/High)`** (or `Gemini Neon (Low)`) for routine `/sdlc:start` runs instead of `Orchestrator (Neon)` to avoid wasteful double Planner→Executor roundtrips on mechanical orchestrator wakeups. Use `Gemini Neon` (`High` or `XHigh`) with `routing_mode: inherit-pro` for `/sdlc:audit` or high-assurance runs.
@@ -130,35 +134,32 @@ seed is the command's only write, and it never overwrites an existing file.
 — regardless of the session-level default model."*
 
 Google Antigravity resolves a subagent's model in the order **per-invocation parameter →
-frontmatter → `SDLC_ROUTING_MODE` → session model**
-([docs](https://code.claude.com/docs/en/sub-agents)). Both enforcement layers write one of
-the first two, so that environment variable *alone* never overrides them.
+frontmatter → `SDLC_ROUTING_MODE` → session model**. Both enforcement layers write one of
+the first two, so that environment variable *alone* never overrides them (it selects `routing_mode`:
+`portable` | `inherit-pro` | `inherit-all` | `flash-only`).
 
 **Corrected in v2.0.0.** This section previously stated the reverse order —
 `SDLC_ROUTING_MODE` first — and so did README, SKILL, doctor and the hook header.
-That was accurate for Google Antigravity before v2.1.251, where the variable did sit above both
-layers; it stopped being true and the repo did not follow. The real override is
-**`SDLC_MODEL_FORCE=1`** (v2.1.257+), which makes Google Antigravity ignore the
-dispatch parameter and every agent's `model:` frontmatter, running every phase on
-`SDLC_ROUTING_MODE` — or on the session model when that is unset. An organization
+The real override is **`SDLC_MODEL_FORCE=1`**, which makes the harness ignore the
+dispatch parameter and every agent's `model:` frontmatter. An organization
 `availableModels` allowlist can likewise cause a value to be skipped in favour of the
 inherited model.
 
 This is the trap flagged in `model-analis.md` §5, and it was unchecked anywhere in the repo.
 
-**Fixed:** `/sdlc:doctor` reports `SDLC_ROUTING_MODE` as informational and warns
-only when `SDLC_MODEL_FORCE` is on — the distinction that makes the report
-actionable rather than alarming; the guarantee in `README.md` and `SKILL.md` carries the
-condition.
+**Fixed:** `/sdlc:doctor` reports `routing_mode` (`portable` / `inherit-pro` / `inherit-all` /
+`flash-only`) with its source (`env` / `config` / `default`) and warns only when `SDLC_MODEL_FORCE=1`
+is active; the guarantee in `README.md` and `SKILL.md` carries the condition.
 
 ### D6 — Tier vocabulary was narrower than the tool accepts ✅ fixed
 
-`enforce-agent-model.sh` accepted only `opus|sonnet|haiku` and silently skipped anything else.
-The `Agent` tool also accepts `fable`. Latent rather than active — no agent is assigned to
-Fable, and none should be by default (token-hungry, unreliable under subscription plans) — but
-it capped the vocabulary for no reason.
+Previously `enforce-agent-model.sh` only recognized legacy Claude tier names (`opus|sonnet|haiku`).
+In Antigravity, `invoke_subagent.Subagents[].Model` accepts **`pro | flash | flash_lite | inherit`**
+exclusively.
 
-**Fixed:** `fable` added to the allowlist. No agent assigned to it.
+**Fixed:** `normalize_portable_tier()` accepts the Antigravity portable aliases (`pro`, `flash`,
+`flash_lite`, `inherit`) and still maps legacy frontmatter names (`opus`/`sonnet`/`haiku`) if
+encountered.
 
 ### D7 — Telemetry omits the orchestrator's own consumption ✅ documented
 
@@ -236,22 +237,22 @@ high-volume execution against an approved spec — exactly Flash's job.
 
 **Change:** a new optional frontmatter field `model_plan:` is resolved for the planning pass,
 falling back to `model:` when absent. All 19 development-phase agents (18 stack architects plus
-the vanilla `developer`) now declare `model_plan: opus` alongside `model: sonnet`. Database
+the vanilla `developer`) now declare `model_plan: pro` alongside `model: flash`. Database
 specialists are untouched — they run in a separate `database` phase with no planning pass.
 
 Three places must agree or the change silently does nothing:
 
 1. **Agent frontmatter** — `model_plan:` (optional; falls back to `model:`).
 2. **Orchestrator** — step 3b-3 resolves `model_plan` for Pass 1, `model` for Pass 2, and
-   step 3c stamps a pass marker into `description`.
+   step 3c stamps a pass marker into `dispatch_label` / `Role`.
 3. **`enforce-agent-model.sh`** — reads that marker and enforces the matching field.
 
-The hook is the part that is easy to miss. It sees only `tool_input`, so without the marker it
-would read `model:`, find `flash`, and rewrite the Pro planning dispatch back down —
-undoing the split with no visible symptom. `description` is orchestrator-controlled and
+The hook is the part that is easy to miss. It sees only `toolCall.args`, so without the marker it
+would read `model:`, find `flash`, and rewrite the `pro` planning dispatch back down —
+undoing the split with no visible symptom. `dispatch_label` / `Role` is orchestrator-controlled and
 therefore the reliable channel; matching on prompt content would be fragile.
 
-Marker format: `[pass:plan]` / `[pass:implement]`, appended to the existing description with a single leading space.
+Marker format: `[pass:plan]` / `[pass:implement]`, appended to the existing label with a single leading space.
 
 ### 4.2 Security review: raised to `effort: xhigh`
 
@@ -262,7 +263,7 @@ to a cheap line.
 
 ### 4.3 Frontend: guidance, not a bigger model
 
-Six frontend architects run on `sonnet/medium`. The obvious move — raise them to Pro for
+Six frontend architects run on `flash/medium`. The obvious move — raise them to `pro` for
 better-looking UI — is the wrong one. Raw generation converges on generic AI aesthetics
 regardless of tier; that is a distributional property, not a capability gap, and a larger model
 does not fix it.
@@ -308,11 +309,11 @@ code reasoning; `xhigh` buys less here than it does in security review.
 **`model` can be varied per dispatch. `effort` cannot.**
 
 The original plan called for the development planning pass to run at `effort: xhigh` alongside
-`model_plan: opus`, keeping the implementation pass at `medium`. This is not implementable.
-`effort` is read by the harness from agent frontmatter and has no per-invocation override — the
-`Agent` tool exposes `description`, `isolation`, `model`, `prompt`, `run_in_background`, and
-`subagent_type`, and nothing else. Both passes use the same agent file, so they necessarily
-share one `effort` value.
+`model_plan: pro`, keeping the implementation pass at `medium`. This is not implementable.
+`effort` is read by the harness from agent frontmatter and has no per-invocation override —
+`invoke_subagent` exposes `TypeName`, `Role`, `Model` (`inherit | flash_lite | flash | pro`),
+`Prompt`, and `Workspace`, and nothing else. Both passes use the same agent file, so they
+necessarily share one `effort` value.
 
 Options considered: split each architect into two agent files (19 → 38 files, duplicated stack
 knowledge — rejected), or raise the whole agent to `high` (also raises the expensive
@@ -321,13 +322,12 @@ implementation pass — rejected). Development architects stay at `medium` for b
 Related ladder constraints, for anyone tuning `effort` further:
 
 - Thinking cannot be disabled at `effort` ≥ `xhigh` (the request fails).
-- Thinking is on by default on current Pro and counts toward `max_tokens`.
+- Thinking is on by default on current `pro` models and counts toward `max_tokens`.
 - Available levels depend on the model — `xhigh`/`max` are not universal.
 
-One more operational limit, relevant to `/sdlc:batch`: **20 concurrent subagents per session**
-(`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`), after which spawning fails. Batch fans out one
-background worktree agent per task, and each of those runs a full 5-phase pipeline, so the
-ceiling is reachable on large batches.
+One more operational limit, relevant to `/sdlc:batch`: concurrent subagent ceilings per session
+(e.g. up to 20 workers in `/swarm`). Batch fans out one worker per task, and each runs a full
+multi-phase pipeline, so the ceiling is reachable on large batches.
 
 ---
 
@@ -392,13 +392,13 @@ Model tier is no longer strictly static per agent. Deterministic upward-only esc
 
 ## 10. v2.0.0 — measured telemetry supersedes these estimates
 
-Every cost figure in this document was derived from assumed token volumes: the `Agent` tool
-result carries no usage data, so the orchestrator estimated tokens as `chars / 4`. Section 7's
+Every cost figure in this document was derived from assumed token volumes: early `invoke_subagent`
+results carried no usage data, so the orchestrator estimated tokens as `chars / 4`. Section 7's
 table is that arithmetic, and the two rows it flags as uncertain (the Dev plan pass, Security
 at `xhigh`) were never measurable at all.
 
-As of v2.0.0 they are measured. Hooks read each finished subagent's own transcript, dedupe by
-`message.id`, and price the result from `references/pricing.json`; `usage-report.sh` attributes
+As of v2.0.0 they are measured. Hooks read each finished subagent's own `transcript.jsonl`, dedupe by
+`step_index`, and price the result from `references/pricing.json`; `usage-report.sh` attributes
 each dispatch to its phase, aspect and pass. `docs/plans/{slug}/_telemetry.json` now carries
 real numbers, and `docs/cost-baseline.md` aggregates fully-measured runs.
 
@@ -412,13 +412,13 @@ Three consequences for routing decisions:
   security 80, docs 30 were chosen from phase shape, not data. Telemetry now records real turn
   counts per dispatch, so these should be recalibrated downward wherever the distribution says
   they can be — a ceiling nobody ever reaches bounds nothing.
-- **Nested cost was previously invisible.** A phase agent spawning `Explore` or a superpowers
-  skill spends real money that no earlier version could see. It now lands in `nested_cost_usd`,
+- **Nested cost was previously invisible.** A phase agent spawning subagents or skills spends
+  real quota that no earlier version could see. It now lands in `nested_cost_usd`,
   separate from `total_cost_usd` so `cost_scope` stays truthful. Expect the true per-run figure
   to exceed every estimate in §7 for that reason alone.
-- **Security's tiering rests on a job that changed.** `opus/xhigh` was justified by security
+- **Security's tiering rests on a job that changed.** `pro/xhigh` was justified by security
   being the phase whose failures nothing else catches. That still holds, but the agent is now
   **report-only**: it finds and prescribes, and the development architect applies the fix under
   a minimal-diff contract on its own `model:` tier, followed by a QA verify rerun. The expensive
-  reasoning is spent on detection, and the mechanical edit runs at Flash — which is the right
+  reasoning is spent on detection, and the mechanical edit runs at `flash` — which is the right
   split, and was not possible while one agent did both.

@@ -46,7 +46,7 @@ sdlc/
 
 | Hook | Event | Purpose |
 |---|---|---|
-| `enforce-agent-model.sh` | `PreToolUse` / `invoke_subagent` | enforces roster allowlist & rewrites `Subagents[]` `Model` (`portable`: `pro`/`flash`/`flash_lite`; `inherit-pro`: `inherit`/`flash`/`flash_lite` + recipe escalation) |
+| `enforce-agent-model.sh` | `PreToolUse` / `invoke_subagent` | enforces roster allowlist & rewrites `Subagents[]` `Model` (`portable` / `inherit-pro` / `inherit-all` / `flash-only` + recipe escalation) |
 | `dispatch-log.sh` | `PreToolUse` / `invoke_subagent`, `SessionStart` | records each dispatch and correlates subagent `conversation_id` |
 | `subagent-usage.sh` | `Stop` | meters the finished subagent's `transcript.jsonl` (`PLANNER_RESPONSE`) and prices it |
 | `safety-guard.sh` | `PreToolUse` / `run_command\|read_file\|view_file\|write_file\|write_to_file\|edit_file\|replace_file_content` | enforces `.agents/sdlc-deny-rules.json`, `.env*` exfiltration protection, and read-only agent confinement (`business-analyst`, `security-analyst`) |

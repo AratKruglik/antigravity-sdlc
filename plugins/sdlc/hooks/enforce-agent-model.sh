@@ -85,7 +85,11 @@ log_line() {
 }
 
 # Read routing_mode from .agents/sdlc.local.yaml (default: portable).
-# Accepted values: portable, inherit-pro (maps pro -> inherit).
+# Accepted values:
+#   portable    — pro/flash/flash_lite aliases (harness falls back automatically on limited plans)
+#   inherit-pro — maps pro -> inherit; keeps flash and flash_lite
+#   inherit-all — maps all tiers -> inherit (alias: inherit)
+#   flash-only  — caps pro -> flash; keeps flash and flash_lite (safe fallback without pro access)
 # Legacy `precision` falls back to portable with one advisory log entry.
 read_routing_mode() {
     local yaml="$1/.agents/sdlc.local.yaml" mode=""
@@ -95,10 +99,11 @@ read_routing_mode() {
         mode=$(awk '/^routing_mode:[[:space:]]*/ { sub(/^routing_mode:[[:space:]]*/, ""); sub(/[[:space:]]*#.*$/, ""); gsub(/["'\'' ]/, ""); print; exit }' "$yaml" 2>/dev/null)
     fi
     case "$mode" in
-        portable|inherit-pro) echo "$mode" ;;
+        portable|inherit-pro|inherit-all|flash-only) echo "$mode" ;;
+        inherit) echo "inherit-all" ;;
         precision)
             if [ ! -f "$log_path" ] || ! grep -qF "legacy routing_mode=precision" "$log_path" 2>/dev/null; then
-                log_line "[$(now_iso)] ADVISORY legacy routing_mode=precision treated as portable; invoke_subagent only accepts pro|flash|flash_lite|inherit (consider inherit-pro or /swarm)"
+                log_line "[$(now_iso)] ADVISORY legacy routing_mode=precision treated as portable; invoke_subagent only accepts pro|flash|flash_lite|inherit (consider inherit-pro, inherit-all, or flash-only)"
             fi
             echo "portable"
             ;;
@@ -253,11 +258,28 @@ resolve_entry() {
     fi
 
     # Apply routing mode (only pro|flash|flash_lite|inherit are valid)
-    if [ "$routing_mode" = "inherit-pro" ] && [ "$resolved_tier" = "pro" ]; then
-        declared_model="inherit"
-    else
-        declared_model="$resolved_tier"
-    fi
+    case "$routing_mode" in
+        inherit-pro)
+            if [ "$resolved_tier" = "pro" ]; then
+                declared_model="inherit"
+            else
+                declared_model="$resolved_tier"
+            fi
+            ;;
+        inherit-all)
+            declared_model="inherit"
+            ;;
+        flash-only)
+            if [ "$resolved_tier" = "pro" ]; then
+                declared_model="flash"
+            else
+                declared_model="$resolved_tier"
+            fi
+            ;;
+        *)
+            declared_model="$resolved_tier"
+            ;;
+    esac
 
     if [ "$requested_model" != "$declared_model" ]; then
         ts=$(now_iso)
